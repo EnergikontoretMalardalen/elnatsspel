@@ -116,7 +116,7 @@ svg .mono{font-family:var(--f-mono)}
 body.pal #tabseg,body.pal #buildbox,body.pal #actionbar,body.pal #etabcard,body.pal #placedcard{display:none!important}
 g.unit{cursor:grab}g.unit.sel circle.uc,g.unit.sel polygon.uc{stroke:#2955d9;stroke-width:3}g.unit text{font-size:10px;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:3px;fill:#1d2b2c;pointer-events:none}g.unit .stub{stroke:#555;stroke-width:1.4}
 #diagram svg .selring{fill:none;stroke:#2955d9;stroke-width:3;stroke-dasharray:4 3;pointer-events:none}
-.wire.gpend{stroke:#8a9099!important;opacity:.2;stroke-dasharray:none}.gpendr{fill:none;stroke:#8a9099;stroke-width:10;opacity:.2;stroke-linecap:round;pointer-events:none}g.unit.gpend{opacity:.2}g.unit.gpend .uc{stroke:#555}g.unit.gpend .gl *{fill:#8a9099!important;stroke:#555!important}
+.wire.gprev{stroke:#7a5cc2!important;stroke-width:4;stroke-dasharray:9 6;opacity:.9;fill:none}.gtarget{margin:6px 0;font-size:13px}.gtarget div{margin:2px 0}.wire.gpend{stroke:#8a9099!important;opacity:.2;stroke-dasharray:none}.gpendr{fill:none;stroke:#8a9099;stroke-width:10;opacity:.2;stroke-linecap:round;pointer-events:none}g.unit.gpend{opacity:.2}g.unit.gpend .uc{stroke:#555}g.unit.gpend .gl *{fill:#8a9099!important;stroke:#555!important}
 .lcard{margin:8px 0;padding:8px 10px;border:1px solid var(--line,#c9cfc6);border-radius:8px;background:#fff}.lhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0}.lwhere{color:var(--ink2)}.lst{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff}.lst.ok{background:#2e8b57}.lst.no{background:#777}.gres .lst.no{background:#b3261e}.kbadge{display:inline-flex;width:24px;height:24px;border-radius:50%;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff}.kbadge.load{background:#2955d9}.kbadge.gen{background:#2e8b57}
 .lchips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.lchip{font-size:12px;padding:1px 8px;border-radius:10px;background:#eef0ec;border:1px solid #d5d9d1}.lchip.up{background:#e4ebff;border-color:#2955d9}.lchip.line{background:#efe9fb;border-color:#7a5cc2}.lchip.warn{background:#fdecc8;border-color:#c98a1b}.lchip.swap{background:#eee}
 .kb,.db{display:grid;gap:3px;margin:6px 0;max-width:480px}.kbr{display:grid;grid-template-columns:96px 1fr 30px 34px;gap:6px;align-items:center;font-size:12px}.kbt{position:relative;display:block;height:12px;background:#f0f1ee;border-radius:3px;overflow:hidden}.kbt i{position:absolute;left:0;top:0;height:100%;border-radius:3px}.kbt .kbg{background:#c8ccc4}.kbt .kba{z-index:1;height:60%;top:20%}.kbr b{text-align:right}.kbr small,.dbr b{font-size:11px}.neg{color:#b3261e}.pos{color:#2e8b57}
@@ -442,7 +442,7 @@ dialog#help[open]{display:flex;flex-direction:column}
     </ol>
 
     <h3 id="h-spel">Förfrågningsspelet</h3>
-    <p>När nätet är byggt startar <b>Starta förfrågningarna</b>. Spelet går från 2027 till 2040, ett år per steg. Ni väljer själva när ni går vidare till nästa år. Varje år slumpas ett av tre utfall: ingenting händer, en ny förfrågan till en kommun eller att en fabrik går i konkurs och frigör några MW. Ibland vill ett datacenter i stället köpa effekt genom att lägga ned en fabrik (högst 20 % av kommunlasten i stationen) och ta över dess abonnemang. Då väljs ingen station, och ni avgör bara om nätet klarar bytet, eftersom datacentret har jämn last dygnet runt. Förfrågningarna kommer i en fördefinierad ordning: alla grupper och alla omgångar får samma typ av händelse samma år, oavsett vad ni beslutar. Vill ni ha en annan ordning lägger ni till <code>?ordning=5</code> (valfritt tal) i adressen. Varje förfrågan visar sin samhällsnytta i tre färgade staplar (arbetstillfällen, tillväxt och bostäder, klimat; röd stapel är en förlust). Att nätet har plats är alltså inte hela bilden: i sammanfattningen ser ni vilken nytta ni fick och vilken ni missade genom avslag. Kommunlasten växer 2 % per år, som elnätsbolagen räknar med, så nätet kan bli fullt även utan nya etableringar. Det syns som en rad varje år och som ett stapeldiagram i sammanfattningen. Tio år innan en station blir full av lastökningen visas en varning, och ni kan då själva starta en spänningshöjning eller en ny ledning vid stationen. Det går att starta ett projekt per år. Siffrorna för ledig kapacitet visar förbrukning som standard. Med knappen nere till höger på kartan kan ni byta till produktion. Beslutet och färgerna räknas alltid på förfrågans eget mått. Resultat visas så långt som möjligt grafiskt: lediga MW per kommun som staplar (före och efter beslut), förändringen vid placering som staplar från en nollinje, pågående projekt och beslutshistoriken som tidslinjer, och ledig kapacitet per kommun som kurvor över åren. Allt finns också som text under "Visa som text". När nätet byggs ut för en förfrågan byggs extra kapacitet, 2,5 gånger förfrågans effekt: ett datacenter på 40 MW ger en ny ledning på 100 MW.</p>
+    <p>När nätet är byggt startar <b>Starta förfrågningarna</b>. Spelet går från 2027 till 2040, ett år per steg. Ni väljer själva när ni går vidare till nästa år. Varje år slumpas ett av tre utfall: ingenting händer, en ny förfrågan till en kommun eller att en fabrik går i konkurs och frigör några MW. Ibland vill ett datacenter i stället köpa effekt genom att lägga ned en fabrik (högst 20 % av kommunlasten i stationen) och ta över dess abonnemang. Då väljs ingen station, och ni avgör bara om nätet klarar bytet, eftersom datacentret har jämn last dygnet runt. Förfrågningarna kommer i en fördefinierad ordning: alla grupper och alla omgångar får samma typ av händelse samma år, oavsett vad ni beslutar. Vill ni ha en annan ordning lägger ni till <code>?ordning=5</code> (valfritt tal) i adressen. Varje förfrågan visar sin samhällsnytta i tre färgade staplar (arbetstillfällen, tillväxt och bostäder, klimat; röd stapel är en förlust). Att nätet har plats är alltså inte hela bilden: i sammanfattningen ser ni vilken nytta ni fick och vilken ni missade genom avslag. Kommunlasten växer 2 % per år, som elnätsbolagen räknar med, så nätet kan bli fullt även utan nya etableringar. Det syns som en rad varje år och som ett stapeldiagram i sammanfattningen. Tio år innan en station blir full av lastökningen visas en varning, och ni kan då själva starta en spänningshöjning eller en ny ledning vid stationen. Det går att starta ett projekt per år. Siffrorna för ledig kapacitet visar förbrukning som standard. Med knappen nere till höger på kartan kan ni byta till produktion. Beslutet och färgerna räknas alltid på förfrågans eget mått. Resultat visas så långt som möjligt grafiskt: lediga MW per kommun som staplar (före och efter beslut), förändringen vid placering som staplar från en nollinje, pågående projekt och beslutshistoriken som tidslinjer, och ledig kapacitet per kommun som kurvor över åren. Allt finns också som text under "Visa som text". När nätet byggs ut för en förfrågan byggs extra kapacitet, 2,5 gånger förfrågans effekt: ett datacenter på 40 MW ger en ny ledning på 100 MW. En ny ledning dras alltid till närmaste starka nod, alltså en stamnätsstation eller en anslutning utanför länet, och syns streckad på kartan innan ni väljer. En spänningshöjning gäller den ledning som begränsar stationen.</p>
     <ul>
       <li><b>Förfrågan:</b> till exempel ett datacenter på 60 MW i Heby. Prata med grannkommunerna, välj station (i kommunen som fick förfrågan eller i en annan) och klicka <i>Godkänn här</i>, eller <i>Avslå</i>. Raden under visar hur lediga MW ändras i varje kommun.</li>
       <li><b>Två samtidigt:</b> ibland kommer två förfrågningar samma år. Ni väljer vilken ni behandlar först, och den som godkänns först tar kapacitet från den andra.</li>
@@ -468,9 +468,9 @@ dialog#help[open]{display:flex;flex-direction:column}
     <p>Siffran för ledig kapacitet och ledningsbelastningen är ett DC-lastflöde: effekten delar sig efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. <i>Simulera nu</i> räknar i stället AC-flöde med Newton-Raphson. Förfrågningar, konkurser och namn slumpas, och väntetiderna 3 och 8 år är påhittade. Kostnader, tillstånd och markintrång ingår inte. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät.</p>
   </div>
 </dialog>
-<script src="map.js?v=20270111"></script>
-<script src="sim.js?v=20270111"></script>
-<script src="shp.js?v=20270111"></script>
+<script src="map.js?v=20270117"></script>
+<script src="sim.js?v=20270117"></script>
+<script src="shp.js?v=20270117"></script>
 <script>
 
 const ART = {kommun:'En kommunlast',dc:'Ett datacenter',batt:'En batterifabrik',h2:'En elektrolysör',ladd:'En laddhubb',vind:'En vindpark',sol:'En solpark',kv:'Ett kraftvärmeverk'};
@@ -800,6 +800,7 @@ function renderDiagram(v){
     if(ga&&ga.rf&&gPend(ga.rf.until)) s+=`<path class="gpendr" d="${wirePath(ln)}"><title>Spänningshöjning under byggnad, klar ${2026+ga.rf.until}</title></path>`;
   });
   if(PALON()) s+=flowArrowsSvg(cur);
+  if(ws()&&state.game&&state.game.pend&&state.game.req){const pn=state.game.pend.node, t=gameStrongNode(pn); if(t) s+=`<path class="wire gprev" d="${wirePath({a:pn,b:t.id})}"><title>Föreslagen ny ledning till ${sname(t.id)}</title></path>`}
   if(ws()&&state.game) state.add.filter(a=>gPend(a.until)).forEach(a=>{s+=`<path class="wire gpend" d="${wirePath(a)}"><title>Ny ledning under byggnad, klar ${2026+a.until}</title></path>`});
   const lastC=v.consumers[v.consumers.length-1];
   let anyShare=false;
@@ -1267,7 +1268,7 @@ function warnHtml(g){
   const lock=g.projRound===g.round, om=state.metric; state.metric='U';
   const rows=f.map(o=>{
     const up=gameCanUpgrade(o.id), col=warnCol(o.k), yr=2026+g.round+o.k;
-    return `<div class="wrow"><span class="gchip" style="background:${col}"></span><span class="wst"><b>${sname(o.id)}</b> (${o.kn})</span><span style="color:${col}"><b>${o.k===0?'full nu':'full om '+o.k+' år ('+yr+')'}</b></span>${lock?'':`<span class="wbtn">${up?`<button type="button" data-gproj="up:${o.id}">Spänningshöj (${GAME_YEARS.up} år)</button>`:''}<button type="button" data-gproj="line:${o.id}">Ny ledning (${GAME_YEARS.line} år)</button></span>`}</div>`}).join('');
+    return `<div class="wrow"><span class="gchip" style="background:${col}"></span><span class="wst"><b>${sname(o.id)}</b> (${o.kn})</span><span style="color:${col}"><b>${o.k===0?'full nu':'full om '+o.k+' år ('+yr+')'}</b></span>${lock?'':`<span class="wbtn">${up?`<button type="button" data-gproj="up:${o.id}">Spänningshöj (${GAME_YEARS.up} år)</button>`:''}<button type="button" data-gproj="line:${o.id}" title="Ny ledning till ${(gameStrongNode(o.id)||{}).id?sname(gameStrongNode(o.id).id):''}">Ny ledning → ${(gameStrongNode(o.id)||{}).id?sname(gameStrongNode(o.id).id):'?'} (${GAME_YEARS.line} år)</button></span>`}</div>`}).join('');
   state.metric=om;
   return done+`<div class="gwarn" role="status"><b>Varning: lastökningen fyller nätet.</b> Utan nya etableringar, bara av 2 % ökning per år, blir ${f.length===1?'en station':f.length+' stationer'} fulla inom ${GAME_WARN} år. En åtgärd tar ${GAME_YEARS.up} år (spänningshöjning) eller ${GAME_YEARS.line} år (ny ledning), och högst ett projekt kan startas per år.${lock?' Ni har redan startat ett projekt i år.':''}${rows}</div>`;
 }
@@ -1426,13 +1427,21 @@ function gameReinforce(node,mw,until,mid,extra=GAME_EXTRA){
   ok=val(gameRef(),node)>=mw;
   return {ok,changes:Object.values(ch)};
 }
-function gameNewLine(node,mw,until,mid,extra=GAME_EXTRA){
+/* närmaste starka nod: en stamnätsstation eller en anslutning utanför länet som stationen inte redan har en ledning till (annars närmaste regionnätsstation) */
+function gameStrongNode(node){
   const o=stObj(node); if(!o) return null;
   const linked=id=>state.add.some(l=>(l.a===node&&l.b===id)||(l.b===node&&l.a===id));
   const d=id=>{const q=stObj(id); return Math.hypot(q.x-o.x,q.y-o.y)};
   const pick=arr=>arr.filter(id=>id!==node&&stObj(id)&&!linked(id)).sort((a,b)=>d(a)-d(b))[0];
-  const partner=pick([...state.gst.map(g=>g.id),...state.ext.map(g=>g.id)])||pick(state.rst.filter(isLoadR).map(g=>g.id));
-  if(!partner) return null;
+  const st=pick([...state.gst.map(g=>g.id),...state.ext.map(g=>g.id)]);
+  if(st) return {id:st,strong:true,kind:state.gst.some(g=>g.id===st)?'stamnätsstation':'anslutning utanför länet'};
+  const r=pick(state.rst.filter(isLoadR).map(g=>g.id));
+  return r?{id:r,strong:false,kind:'regionnätsstation'}:null;
+}
+const strongTxt=t=>t?`${sname(t.id)} (${t.strong?'närmaste starka nod, '+t.kind:'ingen stark nod kvar att ansluta till, närmaste '+t.kind})`:'';
+function gameNewLine(node,mw,until,mid,extra=GAME_EXTRA){
+  const t=gameStrongNode(node); if(!t) return null;
+  const partner=t.id;
   const cap=Math.max(100,Math.ceil(mw*extra/10)*10);
   state.add.push({id:'N'+state.nid++,a:node,b:partner,cap,kv:130,until,mid});
   return {a:node,b:partner,cap};
@@ -1585,6 +1594,7 @@ function renderGame(v){
     state.metric=rm;   /* överbelastningen gäller förfrågans eget mått */
     const pb=gameBind(g.pend.node), iso=NET.iso0.includes(g.pend.node);
     h+=`<div class="alert" role="status"><b>Elnätet blir överbelastat.</b> ${iso?`${sname(g.pend.node)} har ingen förbindelse med stamnätet.`:`Om ${r.mw} MW ansluts i ${sname(g.pend.node)} räcker inte ${pb?'ledningen '+sname(pb.a)+' – '+sname(pb.b):'nätet'} (ledigt ${val(ref,g.pend.node)} MW). `}${gameCanUpgrade(g.pend.node)?`Spänningshöj ledningen från ${UPV.from} till ${UPV.to} kV (ökar överföringen med 80 %, ${GAME_YEARS.up} år att bygga), bygg`:`${iso?'':pb&&pb.kv>=130?'Den begränsande ledningen är redan '+pb.kv+' kV och kan inte spänningshöjas. ':''}Bygg`} en ny ledning (${GAME_YEARS.line} år) eller välj en annan station. Utbyggnaden dimensioneras med extra kapacitet, ${String(GAME_EXTRA).replace(".",",")} gånger förfrågans effekt: ${r.mw} MW ger en ledning på ${Math.max(100,Math.ceil(r.mw*GAME_EXTRA/10)*10)} MW.</div>
+      ${(()=>{const t=gameStrongNode(g.pend.node); return `<div class="gtarget">${t?`<div><b>Ny ledning:</b> ${sname(g.pend.node)} → ${strongTxt(t)}.</div>`:''}${!iso&&pb?`<div><b>Spänningshöjning:</b> den begränsande ledningen ${sname(pb.a)} – ${sname(pb.b)}${gameCanUpgrade(g.pend.node)?` höjs från ${UPV.from} till ${UPV.to} kV`:' kan inte spänningshöjas'}.</div>`:''}<small class="help">Den föreslagna nya ledningen syns streckad på kartan.</small></div>`})()}
       <div class="bact">${g.projRound===g.round?'':`${iso||!gameCanUpgrade(g.pend.node)?'':`<button class="primary" type="button" data-gact="up">Spänningshöj ledning (${GAME_YEARS.up} år)</button>`}<button class="primary" type="button" data-gact="line">Bygg ny ledning på ${Math.max(100,Math.ceil(r.mw*GAME_EXTRA/10)*10)} MW (${GAME_YEARS.line} år)</button>`}<button type="button" data-gact="back">Tillbaka</button></div>${g.projRound===g.round?'<p class="help">Ni har redan startat ett ledningsprojekt i år. Det går att starta högst ett nytt ledningsprojekt per år (flera kan pågå samtidigt, om de startades olika år). Välj en annan station eller avslå förfrågan.</p>':''}`;
     state.metric=vm; body.innerHTML=h; return;
   }
