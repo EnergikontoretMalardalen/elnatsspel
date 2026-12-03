@@ -117,7 +117,7 @@ body.pal #tabseg,body.pal #buildbox,body.pal #actionbar,body.pal #etabcard,body.
 g.unit{cursor:grab}g.unit.sel circle.uc,g.unit.sel polygon.uc{stroke:#2955d9;stroke-width:3}g.unit text{font-size:10px;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:3px;fill:#1d2b2c;pointer-events:none}g.unit .stub{stroke:#555;stroke-width:1.4}
 #diagram svg .selring{fill:none;stroke:#2955d9;stroke-width:3;stroke-dasharray:4 3;pointer-events:none}
 .wire.gpend{stroke:#8a9099!important;opacity:.2;stroke-dasharray:none}.gpendr{fill:none;stroke:#8a9099;stroke-width:10;opacity:.2;stroke-linecap:round;pointer-events:none}g.unit.gpend{opacity:.2}g.unit.gpend .uc{stroke:#555}g.unit.gpend .gl *{fill:#8a9099!important;stroke:#555!important}
-.gmet{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0;font-size:13px}.gmet small{color:var(--ink2)}.grow{margin:6px 0;font-size:13px}.gchip{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}.nytta{display:grid;gap:3px;margin:6px 0 4px;max-width:360px}.nrow{display:grid;grid-template-columns:150px 1fr 28px;gap:8px;align-items:center;font-size:12px}.nbar{display:flex;gap:2px}.nbar i{flex:1;height:10px;border-radius:2px;background:#e3e6e0}.nrow b{text-align:right}
+.mapcol{position:relative}.mapmetric{position:absolute;right:8px;bottom:8px;background:rgba(255,255,255,.92);box-shadow:0 1px 4px rgba(0,0,0,.2);border-radius:8px}.gmet{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0;font-size:13px}.gmet small{color:var(--ink2)}.grow{margin:6px 0;font-size:13px}.gchip{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}.nytta{display:grid;gap:3px;margin:6px 0 4px;max-width:360px}.nrow{display:grid;grid-template-columns:150px 1fr 28px;gap:8px;align-items:center;font-size:12px}.nbar{display:flex;gap:2px}.nbar i{flex:1;height:10px;border-radius:2px;background:#e3e6e0}.nrow b{text-align:right}
 .nsum{margin:8px 0;padding:8px;border:1px solid var(--line,#c9cfc6);border-radius:8px;background:#fff}.nrow2{display:grid;grid-template-columns:150px 1fr auto;gap:8px;align-items:center;font-size:12px;margin:4px 0}.nstack{display:flex;height:12px;background:#f0f1ee;border-radius:3px;overflow:hidden}.nstack i{display:block;height:100%}.nstack i.miss{background:repeating-linear-gradient(45deg,#b9bdb5 0 4px,#e3e6e0 4px 8px)}.nmiss{color:#666}
 .gscore{display:flex;gap:4px 16px;flex-wrap:wrap;font-size:13px;margin:6px 0}.gst{display:flex;flex-direction:column;gap:6px;margin:6px 0}.gk{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}.gk>b{min-width:150px;font-size:13px}.gk button{display:flex;flex-direction:column;align-items:center;padding:3px 10px;border:1.5px solid var(--line,#c9cfc6);border-radius:8px;background:#fff;cursor:pointer;font-size:12px}.gk button small{font-size:11px;color:var(--ink2)}.gk button.ok{border-color:#2e8b57}.gk button.warn{border-color:#c98a1b}.gk button.bad{border-color:#b3261e}.gk button[aria-pressed="true"]{background:#dbe7ff;box-shadow:0 0 0 2px #2955d9}.gres{margin:8px 0;font-size:13px}.gres .neg{color:#b3261e;font-weight:600}.gres .pos{color:#1f6f3d}
 .bgl{fill:none;stroke:#9aa0a8;stroke-width:1.1;opacity:.55;pointer-events:none;stroke-linecap:round}.bgl.v2{stroke-width:1.4}.bgl.v4{stroke-width:2;opacity:.45}.bgs{fill:#cfd3d8;stroke:#8a9099;stroke-width:1;pointer-events:none}.nrv{font-size:11px;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:3px;pointer-events:none}.nrv.ok{fill:#1f6f3d}.nrv.warn{fill:#a15c00}.nrv.bad{fill:#b3261e}.nrtab{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}.nrtab th,.nrtab td{padding:3px 8px;text-align:left;border-bottom:1px solid var(--line,#d6dbd3)}.nrtab .n{text-align:right;font-variant-numeric:tabular-nums}.nrtab .ok{color:#1f6f3d}.nrtab .warn{color:#a15c00;font-weight:600}.nrtab .bad{color:#b3261e;font-weight:700}
@@ -349,7 +349,7 @@ dialog#help[open]{display:flex;flex-direction:column}
           <button class="primary" id="connect" type="button">Anslut här</button>
         </div>
         <div class="mapwrap" id="mapwrap">
-          <div class="mapcol"><div class="scroll"><div id="diagram"></div></div></div>
+          <div class="mapcol"><div class="scroll"><div id="diagram"></div></div><div class="seg small mapmetric" id="mapmetric" role="group" aria-label="Visa ledig kapacitet för"><button type="button" data-metric="U" aria-pressed="true">Förbrukning</button><button type="button" data-metric="I" aria-pressed="false">Produktion</button></div></div>
           <div class="pal" id="palbox" hidden><div class="palrow" id="pal" role="toolbar" aria-label="Spelbricka med symboler"></div><div class="palpar" id="palpar"></div></div>
         </div>
         <div class="maplegend" id="maplegend"></div>
@@ -437,7 +437,7 @@ dialog#help[open]{display:flex;flex-direction:column}
     </ol>
 
     <h3 id="h-spel">Förfrågningsspelet</h3>
-    <p>När nätet är byggt startar <b>Starta förfrågningarna</b>. Spelet går från 2027 till 2040, ett år per steg. Ni väljer själva när ni går vidare till nästa år. Varje år slumpas ett av tre utfall: ingenting händer, en ny förfrågan till en kommun eller att en fabrik går i konkurs och frigör några MW. Ibland vill ett datacenter i stället köpa effekt genom att lägga ned en fabrik (högst 20 % av kommunlasten i stationen) och ta över dess abonnemang. Då väljs ingen station, och ni avgör bara om nätet klarar bytet, eftersom datacentret har jämn last dygnet runt. Förfrågningarna kommer i en fördefinierad ordning: alla grupper och alla omgångar får samma typ av händelse samma år, oavsett vad ni beslutar. Vill ni ha en annan ordning lägger ni till <code>?ordning=5</code> (valfritt tal) i adressen. Varje förfrågan visar sin samhällsnytta i tre färgade staplar (arbetstillfällen, tillväxt och bostäder, klimat; röd stapel är en förlust). Att nätet har plats är alltså inte hela bilden: i sammanfattningen ser ni vilken nytta ni fick och vilken ni missade genom avslag. Kommunlasten växer 2 % per år, som elnätsbolagen räknar med, så nätet kan bli fullt även utan nya etableringar. Det syns som en rad varje år och som ett stapeldiagram i sammanfattningen. Siffrorna för ledig kapacitet kan visas för förbrukning eller produktion med omkopplaren ovanför stationerna. Beslutet räknas alltid på förfrågans eget mått.</p>
+    <p>När nätet är byggt startar <b>Starta förfrågningarna</b>. Spelet går från 2027 till 2040, ett år per steg. Ni väljer själva när ni går vidare till nästa år. Varje år slumpas ett av tre utfall: ingenting händer, en ny förfrågan till en kommun eller att en fabrik går i konkurs och frigör några MW. Ibland vill ett datacenter i stället köpa effekt genom att lägga ned en fabrik (högst 20 % av kommunlasten i stationen) och ta över dess abonnemang. Då väljs ingen station, och ni avgör bara om nätet klarar bytet, eftersom datacentret har jämn last dygnet runt. Förfrågningarna kommer i en fördefinierad ordning: alla grupper och alla omgångar får samma typ av händelse samma år, oavsett vad ni beslutar. Vill ni ha en annan ordning lägger ni till <code>?ordning=5</code> (valfritt tal) i adressen. Varje förfrågan visar sin samhällsnytta i tre färgade staplar (arbetstillfällen, tillväxt och bostäder, klimat; röd stapel är en förlust). Att nätet har plats är alltså inte hela bilden: i sammanfattningen ser ni vilken nytta ni fick och vilken ni missade genom avslag. Kommunlasten växer 2 % per år, som elnätsbolagen räknar med, så nätet kan bli fullt även utan nya etableringar. Det syns som en rad varje år och som ett stapeldiagram i sammanfattningen. Siffrorna för ledig kapacitet visar förbrukning som standard. Med knappen nere till höger på kartan kan ni byta till produktion. Beslutet och färgerna räknas alltid på förfrågans eget mått.</p>
     <ul>
       <li><b>Förfrågan:</b> till exempel ett datacenter på 60 MW i Heby. Prata med grannkommunerna, välj station (i kommunen som fick förfrågan eller i en annan) och klicka <i>Godkänn här</i>, eller <i>Avslå</i>. Raden under visar hur lediga MW ändras i varje kommun.</li>
       <li><b>Två samtidigt:</b> ibland kommer två förfrågningar samma år. Ni väljer vilken ni behandlar först, och den som godkänns först tar kapacitet från den andra.</li>
@@ -463,9 +463,9 @@ dialog#help[open]{display:flex;flex-direction:column}
     <p>Siffran för ledig kapacitet och ledningsbelastningen är ett DC-lastflöde: effekten delar sig efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. <i>Simulera nu</i> räknar i stället AC-flöde med Newton-Raphson. Förfrågningar, konkurser och namn slumpas, och väntetiderna 3 och 8 år är påhittade. Kostnader, tillstånd och markintrång ingår inte. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät.</p>
   </div>
 </dialog>
-<script src="map.js?v=20270107"></script>
-<script src="sim.js?v=20270107"></script>
-<script src="shp.js?v=20270107"></script>
+<script src="map.js?v=20270108"></script>
+<script src="sim.js?v=20270108"></script>
+<script src="shp.js?v=20270108"></script>
 <script>
 
 const ART = {kommun:'En kommunlast',dc:'Ett datacenter',batt:'En batterifabrik',h2:'En elektrolysör',ladd:'En laddhubb',vind:'En vindpark',sol:'En solpark',kv:'Ett kraftvärmeverk'};
@@ -728,17 +728,17 @@ function renderResult(v){
   $('#resultcard').style.display=(ws()&&!state.sel&&!state.placed.length)?'none':'';
   if(ws()&&!VL().length){
     $('#headline').innerHTML='Placera en regionnätsstation för att börja.'; $('#meter').innerHTML=''; $('#alert').hidden=true; $('#basis').textContent='';
-    document.querySelectorAll('#metricseg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.metric===state.metric)));
+    document.querySelectorAll('#metricseg button,#mapmetric button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.metric===state.metric)));
     return;
   }
   if(ws()&&!state.mineSet){
     $('#headline').innerHTML='Välj vilken station som är er (under <b>1 Er station</b>) för att se hur den påverkas.'; $('#meter').innerHTML=''; $('#alert').hidden=true; $('#basis').textContent='';
-    document.querySelectorAll('#metricseg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.metric===state.metric)));
+    document.querySelectorAll('#metricseg button,#mapmetric button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.metric===state.metric)));
     return;
   }
   const m=state.mine, M=byId[m], word=MET[state.metric].word;
   const b=val(v.base,m), c=val(v.cur,m), d=c-b, cons=v.consumers;
-  document.querySelectorAll('#metricseg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.metric===state.metric)));
+  document.querySelectorAll('#metricseg button,#mapmetric button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.metric===state.metric)));
   let hl;
   const n=val(v.nomeas,m);
   if(!cons.length){
@@ -1267,7 +1267,7 @@ function gameSwapFits(r){
   const net=gameNet(), over=pl=>{const x=compute(pl,state.mode,state.hour,state.crit,net); return new Set(x.lines.map((l,i)=>l.flow>l.cap+0.05?i:-1).filter(i=>i>=0))};
   const b=over(state.placed); for(const i of over(gameSwapPlaced(r))) if(!b.has(i)) return false; return true;
 }
-function gameSetReq(i){const g=state.game, r=g.reqs[i]; g.req=r; g.pend=null; state.sel=null;   /* vid byte styrs stationen av fabriken */ state.kind=r.kind; state.mw=r.mw; state.flex=false; state.metric=isGen(r.kind)?'I':'U'}
+function gameSetReq(i){const g=state.game, r=g.reqs[i]; g.req=r; g.pend=null; state.sel=null;   /* vid byte styrs stationen av fabriken */ state.kind=r.kind; state.mw=r.mw; state.flex=false; state.metric='U'}
 function gameNext(){
   const g=state.game, km=Object.keys(gameKommuner()).sort((a,b)=>a.localeCompare(b)); if(!km.length) return;
   g.req=null; g.evt=null; state.sel=null;
@@ -1441,8 +1441,8 @@ function renderGame(v){
   const r=g.req, k=KINDS[r.kind], ref=gameRef(), sel=state.sel, rm=isGen(r.kind)?'I':'U', vm=state.metric;
   let h=gameLastHtml(g.last)+dlyHtml(g)+growHtml(g)+(g.evt?`<div class="alert" role="status"><b>Händelse:</b> ${g.evt.text}</div>`:'')+`<div class="greq"><small>År ${2026+g.round} · steg ${g.round} av ${gTot()} · ny förfrågan${(g.reqs||[]).length>1?' (1 av 2)':g.reqs&&g.reqs.length===1&&r.comp?' (2 av 2)':''}</small><div class="headline" style="font-size:17px;margin:2px 0">${r.host}: ${r.from} ${r.swap?`vill köpa ${r.mw} MW genom att lägga ned fabrik ${r.swap.fab} och ta över deras abonnemang`:`vill ${isGen(r.kind)?'ansluta':'etablera'} ${ART[r.kind].toLowerCase()} på ${r.mw} MW`}</div>${nyttaBars(gameNytta(r.kind,r.mw,!!r.swap))}<small>${r.swap?`Fabriken är en del av kommunlasten i ${sname(r.swap.node)}. Datacentret får samma anslutningspunkt, så stationen väljs inte. Datacentret har jämn last dygnet runt, fabriken följer vanlig kommunlast.`:`${k.desc}.`} ${r.swap?'':`Det är ${isGen(r.kind)?'produktion, så det som räknas är hur mycket produktion nätet tar emot':'förbrukning, så det som räknas är hur mycket last nätet klarar'}.`}</small></div>${score}
     ${gamePendHtml()}${(g.reqs||[]).length>1?`<div class="alert" role="status"><b>Två förfrågningar kom samma år.</b> Kapaciteten kanske inte räcker till båda, så den ni godkänner först tar plats från den andra. Prata med varandra och välj vilken ni behandlar först:</div><div class="bact">${g.reqs.map((q,i)=>`<button type="button" data-gpick="${i}" aria-pressed="${g.req===q}" class="${g.req===q?'primary':''}">${q.host}: ${KINDS[q.kind].name.toLowerCase()} ${q.mw} MW</button>`).join('')}</div>`:r.comp?`<p class="help">Den andra förfrågningen samma år. Kapaciteten räknas efter ert förra beslut.</p>`:''}<p class="help">Prata med grannkommunerna och välj sedan station. Ni kan godkänna den i ${r.host}, föreslå en annan kommun eller avslå. Siffran är lediga MW i stationen just nu.</p><div class="gst">`;
-  h+=`<div class="gmet"><span>Visa ledig kapacitet för:</span><span class="seg small" role="group" aria-label="Visa ledig kapacitet för">${['U','I'].map(m=>`<button type="button" data-gmetric="${m}" aria-pressed="${vm===m}">${m==='U'?'Förbrukning':'Produktion'}</button>`).join('')}</span>${vm!==rm?`<small>Förfrågan gäller ${rm==='I'?'produktion':'förbrukning'}. Siffrorna visar det andra måttet, men beslutet räknas på förfrågans mått.</small>`:''}</div>`;
-  if(!r.swap) h+=Object.keys(kk).sort((a,b)=>a.localeCompare(b)).map(km=>`<div class="gk"><b>${km}${km===r.host?' (förfrågan kom hit)':''}</b>${kk[km].map(id=>{const a=val(ref,id); return `<button type="button" data-gsel="${id}" aria-pressed="${sel===id}" class="${vm!==rm?'':a>=r.mw?'ok':a>0?'warn':'bad'}">${sname(id)}<small>${a} MW ledigt</small></button>`}).join('')}</div>`).join('')+`</div>`; else h+='</div>';
+  if(vm!==rm) h+=`<div class="gmet"><small>Förfrågan gäller ${rm==='I'?'produktion':'förbrukning'}, men siffrorna visar ${vm==='I'?'produktion':'förbrukning'} (byt med knappen nere till höger på kartan). Beslutet och färgerna räknas på förfrågans mått.</small></div>`;
+  if(!r.swap) h+=Object.keys(kk).sort((a,b)=>a.localeCompare(b)).map(km=>`<div class="gk"><b>${km}${km===r.host?' (förfrågan kom hit)':''}</b>${kk[km].map(id=>{const a=val(ref,id); return `<button type="button" data-gsel="${id}" aria-pressed="${sel===id}" class="${(()=>{const q=avl(ref[MET[rm].key][id]); return q>=r.mw?'ok':q>0?'warn':'bad'})()}">${sname(id)}<small>${a} MW ledigt</small></button>`}).join('')}</div>`).join('')+`</div>`; else h+='</div>';
   if(r.swap){
     const fits=gameSwapFits(r), aft=compute(gameSwapPlaced(r),state.mode,state.hour,state.crit,gameNet()), g2={};
     for(const n of VL()){const kn=n.desc||'Utanför länet'; (g2[kn]=g2[kn]||[]).push(val(aft,n.id)-val(ref,n.id))}
@@ -1489,7 +1489,6 @@ function alert_(m){const b=$('#gamebody'); if(b) b.insertAdjacentHTML('afterbegi
 $('#gamefile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>gameLoad(String(r.result)); r.readAsText(f); e.target.value=''});
 $('#gamecard').addEventListener('click',e=>{
   const s=e.target.closest('[data-gsel]'); if(s){if(state.game)state.game.pend=null; state.sel=state.sel===s.dataset.gsel?null:s.dataset.gsel; render(); return}
-  const gm=e.target.closest('[data-gmetric]'); if(gm){state.metric=gm.dataset.gmetric; render(); return}
   const pk=e.target.closest('[data-gpick]'); if(pk){const g=state.game; if(g&&g.reqs&&g.reqs.length>1){gameSetReq(+pk.dataset.gpick); render()} return}
   const a=e.target.closest('[data-gact]'); if(!a) return;
   const act=a.dataset.gact;
@@ -2281,7 +2280,7 @@ $('#kindbox').addEventListener('input',e=>{
   $('#kindbox').dataset.k=state.kind+state.mw;
 });
 $('#flex').addEventListener('change',e=>{state.flex=e.target.checked;render()});
-$('#metricseg').addEventListener('click',e=>{const b=e.target.closest('[data-metric]');if(!b)return;state.metric=b.dataset.metric;render()});
+document.addEventListener('click',e=>{const b=e.target.closest('#metricseg [data-metric],#mapmetric [data-metric]');if(!b)return;state.metric=b.dataset.metric;render()});
 $('#critseg').addEventListener('click',e=>{const b=e.target.closest('[data-crit]');if(!b)return;state.crit=b.dataset.crit;render()});
 $('#modeseg').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;state.mode=b.dataset.mode;render()});
 $('#hour').addEventListener('input',e=>{state.hour=+e.target.value;render()});
