@@ -437,7 +437,7 @@ dialog#help[open]{display:flex;flex-direction:column}
     </ol>
 
     <h3 id="h-spel">Förfrågningsspelet</h3>
-    <p>När nätet är byggt startar <b>Starta förfrågningarna</b>. Spelet går från 2027 till 2040, ett år per steg. Ni väljer själva när ni går vidare till nästa år. Varje år slumpas ett av tre utfall: ingenting händer, en ny förfrågan till en kommun eller att en fabrik går i konkurs och frigör några MW. Ibland vill ett datacenter i stället köpa effekt genom att lägga ned en fabrik (högst 20 % av kommunlasten i stationen) och ta över dess abonnemang. Då väljs ingen station, och ni avgör bara om nätet klarar bytet, eftersom datacentret har jämn last dygnet runt. Varje förfrågan visar sin samhällsnytta i tre färgade staplar (arbetstillfällen, tillväxt och bostäder, klimat; röd stapel är en förlust). Att nätet har plats är alltså inte hela bilden: i sammanfattningen ser ni vilken nytta ni fick och vilken ni missade genom avslag.</p>
+    <p>När nätet är byggt startar <b>Starta förfrågningarna</b>. Spelet går från 2027 till 2040, ett år per steg. Ni väljer själva när ni går vidare till nästa år. Varje år slumpas ett av tre utfall: ingenting händer, en ny förfrågan till en kommun eller att en fabrik går i konkurs och frigör några MW. Ibland vill ett datacenter i stället köpa effekt genom att lägga ned en fabrik (högst 20 % av kommunlasten i stationen) och ta över dess abonnemang. Då väljs ingen station, och ni avgör bara om nätet klarar bytet, eftersom datacentret har jämn last dygnet runt. Förfrågningarna kommer i en fördefinierad ordning: alla grupper och alla omgångar får samma typ av händelse samma år, oavsett vad ni beslutar. Vill ni ha en annan ordning lägger ni till <code>?ordning=5</code> (valfritt tal) i adressen. Varje förfrågan visar sin samhällsnytta i tre färgade staplar (arbetstillfällen, tillväxt och bostäder, klimat; röd stapel är en förlust). Att nätet har plats är alltså inte hela bilden: i sammanfattningen ser ni vilken nytta ni fick och vilken ni missade genom avslag.</p>
     <ul>
       <li><b>Förfrågan:</b> till exempel ett datacenter på 60 MW i Heby. Prata med grannkommunerna, välj station (i kommunen som fick förfrågan eller i en annan) och klicka <i>Godkänn här</i>, eller <i>Avslå</i>. Raden under visar hur lediga MW ändras i varje kommun.</li>
       <li><b>Två samtidigt:</b> ibland kommer två förfrågningar samma år. Ni väljer vilken ni behandlar först, och den som godkänns först tar kapacitet från den andra.</li>
@@ -970,7 +970,7 @@ function glyph(kind){
 }
 const palGlyph=k=>`<g transform="translate(1.2 -0.8) scale(1.1)">${glyph(k)}</g>`;
 /* färdiga startnät (påhittade, maskade): ledningarnas belastning är 50–90 % vid start */
-const SCENARIOS=[{"g":[{"id":"G1","x":240,"y":600,"nm":""},{"id":"G2","x":470,"y":200,"nm":""}],"ext":[{"id":"X1","x":60,"y":250},{"id":"X2","x":430,"y":800}],"rst":[{"id":"R1","x":150,"y":640,"nm":"","j":false},{"id":"R2","x":130,"y":430,"nm":"","j":false},{"id":"R3","x":350,"y":500,"nm":"","j":false},{"id":"R4","x":400,"y":150,"nm":"","j":false},{"id":"R5","x":310,"y":70,"nm":"","j":false},{"id":"R6","x":540,"y":260,"nm":"","j":false},{"id":"R7","x":260,"y":520,"nm":"","j":false},{"id":"R8","x":300,"y":290,"nm":"","j":false}],"placed":[{"id":1,"kind":"kommun","mw":60,"flex":false,"node":"R1"},{"id":2,"kind":"kommun","mw":45,"flex":false,"node":"R2"},{"id":3,"kind":"kommun","mw":145,"flex":false,"node":"R3"},{"id":4,"kind":"kommun","mw":35,"flex":false,"node":"R4"},{"id":5,"kind":"kommun","mw":25,"flex":false,"node":"R5"},{"id":6,"kind":"kommun","mw":30,"flex":false,"node":"R6"},{"id":7,"kind":"kommun","mw":100,"flex":false,"node":"R7"},{"id":8,"kind":"kommun","mw":30,"flex":false,"node":"R8"},{"id":100,"kind":"kv","mw":24,"flex":false,"node":"R1"}],"add":[{"id":"N1","a":"G1","b":"R1","cap":60,"kv":130},{"id":"N2","a":"G1","b":"R7","cap":220,"kv":130},{"id":"N3","a":"R1","b":"R2","cap":15,"kv":70},{"id":"N4","a":"R2","b":"R7","cap":15,"kv":130},{"id":"N5","a":"R7","b":"R3","cap":70,"kv":130},{"id":"N6","a":"R3","b":"R6","cap":20,"kv":70},{"id":"N7","a":"R3","b":"R8","cap":30,"kv":130},{"id":"N8","a":"R8","b":"R4","cap":20,"kv":70},{"id":"N9","a":"R2","b":"R8","cap":20,"kv":130},{"id":"N10","a":"R4","b":"R6","cap":15,"kv":130},{"id":"N11","a":"R4","b":"R5","cap":60,"kv":130},{"id":"N12","a":"R5","b":"R8","cap":15,"kv":130},{"id":"N13","a":"G2","b":"R4","cap":120,"kv":130},{"id":"N14","a":"G2","b":"R6","cap":80,"kv":130},{"id":"N15","a":"X1","b":"R2","cap":80,"kv":130},{"id":"N16","a":"X1","b":"R8","cap":20,"kv":70},{"id":"N17","a":"X2","b":"R1","cap":20,"kv":130},{"id":"N18","a":"X2","b":"R3","cap":90,"kv":130}],"name":"Litet nät"},{"g":[{"id":"G1","x":240,"y":600,"nm":""},{"id":"G2","x":470,"y":200,"nm":""},{"id":"G3","x":470,"y":560,"nm":""}],"ext":[{"id":"X1","x":60,"y":250},{"id":"X2","x":430,"y":800}],"rst":[{"id":"R1","x":150,"y":640,"nm":"","j":false},{"id":"R2","x":130,"y":430,"nm":"","j":false},{"id":"R3","x":350,"y":500,"nm":"","j":false},{"id":"R4","x":400,"y":150,"nm":"","j":false},{"id":"R5","x":310,"y":70,"nm":"","j":false},{"id":"R6","x":540,"y":260,"nm":"","j":false},{"id":"R7","x":260,"y":520,"nm":"","j":false},{"id":"R8","x":300,"y":290,"nm":"","j":false},{"id":"R9","x":290,"y":740,"nm":"","j":false},{"id":"R10","x":450,"y":640,"nm":"","j":false},{"id":"R11","x":650,"y":330,"nm":"","j":false}],"placed":[{"id":1,"kind":"kommun","mw":75,"flex":false,"node":"R1"},{"id":2,"kind":"kommun","mw":40,"flex":false,"node":"R2"},{"id":3,"kind":"kommun","mw":130,"flex":false,"node":"R3"},{"id":4,"kind":"kommun","mw":55,"flex":false,"node":"R4"},{"id":5,"kind":"kommun","mw":35,"flex":false,"node":"R5"},{"id":6,"kind":"kommun","mw":45,"flex":false,"node":"R6"},{"id":7,"kind":"kommun","mw":100,"flex":false,"node":"R7"},{"id":8,"kind":"kommun","mw":40,"flex":false,"node":"R8"},{"id":9,"kind":"kommun","mw":20,"flex":false,"node":"R9"},{"id":10,"kind":"kommun","mw":25,"flex":false,"node":"R10"},{"id":11,"kind":"kommun","mw":25,"flex":false,"node":"R11"},{"id":100,"kind":"kv","mw":24,"flex":false,"node":"R1"}],"add":[{"id":"N1","a":"G1","b":"R1","cap":100,"kv":130},{"id":"N2","a":"G1","b":"R7","cap":240,"kv":220},{"id":"N3","a":"R1","b":"R2","cap":30,"kv":130},{"id":"N4","a":"R2","b":"R7","cap":20,"kv":70},{"id":"N5","a":"R7","b":"R3","cap":70,"kv":130},{"id":"N6","a":"R3","b":"R6","cap":30,"kv":130},{"id":"N7","a":"R3","b":"R8","cap":20,"kv":130},{"id":"N8","a":"R8","b":"R4","cap":20,"kv":70},{"id":"N9","a":"R2","b":"R8","cap":15,"kv":130},{"id":"N10","a":"R4","b":"R6","cap":30,"kv":130},{"id":"N11","a":"R4","b":"R5","cap":40,"kv":70},{"id":"N12","a":"R5","b":"R8","cap":20,"kv":130},{"id":"N13","a":"G2","b":"R4","cap":120,"kv":130},{"id":"N14","a":"G2","b":"R6","cap":150,"kv":220},{"id":"N15","a":"X1","b":"R2","cap":20,"kv":70},{"id":"N16","a":"X1","b":"R8","cap":20,"kv":70},{"id":"N17","a":"G3","b":"R3","cap":110,"kv":130},{"id":"N18","a":"G3","b":"R10","cap":40,"kv":130},{"id":"N19","a":"R10","b":"R9","cap":15,"kv":130},{"id":"N20","a":"R9","b":"R1","cap":20,"kv":130},{"id":"N21","a":"X2","b":"R9","cap":30,"kv":130},{"id":"N22","a":"X2","b":"R10","cap":20,"kv":130},{"id":"N23","a":"R11","b":"R6","cap":20,"kv":70},{"id":"N24","a":"R11","b":"G3","cap":15,"kv":70}],"name":"Mellanstort nät"}];
+const SCENARIOS=[{"g":[{"id":"G1","x":240,"y":600,"nm":""},{"id":"G2","x":470,"y":200,"nm":""}],"ext":[{"id":"X1","x":60,"y":250},{"id":"X2","x":430,"y":800}],"rst":[{"id":"R1","x":150,"y":640,"nm":"","j":false},{"id":"R2","x":130,"y":430,"nm":"","j":false},{"id":"R3","x":350,"y":500,"nm":"","j":false},{"id":"R4","x":400,"y":150,"nm":"","j":false},{"id":"R5","x":310,"y":70,"nm":"","j":false},{"id":"R6","x":540,"y":260,"nm":"","j":false},{"id":"R7","x":260,"y":520,"nm":"","j":false},{"id":"R8","x":300,"y":290,"nm":"","j":false}],"placed":[{"id":1,"kind":"kommun","mw":60,"flex":false,"node":"R1"},{"id":2,"kind":"kommun","mw":45,"flex":false,"node":"R2"},{"id":3,"kind":"kommun","mw":145,"flex":false,"node":"R3"},{"id":4,"kind":"kommun","mw":35,"flex":false,"node":"R4"},{"id":5,"kind":"kommun","mw":25,"flex":false,"node":"R5"},{"id":6,"kind":"kommun","mw":30,"flex":false,"node":"R6"},{"id":7,"kind":"kommun","mw":100,"flex":false,"node":"R7"},{"id":8,"kind":"kommun","mw":30,"flex":false,"node":"R8"},{"id":100,"kind":"kv","mw":24,"flex":false,"node":"R1"}],"add":[{"id":"N1","a":"G1","b":"R1","cap":60,"kv":130},{"id":"N2","a":"G1","b":"R7","cap":220,"kv":130},{"id":"N3","a":"R1","b":"R2","cap":15,"kv":70},{"id":"N4","a":"R2","b":"R7","cap":15,"kv":130},{"id":"N5","a":"R7","b":"R3","cap":70,"kv":130},{"id":"N6","a":"R3","b":"R6","cap":20,"kv":70},{"id":"N7","a":"R3","b":"R8","cap":30,"kv":130},{"id":"N8","a":"R8","b":"R4","cap":20,"kv":70},{"id":"N9","a":"R2","b":"R8","cap":20,"kv":130},{"id":"N10","a":"R4","b":"R6","cap":15,"kv":130},{"id":"N11","a":"R4","b":"R5","cap":60,"kv":130},{"id":"N12","a":"R5","b":"R8","cap":15,"kv":130},{"id":"N13","a":"G2","b":"R4","cap":120,"kv":130},{"id":"N14","a":"G2","b":"R6","cap":80,"kv":130},{"id":"N15","a":"X1","b":"R2","cap":80,"kv":130},{"id":"N16","a":"X1","b":"R8","cap":20,"kv":70},{"id":"N17","a":"X2","b":"R1","cap":20,"kv":130},{"id":"N18","a":"X2","b":"R3","cap":90,"kv":130}],"name":"Litet nät"},{"g":[{"id":"G1","x":240,"y":600,"nm":""},{"id":"G2","x":470,"y":200,"nm":""},{"id":"G3","x":470,"y":560,"nm":""}],"ext":[{"id":"X1","x":60,"y":250},{"id":"X2","x":430,"y":800}],"rst":[{"id":"R1","x":150,"y":640,"nm":"","j":false},{"id":"R2","x":130,"y":430,"nm":"","j":false},{"id":"R3","x":350,"y":500,"nm":"","j":false},{"id":"R4","x":400,"y":150,"nm":"","j":false},{"id":"R5","x":310,"y":70,"nm":"","j":false},{"id":"R6","x":540,"y":260,"nm":"","j":false},{"id":"R7","x":260,"y":520,"nm":"","j":false},{"id":"R8","x":300,"y":290,"nm":"","j":false},{"id":"R9","x":290,"y":740,"nm":"","j":false},{"id":"R10","x":450,"y":640,"nm":"","j":false},{"id":"R11","x":650,"y":330,"nm":"","j":false}],"placed":[{"id":1,"kind":"kommun","mw":60,"flex":false,"node":"R1"},{"id":2,"kind":"kommun","mw":30,"flex":false,"node":"R2"},{"id":3,"kind":"kommun","mw":100,"flex":false,"node":"R3"},{"id":4,"kind":"kommun","mw":40,"flex":false,"node":"R4"},{"id":5,"kind":"kommun","mw":30,"flex":false,"node":"R5"},{"id":6,"kind":"kommun","mw":35,"flex":false,"node":"R6"},{"id":7,"kind":"kommun","mw":80,"flex":false,"node":"R7"},{"id":8,"kind":"kommun","mw":35,"flex":false,"node":"R8"},{"id":9,"kind":"kommun","mw":15,"flex":false,"node":"R9"},{"id":10,"kind":"kommun","mw":20,"flex":false,"node":"R10"},{"id":11,"kind":"kommun","mw":25,"flex":false,"node":"R11"},{"id":100,"kind":"kv","mw":24,"flex":false,"node":"R1"}],"add":[{"id":"N1","a":"G1","b":"R1","cap":80,"kv":130},{"id":"N2","a":"G1","b":"R7","cap":160,"kv":220},{"id":"N3","a":"R1","b":"R2","cap":30,"kv":130},{"id":"N4","a":"R2","b":"R7","cap":15,"kv":70},{"id":"N5","a":"R7","b":"R3","cap":25,"kv":70},{"id":"N6","a":"R3","b":"R6","cap":30,"kv":130},{"id":"N7","a":"R3","b":"R8","cap":15,"kv":130},{"id":"N8","a":"R8","b":"R4","cap":20,"kv":70},{"id":"N9","a":"R2","b":"R8","cap":20,"kv":130},{"id":"N10","a":"R4","b":"R6","cap":20,"kv":130},{"id":"N11","a":"R4","b":"R5","cap":30,"kv":70},{"id":"N12","a":"R5","b":"R8","cap":15,"kv":130},{"id":"N13","a":"G2","b":"R4","cap":90,"kv":130},{"id":"N14","a":"G2","b":"R6","cap":130,"kv":220},{"id":"N15","a":"X1","b":"R2","cap":20,"kv":70},{"id":"N16","a":"X1","b":"R8","cap":20,"kv":70},{"id":"N17","a":"G3","b":"R3","cap":100,"kv":130},{"id":"N18","a":"G3","b":"R10","cap":30,"kv":130},{"id":"N19","a":"R10","b":"R9","cap":10,"kv":130},{"id":"N20","a":"R9","b":"R1","cap":15,"kv":130},{"id":"N21","a":"X2","b":"R9","cap":30,"kv":130},{"id":"N22","a":"X2","b":"R10","cap":15,"kv":130},{"id":"N23","a":"R11","b":"R6","cap":20,"kv":70},{"id":"N24","a":"R11","b":"G3","cap":15,"kv":70}],"name":"Mellanstort nät"}];
 function scenarioLoad(i){
   const sc=SCENARIOS[i]; if(!sc) return;
   const copy=o=>JSON.parse(JSON.stringify(o));
@@ -1212,7 +1212,15 @@ function nyttaSummary(log){
     return `<div class="nrow2"><span class="nlab">${d.nm}</span><span class="nstack" title="Realiserat ${t.a}, missat ${t.m}"><i style="width:${aw}%;background:${t.a<0?'#b3261e':d.c}"></i><i class="miss" style="width:${mw}%"></i></span><span class="nnum"><b style="color:${t.a<0?'#b3261e':d.c}">${t.a>0?'+':''}${t.a}</b> realiserat · <span class="nmiss">${t.m} missat</span></span></div>`}).join('')+`<small class="help">Fylld stapel: nytta ni fick genom att godkänna. Randig stapel: nytta ni gick miste om genom att avslå. Röd: förlust, till exempel när en fabrik läggs ned.</small></div>`;
 }
 const GAME_SRC=['Ett utländskt bolag','Ett lokalt industriföretag','En energikoncern','Ett logistikföretag','Ett nystartat teknikbolag','Ett kommunalt bolag'];
-const rnd=a=>a[Math.floor(Math.random()*a.length)];
+/* Fördefinierad ordning: allt slumpat i spelet dras ur en slumpgenerator som seedas per år (seed + årtal + del).
+   Alla grupper och alla omgångar får därför samma förfrågningar i samma ordning, oavsett vad som beslutats tidigare.
+   Annan ordning: lägg till ?ordning=N i adressen. */
+const GAME_SEED=(()=>{const n=parseInt(new URLSearchParams(location.search).get('ordning'),10); return n>0?n:2027})();
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let RNG=Math.random;
+const gameRng=(g,salt)=>mulberry(((g.seed||GAME_SEED)*7919+g.round*131+salt*17)|0);
+const withRng=(f,fn)=>{const o=RNG; RNG=f; try{return fn()}finally{RNG=o}};
+const rnd=a=>a[Math.floor(RNG()*a.length)];
 function gameKommuner(){const m={}; for(const n of VL()) if(n.id[0]==='R'&&stObj(n.id)&&isLoadR(stObj(n.id))){const k=n.desc||'Utanför länet'; (m[k]=m[k]||[]).push(n.id)} return m}
 function gameCanStart(){return Object.keys(gameKommuner()).length>0&&state.add.length>0}
 const GAME_COMP=0.3;   /* sannolikhet för två förfrågningar samma år */
@@ -1222,7 +1230,7 @@ function gameSwapReq(host){
   const cand=[];
   for(const id of (gameKommuner()[host]||[])) for(const u of state.placed) if(u.node===id&&u.kind==='kommun'&&!gPend(u.until)&&Math.floor(u.mw*0.2)>=2) cand.push({id,u});
   if(!cand.length) return null;
-  const c=rnd(cand), mx=Math.floor(c.u.mw*0.2), mn=Math.max(2,Math.ceil(c.u.mw*0.05)), mw=mn+Math.floor(Math.random()*(mx-mn+1));
+  const c=rnd(cand), mx=Math.floor(c.u.mw*0.2), mn=Math.max(2,Math.ceil(c.u.mw*0.05)), mw=mn+Math.floor(RNG()*(mx-mn+1));
   return {kind:'dc',mw,host,from:'Ett datacenter',swap:{node:c.id,unit:c.u.id,fab:rnd(GAME_FAB)}};
 }
 /* belastningen efter bytet: fabriken minskar och datacentret tillkommer i samma station */
@@ -1236,18 +1244,20 @@ function gameSwapFits(r){
 }
 function gameSetReq(i){const g=state.game, r=g.reqs[i]; g.req=r; g.pend=null; state.sel=null;   /* vid byte styrs stationen av fabriken */ state.kind=r.kind; state.mw=r.mw; state.flex=false; state.metric=isGen(r.kind)?'I':'U'}
 function gameNext(){
-  const g=state.game, km=Object.keys(gameKommuner()); if(!km.length) return;
+  const g=state.game, km=Object.keys(gameKommuner()).sort((a,b)=>a.localeCompare(b)); if(!km.length) return;
   g.req=null; g.evt=null; state.sel=null;
+  RNG=gameRng(g,1);
   /* varje år: slumpa inget / ny förfrågan / konkurs (första året alltid förfrågan) */
-  const r=Math.random(); let type=g.round===1?'req':r<0.3?'none':r<0.8?'req':'bk';
-  if(type==='bk'&&!gameBankrupt()) type='req';
+  const r=RNG(); let type=g.round===1?'req':r<0.3?'none':r<0.8?'req':'bk';
+  if(type==='bk'&&!withRng(gameRng(g,2),gameBankrupt)) type='req';
   if(type==='req'){
-    const last=g.log.length?g.log[g.log.length-1].host:null;
+    const last=g.lastHost||null;
     const host=rnd(km.length>1?km.filter(k=>k!==last):km), [kind,mws]=rnd(GAME_OPTS), mw=rnd(mws);
-    const sw=Math.random()<GAME_SWAP?gameSwapReq(host):null;
+    const sw=RNG()<GAME_SWAP?withRng(gameRng(g,5),()=>gameSwapReq(host)):null; g.lastHost=host;
     g.reqs=[sw||{kind,mw,host,from:rnd(GAME_SRC)}];
     /* ibland kommer en andra förfrågan samma år (från ett steg 2): då konkurrerar de om samma kapacitet */
-    if(g.round>=2&&km.length>1&&Math.random()<GAME_COMP){
+    RNG=gameRng(g,4);
+    if(g.round>=2&&km.length>1&&RNG()<GAME_COMP){
       const [k2,m2]=rnd(GAME_OPTS); g.reqs.push({kind:k2,mw:rnd(m2),host:rnd(km.filter(k=>k!==host)),from:rnd(GAME_SRC)});
     }
     if(g.reqs.length>1) g.reqs.forEach(q=>q.comp=true);
@@ -1265,7 +1275,7 @@ function gameBankrupt(){
     if(fac.length&&Math.floor(tot*0.1)>=1) cand.push({id,tot,fac});
   }
   if(!cand.length) return false;
-  const c=rnd(cand), u=rnd(c.fac), n=1+Math.floor(Math.random()*Math.floor(c.tot*0.1)), take=Math.min(n,u.mw);
+  const c=rnd(cand), u=rnd(c.fac), n=1+Math.floor(RNG()*Math.floor(c.tot*0.1)), take=Math.min(n,u.mw);
   if(!u.fab) u.fab=rnd(GAME_FAB);
   const kommun=(byId[c.id]&&byId[c.id].desc)||'Utanför länet';
   u.mw-=take; if(u.mw<=0) state.placed=state.placed.filter(p=>p!==u);
@@ -1278,12 +1288,12 @@ const GAME_DLY={
   early:{line:['Ett nytt arbetssätt för byggnationen gör att ledningen blir klar ett år tidigare än beräknat.'],up:['Ett nytt arbetssätt för byggnation gör att spänningshöjningen blir klar ett år tidigare än beräknat.']}
 };
 function gameDelays(){
-  const g=state.game; g.dly=[]; g.touched=g.touched||[];
+  const g=state.game; RNG=gameRng(g,3); g.dly=[]; g.touched=g.touched||[];
   const ms={};
   state.add.forEach(a=>{ if(a.mid&&gPend(a.until)) ms[a.mid]={kind:'line',until:a.until}; if(a.rf&&a.rf.mid&&gPend(a.rf.until)&&!ms[a.rf.mid]) ms[a.rf.mid]={kind:'up',until:a.rf.until}});
   for(const mid of Object.keys(ms)){
-    if(g.touched.includes(+mid)||Math.random()>=0.2) continue;
-    const m=ms[mid], early=Math.random()<0.3&&m.until-1>g.round, d=early?-1:1;
+    if(g.touched.includes(+mid)||RNG()>=0.2) continue;
+    const m=ms[mid], early=RNG()<0.3&&m.until-1>g.round, d=early?-1:1;
     g.touched.push(+mid);
     state.add.forEach(a=>{ if(a.mid==mid&&a.until) a.until+=d; if(a.rf&&a.rf.mid==mid) a.rf.until+=d });
     state.placed.forEach(q=>{ if(q.mid==mid&&q.until) q.until+=d });
@@ -1292,7 +1302,7 @@ function gameDelays(){
     g.dly.push(txt); g.events=g.events||[]; g.events.push({round:g.round,text:txt});
   }
 }
-function gameStart(){state.add.forEach(a=>{delete a.until;delete a.rf}); state.placed.forEach(p=>{delete p.until}); state.game={round:1,log:[],req:null,last:null,pend:null,evt:null,events:[],cur:null,quiet:0}; gameNext(); render()}
+function gameStart(){state.add.forEach(a=>{delete a.until;delete a.rf}); state.placed.forEach(p=>{delete p.until}); state.game={seed:GAME_SEED,round:1,log:[],req:null,last:null,pend:null,evt:null,events:[],cur:null,quiet:0}; gameNext(); render()}
 function gameEnd(){state.game=null; state.sel=null; render()}
 const gPend=u=>!!(state.game&&u&&state.game.round<u);   /* åtgärd som ännu inte är byggd: visas grå och 20 % */
 const GAME_YEARS={up:5,line:8}, UPV={from:70,to:130,k:1.8};   /* tidsåtgång i år: förstärkning respektive ny ledning (förstärkningens 3 år är en gissning) */
