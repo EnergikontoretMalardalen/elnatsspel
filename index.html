@@ -172,6 +172,7 @@ button.primary:hover:not(:disabled){border-color:var(--ink)}
 .seg button[aria-pressed="true"]{background:var(--accent-t);border-color:var(--accent);color:var(--ink)}
 .sub{font-size:12px;font-weight:600;color:var(--ink2);margin:14px 0 6px}
 .mtitle{font:600 20px/1.2 var(--f-head);margin:12px 0 4px}
+.mdet>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}.mdet>summary::-webkit-details-marker{display:none}.mdet>summary::before{content:'▸';font-size:16px;color:var(--ink2)}.mdet[open]>summary::before{content:'▾'}.nrtog{display:flex;gap:8px;align-items:center;margin:10px 0 0;font-size:13px}
 .mtext{margin:0 0 8px;color:var(--ink);max-width:80ch}
 .goals{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 20px}
 .goals li{display:flex;gap:8px;align-items:flex-start;font-size:13px}
@@ -468,9 +469,9 @@ dialog#help[open]{display:flex;flex-direction:column}
     <p>Siffran för ledig kapacitet och ledningsbelastningen är ett DC-lastflöde: effekten delar sig efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. <i>Simulera nu</i> räknar i stället AC-flöde med Newton-Raphson. Förfrågningar, konkurser och namn slumpas, och väntetiderna 3 och 8 år är påhittade. Kostnader, tillstånd och markintrång ingår inte. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät.</p>
   </div>
 </dialog>
-<script src="map.js?v=20270118"></script>
-<script src="sim.js?v=20270118"></script>
-<script src="shp.js?v=20270118"></script>
+<script src="map.js?v=20270119"></script>
+<script src="sim.js?v=20270119"></script>
+<script src="shp.js?v=20270119"></script>
 <script>
 
 const ART = {kommun:'En kommunlast',dc:'Ett datacenter',batt:'En batterifabrik',h2:'En elektrolysör',ladd:'En laddhubb',vind:'En vindpark',sol:'En solpark',kv:'Ett kraftvärmeverk'};
@@ -505,7 +506,7 @@ const MISSIONS = [
       {label:'Älvkarleby har minst 40 MW ledigt för produktion', test:m=>m.mineI>=40}]}
 ];
 MISSIONS.push({title:'Bygg ert eget regionnät', short:'Blank karta', mine:null, metric:null, goal:null, ws:true,
-    text:'Kartan är tom från början, men med knapparna Börja från nedan kan ni starta från ett färdigt, maskat nät med en regionnätsstation per kommun. Där är ledningarnas belastning 50–90 % vid start. Annars: välj en symbol i spelbrickan, ställ in parametrarna (effekt, spänning, kapacitet) och klicka eller dra ut den på kartan. Placera stamnätsstationer (där stamnätet kommer in), regionnätsstationer och anslutningar utanför länet, en eller flera i varje kommun, och dra ledningar mellan dem. Stationerna har ingen last eller produktion förrän ni ansluter en kommunlast, en verksamhet (datacenter med mera) eller en produktion, och varje last eller produktion hör till en station. Allt går att flytta och ta bort. Det befintliga nätet kan tändas som ett grått bakgrundslager under kartan som stöd, men det ingår inte i beräkningen. Knappen Simulera nu under kartan räknar spänningar och reaktiv effekt med Newton-Raphson. Kapacitet, last och produktion är påhittade.', queue:null, goals:[]});
+    text:'Sidan startar med ett färdigt, maskat nät med en regionnätsstation per kommun. Där är ledningarnas belastning 50–90 % vid start. Vill ni bygga ert eget nät från grunden väljer ni Blank karta med knapparna Börja från nedan. Välj en symbol i spelbrickan, ställ in parametrarna (effekt, spänning, kapacitet) och klicka eller dra ut den på kartan. Placera stamnätsstationer (där stamnätet kommer in), regionnätsstationer och anslutningar utanför länet, en eller flera i varje kommun, och dra ledningar mellan dem. Stationerna har ingen last eller produktion förrän ni ansluter en kommunlast, en verksamhet (datacenter med mera) eller en produktion, och varje last eller produktion hör till en station. Allt går att flytta och ta bort. Det befintliga nätet kan tändas som ett grått bakgrundslager under kartan som stöd, men det ingår inte i beräkningen. Om ni slår på Newton-Raphson-simuleringen nedan räknar knappen Simulera nu under kartan räknar spänningar och reaktiv effekt med Newton-Raphson. Kapacitet, last och produktion är påhittade.', queue:null, goals:[]});
 MISSIONS.push({title:'Befintligt nät: en stor förbrukare', short:'Befintligt nät', mine:null, metric:'U', goal:null, ws:true, scen:'heby',
     text:'Regionnätet i Uppsala län är förladdat med stationer och ledningar på ungefärliga verkliga lägen. Välj först er station, sedan en etablering (förvalt datacenter, 40 MW), och klicka på en regionnätsstation på kartan. Tabellen under kartan visar hur lediga kapaciteten ändras i de andra regionnätsstationerna, grupperade per kommun. De blåmarkerade ledningarna på kartan är de vägar den nya effekten tar genom nätet. Effekten delar sig mellan parallella vägar efter ledningarnas reaktans, och ju tjockare markering, desto större andel av effekten går den vägen. Prova andra stationer och storlekar, eller förstärk en ledning, och se vad som händer. Ledningarnas kapacitet (100 MW), stationernas last (schablon) och allt annat är påhittat tills nätägarens siffror finns.', queue:null, goals:[]});
 /* Det förladdade nätet (Lantmäteriet/Vattenfall) är avstängt som beräkningsunderlag: spelarna bygger nätet själva. Sätt EXISTING_NET=true för att åter visa läget "Befintligt nät" och knapparna för att ladda stamnät/regionnät. */
@@ -516,7 +517,7 @@ const PALON=()=>PALETTE&&ws();
 const TAB_ORDER=EXISTING_NET?[6,5]:[5];   /* uppdragen 1–4 och Prova själv finns kvar i koden men visas inte */
 
 const $ = s=>document.querySelector(s);
-const state = {mineSet:false, mission:EXISTING_NET?6:5, qi:0, placed:[], sel:null, mine:'KNI', kind:'dc', mw:40, flex:false, hour:18, mode:'worst', crit:'n0', metric:'U', showLoads:false, chartLine:null, uid:1, tab:'stations', up:{}, add:[], nid:1, bline:null, bnodes:[], ncap:150, upunit:'pct', upval:50, gst:[], kst:{}, tool:'g', wsmsg:'', ext:[], rst:[], stamnat:null, nat:null, natvis:true, natmsg:'', ow:null, owcap:0, owkv:0, owscope:'group', kn:{}, ke:null, vf:null, vfvis:false, bg:null, bgR:false,bgS:false, nr:null};
+const state = {nrOn:false, missionOpen:false, mineSet:false, mission:EXISTING_NET?6:5, qi:0, placed:[], sel:null, mine:'KNI', kind:'dc', mw:40, flex:false, hour:18, mode:'worst', crit:'n0', metric:'U', showLoads:false, chartLine:null, uid:1, tab:'stations', up:{}, add:[], nid:1, bline:null, bnodes:[], ncap:150, upunit:'pct', upval:50, gst:[], kst:{}, tool:'g', wsmsg:'', ext:[], rst:[], stamnat:null, nat:null, natvis:true, natmsg:'', ow:null, owcap:0, owkv:0, owscope:'group', kn:{}, ke:null, vf:null, vfvis:false, bg:null, bgR:false,bgS:false, nr:null};
 
 const BW=108, BH=68;
 const L0 = {G:{x:MAP.G.x-50,y:MAP.G.y-17,w:100,h:34}};
@@ -918,7 +919,7 @@ function nrRun(){
 }
 function nrValid(){return !!state.nr&&state.nr.key===nrKey()}
 function renderNR(){
-  const card=$('#nrcard'); card.hidden=!ws(); if(!ws()) return;
+  const card=$('#nrcard'); card.hidden=!ws()||!state.nrOn; if(card.hidden) return;
   const body=$('#nrbody'), hrTxt=state.mode==='worst'?'den värsta timmen (lägst spänning)':'kl. '+String(state.hour).padStart(2,'0')+':00';
   const intro=`<p class="help" style="margin-top:0">Räknar fram spänning (p.u.) i varje station och aktiv och reaktiv effekt på varje ledning, med ${hrTxt}. Stamnätsstationer och anslutningar utanför länet är referens med 1,0 p.u. Last har effektfaktor 0,95 och produktion effektfaktor 1,0. Ledningsdata är schabloner per spänningsnivå (påhittade, tills nätägarens data finns).</p>`;
   const hasNet=state.add.length>0&&state.rst.some(isLoadR);
@@ -990,7 +991,7 @@ function scenarioLoad(i){
 function palScenario(key){
   const i=key==='scen:blank'?-1:+key.slice(5), has=state.gst.length||state.rst.length||state.ext.length||state.add.length||state.placed.length||state.game;
   if(has&&pal.confirmScen!==key){pal.confirmScen=key; pal.msg='Det ersätter nätet och spelet ni har nu. Klicka igen för att bekräfta, eller spara spelet först.'; return}
-  pal.confirmScen=null; pal.msg='';
+  pal.confirmScen=null; pal.msg=''; pal.cur=key;
   if(i<0){wsClear(); state.game=null; pal.tool='g'; pal.sel=null} else scenarioLoad(i);
 }
 function palPick(key){
@@ -1168,6 +1169,8 @@ function palUp(e,cancel){
 }
 window.addEventListener('pointerup',e=>palUp(e,false));
 window.addEventListener('pointercancel',e=>palUp(e,true));
+$('#missionbody').addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('mdet')) state.missionOpen=e.target.open},true);
+$('#missionbody').addEventListener('change',e=>{if(e.target.matches('[data-nrtog]')){state.nrOn=e.target.checked; render()}});
 $('#missionbody').addEventListener('click',e=>{const b=e.target.closest('[data-scen]'); if(b){palScenario('scen:'+b.dataset.scen); render()}});
 $('#palbox').addEventListener('click',e=>{
   const b=e.target.closest('[data-pal]'); if(b){palPick(b.dataset.pal); render(); return}
@@ -2112,7 +2115,7 @@ function renderChart(v){
 function renderMission(v){
   const mi=state.mission, M=MISSIONS[mi];
   $('#missionseg').hidden=TAB_ORDER.length<2; $('#missionseg').innerHTML=TAB_ORDER.map(i=>`<button type="button" data-mission="${i}" aria-pressed="${i===mi}">${MISSIONS[i].short}</button>`).join('');
-  let mb=`<div class="mtitle">${M.title}</div><p class="mtext">${M.text}</p>`;
+  let mb=`<details class="mdet" ${state.missionOpen?'open':''}><summary class="mtitle">${M.title}</summary><p class="mtext">${M.text}</p>`;
   if(M.goals.length){
     const m=v.committed;
     mb+=`<ul class="goals">${M.goals.map(g=>{const ok=g.test(m);return `<li class="${ok?'yes':'no'}"><span class="mk" aria-hidden="true">${ok?'✓':''}</span><span>${g.label}</span></li>`}).join('')}</ul>`;
@@ -2123,9 +2126,11 @@ function renderMission(v){
     }
   }
   if(PALON()){
-    mb+=`<div class="startnet"><b>Börja från:</b> <span class="seg" role="group" aria-label="Startnät"><button type="button" data-scen="blank" aria-pressed="${pal.confirmScen==='scen:blank'}" title="Börja med en tom karta">Blank karta</button>${SCENARIOS.map((sc,i)=>`<button type="button" data-scen="${i}" aria-pressed="${pal.confirmScen==='scen:'+i}" title="${sc.name}: ${sc.g.length} stamnätsstationer, ${sc.ext.length} anslutningar utanför länet, ${sc.rst.length} regionnätsstationer, ${sc.add.length} ledningar">${sc.name}</button>`).join('')}</span></div>`;
+    mb+=`<div class="startnet"><b>Börja från:</b> <span class="seg" role="group" aria-label="Startnät"><button type="button" data-scen="blank" aria-pressed="${(pal.confirmScen||pal.cur)==='scen:blank'}" title="Börja med en tom karta">Blank karta</button>${SCENARIOS.map((sc,i)=>`<button type="button" data-scen="${i}" aria-pressed="${(pal.confirmScen||pal.cur)==='scen:'+i}" title="${sc.name}: ${sc.g.length} stamnätsstationer, ${sc.ext.length} anslutningar utanför länet, ${sc.rst.length} regionnätsstationer, ${sc.add.length} ledningar">${sc.name}</button>`).join('')}</span></div>`;
     if(pal.confirmScen&&pal.msg) mb+=`<p class="alert" role="status">${pal.msg}</p>`;
+    mb+=`<label class="nrtog"><input type="checkbox" data-nrtog ${state.nrOn?'checked':''}> Visa Newton-Raphson-simulering (AC-flöde med spänning och reaktiv effekt) under kartan</label>`;
   }
+  mb+='</details>';
   $('#missionbody').innerHTML=mb;
 }
 function renderControls(v){
@@ -2482,7 +2487,7 @@ function srcData(){
   <p class="help">Flexibel last sänker förbrukningen till ${f0(FLEXF(18)*100)} % klockan 16–20.</p>`;
 }
 $('#srcdata').innerHTML=srcData();
-if(MISSIONS[state.mission].scen) startScenario(); else render();
+if(MISSIONS[state.mission].scen) startScenario(); else {if(SCENARIOS.length&&PALON()) palScenario('scen:0'); render()}
 </script>
 
 </body>
