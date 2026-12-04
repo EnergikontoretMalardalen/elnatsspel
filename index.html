@@ -469,9 +469,9 @@ dialog#help[open]{display:flex;flex-direction:column}
     <p>Siffran för ledig kapacitet och ledningsbelastningen är ett DC-lastflöde: effekten delar sig efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. <i>Simulera nu</i> räknar i stället AC-flöde med Newton-Raphson. Förfrågningar, konkurser och namn slumpas, och väntetiderna 3 och 8 år är påhittade. Kostnader, tillstånd och markintrång ingår inte. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät.</p>
   </div>
 </dialog>
-<script src="map.js?v=20270119"></script>
-<script src="sim.js?v=20270119"></script>
-<script src="shp.js?v=20270119"></script>
+<script src="map.js?v=20270120"></script>
+<script src="sim.js?v=20270120"></script>
+<script src="shp.js?v=20270120"></script>
 <script>
 
 const ART = {kommun:'En kommunlast',dc:'Ett datacenter',batt:'En batterifabrik',h2:'En elektrolysör',ladd:'En laddhubb',vind:'En vindpark',sol:'En solpark',kv:'Ett kraftvärmeverk'};
@@ -539,17 +539,19 @@ function syncLayout(){
   for(const k of Object.keys(L)) delete L[k];
   for(const k of Object.keys(ROUTES)) delete ROUTES[k];
   if(!ws()){Object.assign(L,L0);return}
-  state.gst.forEach(g=>{L[g.id]={x:g.x-26,y:g.y-10,w:52,h:20}});
+  state.gst.forEach(g=>{L[g.id]={x:g.x-32,y:g.y-10,w:64,h:20}});
   state.ext.forEach(g=>{L[g.id]={x:g.x-45,y:g.y-13,w:90,h:26}});
   state.rst.forEach(g=>{L[g.id]={x:g.x-8,y:g.y-8,w:16,h:16}});
   for(const k of Object.keys(LBL)) delete LBL[k];
   placeLabels();
-  state.rst.forEach(g=>{const o=byId[g.id]; o.desc=kommunAt(g.x,g.y); o.sh=g.nm||('Reg '+g.id.slice(1)); o.name=o.sh+(o.desc||g.kv?' ('+[o.desc,g.kv?g.kv+' kV':''].filter(Boolean).join(', ')+')':'')});
+  state.rst.forEach(g=>{const o=byId[g.id]; o.desc=kommunAt(g.x,g.y); o.sh=g.nm||(o.desc?'Stn '+o.desc:'Stn '+g.id.slice(1)); o.der=!g.nm&&!!o.desc});
+  {const cnt={}; state.rst.forEach(g=>{const o=byId[g.id]; if(o.der){cnt[o.desc]=(cnt[o.desc]||0)+1; if(cnt[o.desc]>1) o.sh='Stn '+o.desc+' '+cnt[o.desc]}});
+   state.rst.forEach(g=>{const o=byId[g.id]; const ex=[o.der?'':o.desc,g.kv?g.kv+' kV':''].filter(Boolean); o.name=o.sh+(ex.length?' ('+ex.join(', ')+')':'')})}
 }
 const LBL={};
 /* lägger etiketterna utanför stationspunkterna så att de inte hamnar ovanpå varandra */
 function placeLabels(){
-  const W=64,H=34, taken=Object.values(L).map(b=>({x:b.x-2,y:b.y-2,w:b.w+4,h:b.h+4})), out=[];
+  const W=84,H=34, taken=Object.values(L).map(b=>({x:b.x-2,y:b.y-2,w:b.w+4,h:b.h+4})), out=[];
   const hit=(r,q)=>r.x<q.x+q.w&&r.x+r.w>q.x&&r.y<q.y+q.h&&r.y+r.h>q.y;
   const order=state.rst.filter(isLoadR).slice().sort((a,b)=>a.y-b.y||a.x-b.x);
   for(const g of order){
@@ -829,20 +831,20 @@ function renderDiagram(v){
   if(ws()){
     for(const n of KOM){const c=MAP.stations[n.id]; s+=`<text class="klabel" x="${c.x}" y="${c.y+4}">${n.name}</text>`}
     for(const g of state.ext){const gb=L[g.id]; s+=`<g class="station ext" data-station="${g.id}" tabindex="0" role="button" aria-label="Anslutning utanför länet"><title>Anslutning till grannlänets nät (antas vara ett starkt nät)</title><rect class="box" x="${gb.x}" y="${gb.y}" width="${gb.w}" height="${gb.h}" rx="13" stroke-dasharray="5 3"/><text x="${gb.x+gb.w/2}" y="${gb.y+17}" text-anchor="middle" font-size="12" font-weight="600">Utanför länet</text></g>`}
-    for(const g of state.gst){const gb=L[g.id]; s+=`<g class="station" data-station="${g.id}" tabindex="0" role="button" aria-label="${sname(g.id)}"><title>${sname(g.id)} (stamnätsstation)</title><rect class="box" x="${gb.x}" y="${gb.y}" width="${gb.w}" height="${gb.h}" rx="4"/><text x="${gb.x+gb.w/2}" y="${gb.y+14}" text-anchor="middle" font-size="11.5" font-weight="600">Stn ${g.id.slice(1)}</text></g>`}
+    for(const g of state.gst){const gb=L[g.id]; s+=`<g class="station" data-station="${g.id}" tabindex="0" role="button" aria-label="${sname(g.id)}"><title>${sname(g.id)} (stamnätsstation)</title><rect class="box" x="${gb.x}" y="${gb.y}" width="${gb.w}" height="${gb.h}" rx="4"/><text x="${gb.x+gb.w/2}" y="${gb.y+14}" text-anchor="middle" font-size="11.5" font-weight="600">Stamnät ${g.id.slice(1)}</text></g>`}
     for(const g of []){const gb=L[g.id]; s+=`<g class="station rst" data-station="${g.id}" tabindex="0" role="button" aria-label="${sname(g.id)}"><title>${sname(g.id)} (knutpunkt utan last)</title><rect class="box" x="${gb.x}" y="${gb.y}" width="${gb.w}" height="${gb.h}" rx="3"/></g>`}
   }else s+=`<g><rect class="box" x="${L.G.x}" y="${L.G.y}" width="${L.G.w}" height="${L.G.h}" rx="4"/><text x="${L.G.x+L.G.w/2}" y="${L.G.y+22}" text-anchor="middle" font-size="13" font-weight="600">Stamnätet</text></g>`;
   for(const n of VL()){
     const b=L[n.id], vv=val(cur,n.id), bv=val(base,n.id), d=vv-bv, tcls=thr(vv), iso=ws()&&cur.iso.includes(n.id);
     if(n.r){
-      const g=stObj(n.id), bl=LBL[n.id]||{x:b.x-24,y:b.y-30,w:64,h:34}, lx=Math.max(bl.x,Math.min(g.x,bl.x+bl.w)), ly=Math.max(bl.y,Math.min(g.y,bl.y+bl.h)), nr=n.id.slice(1), kn=n.desc||'', tg=[...new Set(((state.kn[n.id]&&state.kn[n.id].gen)||[]).map(x=>KINDS[x.kind].short))];
+      const g=stObj(n.id), bl=LBL[n.id]||{x:b.x-24,y:b.y-30,w:84,h:34}, lx=Math.max(bl.x,Math.min(g.x,bl.x+bl.w)), ly=Math.max(bl.y,Math.min(g.y,bl.y+bl.h)), nr=n.id.slice(1), kn=n.desc||'', tg=[...new Set(((state.kn[n.id]&&state.kn[n.id].gen)||[]).map(x=>KINDS[x.kind].short))];
       const list2=kids[n.id]||[], sum2=list2.reduce((x,p)=>x+p.mw,0), newT=(list2.length&&!PALON())?(list2.length===1?`+${sum2} ${KINDS[list2[0].kind].short}`:`+${sum2} MW`):'', tw2=Math.max(46,newT.length*6.8+14);
       const isSel2=bld?state.bnodes.includes(n.id):state.sel===n.id, host2=list2.some(p=>p.id!==0), mine2=state.mine===n.id&&mineOn();
       const vfT=g&&g.vf?` Vattenfall: ${g.vf} MW ledigt (för jämförelse).`:'';
       s+=`<g class="leaf rleaf t-${tcls} ${host2?'host':''} ${isSel2&&!bld?'sel':''} ${isSel2&&bld?'pickn':''}" data-leaf="${n.id}" tabindex="0" role="button" aria-label="Regionnätsstation ${nr}${kn?', '+kn:''}: ${vv} MW ledigt för ${MET[state.metric].word}" aria-pressed="${isSel2}">
         <title>Regionnätsstation ${nr}${kn?' ('+kn+')':''}${g&&g.ox!=null?' (flyttad '+(Math.hypot(g.x-g.ox,g.y-g.oy)/MAP.pxPerKm).toFixed(1).replace('.',',')+' km till närmaste ledning)':''}: last ${f0(cur.load[n.id])} MW, produktion ${f0(cur.gen[n.id])} MW. Ledigt för förbrukning ${avl(cur.availU[n.id])} MW, för produktion ${avl(cur.availI[n.id])} MW.${vfT}</title>
         <line class="lead" x1="${g.x}" y1="${g.y}" x2="${lx}" y2="${ly}"/><rect class="box" x="${bl.x}" y="${bl.y}" width="${bl.w}" height="${bl.h}" rx="4"/><circle class="box dot" cx="${g.x}" cy="${g.y}" r="8"/>
-        <text x="${bl.x+6}" y="${bl.y+12}" font-size="10" font-weight="600">Reg ${nr}</text>
+        <text x="${bl.x+6}" y="${bl.y+12}" font-size="10" font-weight="600">${(byId[n.id].sh||'Stn '+nr).replace(/&/g,'&amp;')}</text>
         ${iso?`<text class="mono avail-num n-bad" x="${bl.x+6}" y="${bl.y+28}" style="font-size:10px">Ej ansluten</text>`:`<text class="mono avail-num n-${tcls}" x="${bl.x+6}" y="${bl.y+29}" style="font-size:17px">${vv}</text>${d!==0?`<text class="mono ${d<0?'lost':'gain'}" x="${bl.x+bl.w-5}" y="${bl.y+12}" text-anchor="end" font-size="10">${sg(d)}</text>`:''}`}
         ${list2.length?`<g class="tag new"><rect x="${bl.x}" y="${bl.y-14}" width="${tw2}" height="17" rx="3"/><text x="${bl.x+tw2/2}" y="${bl.y-2}" text-anchor="middle" font-size="11">${newT}</text></g>`:''}
         ${mine2?`<g class="tag"><rect x="${bl.x+bl.w-34}" y="${bl.y-14}" width="34" height="17" rx="3"/><text x="${bl.x+bl.w-17}" y="${bl.y-2}" text-anchor="middle" font-size="11">Er</text></g>`:''}
@@ -978,7 +980,7 @@ function glyph(kind){
 }
 const palGlyph=k=>`<g transform="translate(1.2 -0.8) scale(1.1)">${glyph(k)}</g>`;
 /* färdiga startnät (påhittade, maskade): ledningarnas belastning är 50–90 % vid start */
-const SCENARIOS=[{"g":[{"id":"G1","x":240,"y":600,"nm":""},{"id":"G2","x":470,"y":200,"nm":""},{"id":"G3","x":470,"y":560,"nm":""}],"ext":[{"id":"X1","x":60,"y":250},{"id":"X2","x":430,"y":800}],"rst":[{"id":"R1","x":150,"y":640,"nm":"","j":false},{"id":"R2","x":130,"y":430,"nm":"","j":false},{"id":"R3","x":350,"y":500,"nm":"","j":false},{"id":"R4","x":400,"y":150,"nm":"","j":false},{"id":"R5","x":310,"y":70,"nm":"","j":false},{"id":"R6","x":540,"y":260,"nm":"","j":false},{"id":"R7","x":290,"y":740,"nm":"","j":false},{"id":"R8","x":450,"y":640,"nm":"","j":false}],"placed":[{"id":1,"kind":"kommun","mw":60,"flex":false,"node":"R1"},{"id":2,"kind":"kommun","mw":30,"flex":false,"node":"R2"},{"id":3,"kind":"kommun","mw":180,"flex":false,"node":"R3"},{"id":4,"kind":"kommun","mw":75,"flex":false,"node":"R4"},{"id":5,"kind":"kommun","mw":30,"flex":false,"node":"R5"},{"id":6,"kind":"kommun","mw":60,"flex":false,"node":"R6"},{"id":7,"kind":"kommun","mw":15,"flex":false,"node":"R7"},{"id":8,"kind":"kommun","mw":20,"flex":false,"node":"R8"},{"id":100,"kind":"kv","mw":24,"flex":false,"node":"R1"}],"add":[{"id":"N1","a":"G1","b":"R1","cap":65,"kv":130},{"id":"N2","a":"G1","b":"R3","cap":105,"kv":130},{"id":"N3","a":"R1","b":"R2","cap":20,"kv":70},{"id":"N4","a":"R2","b":"R3","cap":25,"kv":70},{"id":"N5","a":"R3","b":"R6","cap":20,"kv":70},{"id":"N6","a":"R3","b":"R4","cap":20,"kv":70},{"id":"N7","a":"R5","b":"G2","cap":55,"kv":130},{"id":"N8","a":"G2","b":"R4","cap":110,"kv":130},{"id":"N9","a":"G2","b":"R6","cap":110,"kv":130},{"id":"N10","a":"X1","b":"R2","cap":55,"kv":130},{"id":"N11","a":"X1","b":"R4","cap":30,"kv":70},{"id":"N12","a":"G3","b":"R3","cap":115,"kv":130},{"id":"N13","a":"G3","b":"R8","cap":30,"kv":70},{"id":"N14","a":"R8","b":"R7","cap":10,"kv":70},{"id":"N15","a":"R7","b":"R1","cap":15,"kv":70},{"id":"N16","a":"X2","b":"R7","cap":30,"kv":70},{"id":"N17","a":"X2","b":"R8","cap":15,"kv":70},{"id":"N18","a":"R5","b":"R3","cap":10,"kv":70}],"name":"En station per kommun"}];
+const SCENARIOS=[{"g":[{"id":"G1","x":240,"y":600,"nm":""},{"id":"G2","x":470,"y":200,"nm":""}],"ext":[{"id":"X1","x":60,"y":250},{"id":"X2","x":430,"y":800}],"rst":[{"id":"R1","x":150,"y":640,"nm":"","j":false},{"id":"R2","x":130,"y":430,"nm":"","j":false},{"id":"R3","x":350,"y":500,"nm":"","j":false},{"id":"R4","x":400,"y":150,"nm":"","j":false},{"id":"R5","x":310,"y":70,"nm":"","j":false},{"id":"R6","x":540,"y":260,"nm":"","j":false},{"id":"R7","x":290,"y":740,"nm":"","j":false},{"id":"R8","x":450,"y":640,"nm":"","j":false}],"placed":[{"id":1,"kind":"kommun","mw":60,"flex":false,"node":"R1"},{"id":2,"kind":"kommun","mw":30,"flex":false,"node":"R2"},{"id":3,"kind":"kommun","mw":180,"flex":false,"node":"R3"},{"id":4,"kind":"kommun","mw":75,"flex":false,"node":"R4"},{"id":5,"kind":"kommun","mw":30,"flex":false,"node":"R5"},{"id":6,"kind":"kommun","mw":60,"flex":false,"node":"R6"},{"id":7,"kind":"kommun","mw":15,"flex":false,"node":"R7"},{"id":8,"kind":"kommun","mw":20,"flex":false,"node":"R8"},{"id":100,"kind":"kv","mw":24,"flex":false,"node":"R1"}],"add":[{"id":"N1","a":"G1","b":"R1","cap":65,"kv":130},{"id":"N2","a":"G1","b":"R3","cap":150,"kv":130},{"id":"N3","a":"R1","b":"R2","cap":20,"kv":70},{"id":"N4","a":"R2","b":"R3","cap":25,"kv":70},{"id":"N5","a":"R3","b":"R6","cap":20,"kv":70},{"id":"N6","a":"R3","b":"R4","cap":20,"kv":70},{"id":"N7","a":"R5","b":"G2","cap":55,"kv":130},{"id":"N8","a":"G2","b":"R4","cap":110,"kv":130},{"id":"N9","a":"G2","b":"R6","cap":110,"kv":130},{"id":"N10","a":"X1","b":"R2","cap":55,"kv":130},{"id":"N11","a":"X1","b":"R4","cap":30,"kv":70},{"id":"N12","a":"R8","b":"R7","cap":10,"kv":70},{"id":"N13","a":"R7","b":"R1","cap":15,"kv":70},{"id":"N14","a":"X2","b":"R7","cap":30,"kv":70},{"id":"N15","a":"X2","b":"R8","cap":35,"kv":70},{"id":"N16","a":"R5","b":"R3","cap":10,"kv":70},{"id":"N17","a":"G2","b":"R3","cap":115,"kv":130}],"name":"En station per kommun"}];
 function scenarioLoad(i){
   state.base0=null;
   const sc=SCENARIOS[i]; if(!sc) return;
