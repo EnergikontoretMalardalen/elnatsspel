@@ -420,7 +420,7 @@ dialog#help[open]{display:flex;flex-direction:column}
 
     <h3 id="h-placera">Placera last och produktion</h3>
     <ol>
-      <li>Välj en symbol under <i>Last</i> (kommunlast, datacenter, batterifabrik, elektrolysör, laddhubb) eller <i>Produktion</i> (vindpark, solpark, kraftvärme) i spelbrickan till höger om kartan.</li>
+      <li>Välj en symbol under <i>Last</i> (kommunlast, datacenter, batterifabrik, elektrolysör, laddhubb) eller <i>Produktion</i> (vindpark, kraftvärme) i spelbrickan till höger om kartan.</li>
       <li>Ställ in effekten (MW). <i>Flexibel last</i> sänker lasten till 25 % klockan 16–20, när nätet är som mest belastat.</li>
       <li>Klicka på en regionnätsstation. Varje last eller produktion hör till en station, men flera kan höra till samma station. Dra symbolen till en annan station för att flytta den, eller välj <i>Ta bort</i>.</li>
     </ol>
@@ -468,9 +468,9 @@ dialog#help[open]{display:flex;flex-direction:column}
     <p>Siffran för ledig kapacitet och ledningsbelastningen är ett DC-lastflöde: effekten delar sig efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. <i>Simulera nu</i> räknar i stället AC-flöde med Newton-Raphson. Förfrågningar, konkurser och namn slumpas, och väntetiderna 3 och 8 år är påhittade. Kostnader, tillstånd och markintrång ingår inte. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät.</p>
   </div>
 </dialog>
-<script src="map.js?v=20270114"></script>
-<script src="sim.js?v=20270114"></script>
-<script src="shp.js?v=20270114"></script>
+<script src="map.js?v=20270115"></script>
+<script src="sim.js?v=20270115"></script>
+<script src="shp.js?v=20270115"></script>
 <script>
 
 const ART = {kommun:'En kommunlast',dc:'Ett datacenter',batt:'En batterifabrik',h2:'En elektrolysör',ladd:'En laddhubb',vind:'En vindpark',sol:'En solpark',kv:'Ett kraftvärmeverk'};
@@ -946,7 +946,7 @@ function renderNR(){
 
 
 /* ---------- Spelbricka: symboler, parametrar, placera, flytta, ta bort ---------- */
-const PAL_LOADS=['kommun','dc','batt','h2','ladd'], PAL_GENS=['vind','sol','kv'];
+const PAL_LOADS=['kommun','dc','batt','h2','ladd'], PAL_GENS=['vind','kv'];
 const pal={confirmScen:null,tool:'g',unit:'kommun',mw:30,kv:70,cap:100,flex:false,from:null,msg:'',sel:null};
 const PALSYM={
   move:'<path d="M8 3 L8 21 L12.5 16.5 L16 24 L19 22.5 L15.5 15.5 L22 15.5 Z" fill="#fff" stroke="#1d2b2c" stroke-width="1.8" stroke-linejoin="round"/>',
@@ -1198,10 +1198,10 @@ document.addEventListener('keydown',e=>{
 /* ---------- Förfrågningsspelet: slumpade förfrågningar till länets kommuner ---------- */
 const GAME_TOTAL=14, GAME_MAX=24;   /* antal år (steg): 2027–2040, och efter det kan spelet förlängas till 2050 */
 const gTot=()=>(state.game&&state.game.total)||GAME_TOTAL;
-const GAME_OPTS=[['dc',[40,60,80]],['batt',[30,50,70]],['h2',[40,60]],['ladd',[15,25,35]],['vind',[40,60,90]],['sol',[20,30,50]]];
+const GAME_OPTS=[['dc',[40,60,80]],['batt',[30,50,70]],['h2',[40,60]],['ladd',[15,25,35]],['vind',[40,60,90]]];
 /* samhällsnytta av en etablering, 0–5 per dimension (negativt = förlust): arbetstillfällen, tillväxt och bostäder, klimat. Skalas med storleken, ingen slump. */
 const NYTTA_DIM=[{k:'j',nm:'Arbetstillfällen',c:'#2955d9'},{k:'t',nm:'Tillväxt och bostäder',c:'#d9822b'},{k:'k',nm:'Klimat',c:'#2e8b57'},{k:'n',nm:'Närmiljö',c:'#1d8fa3'}];
-const NYTTA_BAS={dc:[1,3,-1,-1],batt:[4,3,3,-2],h2:[2,2,4,-1],ladd:[1,3,3,-1],vind:[1,1,5,-3],sol:[1,1,4,-2]};
+const NYTTA_BAS={dc:[1,3,-1,-1],batt:[4,3,3,-2],h2:[2,2,4,-1],ladd:[1,3,3,-1],vind:[1,1,5,-3]};
 /* nätåtgärder: närmiljön påverkas mycket av en ny ledning och lite av en spänningshöjning */
 const NYTTA_ATG={line:[1,1,0,-5],up:[0,1,0,-1]};
 const ATG_NM={line:'Ny ledning',up:'Spänningshöjning'};
@@ -1727,7 +1727,7 @@ function stationsHtml(){
   if(state.ke&&state.ke[0]==='R'&&stObj(state.ke)){
     const sg0=stObj(state.ke), n={name:sname(state.ke)+(byId[state.ke].desc?' ('+byId[state.ke].desc+')':'')}, o=state.kn[state.ke], dflt=k=>0, val=k=>o?(k==='base'?o.base:o.gen.filter(g=>g.kind===k).reduce((a,g)=>a+g.mw,0)):(k==='base'?(sg0.j?0:SCHABLON):0);
     h+=`<div class="kedit"><strong>${n.name}: last och produktion</strong><small>${o?'Egna värden.':(sg0.j?'Knutpunkt utan last.':'Schablon '+SCHABLON+' MW (påhittad tills nätägarens siffror finns).')}${sg0.vf?' Vattenfall anger ledig kapacitet '+sg0.vf+' MW i stationen (referens).':''} Ändra och klicka Använd.</small>
-      <div class="row" style="gap:14px;flex-wrap:wrap;margin-top:6px"><label for="kn-base">Högsta last (MW)</label><input type="number" id="kn-base" min="0" max="2000" step="1" value="${val('base')}" style="width:80px"><label for="kn-vind">Vindkraft (MW)</label><input type="number" id="kn-vind" min="0" max="2000" step="1" value="${val('vind')}" style="width:80px"><label for="kn-sol">Solkraft (MW)</label><input type="number" id="kn-sol" min="0" max="2000" step="1" value="${val('sol')}" style="width:80px"></div>
+      <div class="row" style="gap:14px;flex-wrap:wrap;margin-top:6px"><label for="kn-base">Högsta last (MW)</label><input type="number" id="kn-base" min="0" max="2000" step="1" value="${val('base')}" style="width:80px"><label for="kn-vind">Vindkraft (MW)</label><input type="number" id="kn-vind" min="0" max="2000" step="1" value="${val('vind')}" style="width:80px"></div>
       <div class="bact"><button class="primary" type="button" data-act="knon">Använd</button>${o?'<button type="button" data-act="knreset">Återställ förval</button>':''}</div></div>`;
   }
   h+=`<div class="bact"><button class="primary" type="button" data-act="tolines" ${state.gst.length&&nl?'':'disabled'}>Klart, dra ledningar</button>${EXISTING_NET?'<button type="button" data-act="loadstam">Ladda stamnät/regionnät</button><button type="button" data-act="ownfile">Egen fil…</button><button type="button" data-act="loadnat">Ladda nätområden</button>':''}<button type="button" data-act="clearmap" ${none?'disabled':''}>Rensa kartan</button></div>`;
@@ -2333,7 +2333,7 @@ $('#buildbox').addEventListener('click',e=>{
     if(!state.wsmsg){state.ow=null;state.chartLine=null} render(); return}
   if(e.target.closest('[data-act="owoff"]')){const set=new Set(wayScope(state.ow)); state.add=state.add.filter(a=>!set.has(a.gid)); state.ow=null; state.chartLine=null; state.wsmsg=''; render(); return}
   const ke=e.target.closest('[data-ke]'); if(ke){state.ke=ke.dataset.ke; render(); return}
-  if(e.target.closest('[data-act="knon"]')){const id=state.ke,n=byId[id]; const v=k=>Math.max(0,Math.min(2000,+($('#kn-'+k)||{}).value||0)); const gen=[]; if(v('vind')>0)gen.push({kind:'vind',mw:v('vind')}); if(v('sol')>0)gen.push({kind:'sol',mw:v('sol')}); state.kn[id]={base:v('base'),gen}; const sg1=stObj(id); if(sg1&&sg1.j&&(v('base')>0||gen.length)) sg1.j=false; state.wsmsg=''; render(); return}
+  if(e.target.closest('[data-act="knon"]')){const id=state.ke,n=byId[id]; const v=k=>Math.max(0,Math.min(2000,+($('#kn-'+k)||{}).value||0)); const gen=[]; if(v('vind')>0)gen.push({kind:'vind',mw:v('vind')}); state.kn[id]={base:v('base'),gen}; const sg1=stObj(id); if(sg1&&sg1.j&&(v('base')>0||gen.length)) sg1.j=false; state.wsmsg=''; render(); return}
   if(e.target.closest('[data-act="knreset"]')){delete state.kn[state.ke]; render(); return}
   const nc=e.target.closest('[data-ncap]'); if(nc){state.ncap=+nc.dataset.ncap;render();return}
   const edl=e.target.closest('[data-edl]'); if(edl){state.edl=edl.dataset.edl; state.wsmsg=''; render(); return}
