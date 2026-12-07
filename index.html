@@ -472,9 +472,9 @@ dialog#help[open]{display:flex;flex-direction:column}
     <p>Siffran för ledig kapacitet och ledningsbelastningen är ett DC-lastflöde: effekten delar sig efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. <i>Simulera nu</i> räknar i stället AC-flöde med Newton-Raphson. Förfrågningar, konkurser och namn slumpas, och väntetiderna 3 och 8 år är påhittade. Kostnader, tillstånd och markintrång ingår inte. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät.</p>
   </div>
 </dialog>
-<script src="map.js?v=20270129"></script>
-<script src="sim.js?v=20270129"></script>
-<script src="shp.js?v=20270129"></script>
+<script src="map.js?v=20270130"></script>
+<script src="sim.js?v=20270130"></script>
+<script src="shp.js?v=20270130"></script>
 <script>
 
 const ART = {kommun:'En kommunlast',dc:'Ett datacenter',batt:'En batterifabrik',h2:'En elektrolysör',ladd:'En laddhubb',vind:'En vindpark',sol:'En solpark',kv:'Ett kraftvärmeverk'};
@@ -1062,13 +1062,25 @@ function renderPal(){
 function palUnitsSvg(){
   let s='<g class="units">';
   const by={}; state.placed.forEach(p=>{(by[p.node]=by[p.node]||[]).push(p)});
-  const ANG=[90,30,150,-30,210,-90,0,180], sel=palSelOk();
+  const ANG=[90,30,150,-30,210,-90,0,180,60,120,-60,-120,240,300,15,165,195,345], sel=palSelOk(), taken=[];
+  const hit=(r,q)=>r.x<q.x+q.w&&r.x+r.w>q.x&&r.y<q.y+q.h&&r.y+r.h>q.y;
+  const blocks=[...Object.values(LBL),...Object.values(L)].map(b=>({x:b.x-2,y:b.y-2,w:b.w+4,h:b.h+4}));
   for(const id in by){
     if(!L[id]) continue; const c=ctr(id), R=id[0]==='R'?22:34, R0=id[0]==='R'?9:15;
     const nh=netHour(), nt=netOf(id,nh);
     if(by[id].length>=2||by[id].some(p=>isGen(p.kind))) s+=`<text class="netl ${nt>0.5?'nl':nt<-0.5?'ng':''}" x="${(c.x-(id[0]==='R'?12:30)).toFixed(1)}" y="${(c.y+4).toFixed(1)}" text-anchor="end"><title>Netto vid kl ${nh}: last minus produktion</title>${Math.abs(nt)<0.5?'netto 0':nt>0?'netto +'+Math.round(nt):'netto −'+Math.round(-nt)}</text>`;
     by[id].forEach((p,i)=>{
-      const a=ANG[i%8]*Math.PI/180, rr=R+Math.floor(i/8)*16, x=c.x+rr*Math.cos(a), y=c.y+rr*Math.sin(a), gen=isGen(p.kind), isel=sel&&sel.t==='u'&&sel.id===p.id;
+      /* ikonen läggs på första lediga vinkel där den (med text under) inte hamnar på en etikett, en station eller en annan ikon */
+      let pick=null;
+      search: for(const dr of [0,14,28]) for(const ad of ANG){
+        const a0=ad*Math.PI/180, rr0=R+dr, x0=c.x+rr0*Math.cos(a0), y0=c.y+rr0*Math.sin(a0), r={x:x0-11,y:y0-11,w:22,h:34};
+        if(r.x<2||r.y<2||r.x+r.w>MAP.w-2||r.y+r.h>MAP.h-2) continue;
+        if(blocks.some(q=>hit(r,q))||taken.some(q=>hit(r,q))) continue;
+        pick={a:a0,rr:rr0,x:x0,y:y0,r}; break search;
+      }
+      if(!pick){const a0=ANG[i%8]*Math.PI/180, rr0=R+Math.floor(i/8)*16; pick={a:a0,rr:rr0,x:c.x+rr0*Math.cos(a0),y:c.y+rr0*Math.sin(a0)}}
+      if(pick.r) taken.push(pick.r);
+      const a=pick.a, rr=pick.rr, x=pick.x, y=pick.y, gen=isGen(p.kind), isel=sel&&sel.t==='u'&&sel.id===p.id;
       const sym=`<circle class="uc" r="8.5" fill="#fff" stroke="${gen?'#1f6f3d':'#7a4310'}" stroke-width="1.6"/><g class="gl" transform="scale(.58) translate(-12 -12)">${glyph(p.kind)}</g>`;
       s+=`<g class="unit ${gen?'gen':'load'}${isel?' sel':''}${gPend(p.until)?' gpend':''}" data-unit="${p.id}" data-at="${id}" tabindex="0"><line class="stub" x1="${(c.x+R0*Math.cos(a)).toFixed(1)}" y1="${(c.y+R0*Math.sin(a)).toFixed(1)}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/><g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${sym}</g><text x="${x.toFixed(1)}" y="${(y+18).toFixed(1)}" text-anchor="middle">${p.mw}</text><title>${KINDS[p.kind].name} ${p.mw} MW${p.flex?' (flexibel)':''}, ansluten till ${gname(id)}${gPend(p.until)?'. Under byggnad, klar '+(2026+p.until):''}</title></g>`;
     });
@@ -1687,9 +1699,9 @@ function renderGame(v){
   }
   const r=g.req, k=KINDS[r.kind], ref=gameRef(), sel=state.sel, rm=isGen(r.kind)?'I':'U', vm=state.metric;
   let h=gameLastHtml(g.last)+undoHtml(g)+dlyHtml(g)+growHtml(g)+warnHtml(g)+(g.evt?`<div class="alert" role="status"><b>Händelse:</b> ${g.evt.text}</div>`:'')+`<div class="greq"><small>År ${2026+g.round} · steg ${g.round} av ${gTot()} · ny förfrågan${(g.reqs||[]).length>1?' (1 av 2)':g.reqs&&g.reqs.length===1&&r.comp?' (2 av 2)':''}</small><div class="headline" style="font-size:17px;margin:2px 0">${r.host}: ${r.from} ${r.swap?`vill köpa ${r.mw} MW genom att lägga ned fabrik ${r.swap.fab} och ta över deras abonnemang`:`vill ${isGen(r.kind)?'ansluta':'etablera'} ${ART[r.kind].toLowerCase()} på ${r.mw} MW`}</div>${nyttaBars(gameNytta(r.kind,r.mw,!!r.swap))}<small>${r.swap?`Fabriken är en del av kommunlasten i ${sname(r.swap.node)}. Datacentret får samma anslutningspunkt, så stationen väljs inte. Datacentret har jämn last dygnet runt, fabriken följer vanlig kommunlast.`:`${k.desc}.`} ${r.swap?'':`Det är ${isGen(r.kind)?'produktion, så det som räknas är hur mycket produktion nätet tar emot':'förbrukning, så det som räknas är hur mycket last nätet klarar'}.`}</small></div>${score}
-    ${gamePendHtml()}${(g.reqs||[]).length>1?`<div class="alert" role="status"><b>Två förfrågningar kom samma år.</b> Kapaciteten kanske inte räcker till båda, så den ni godkänner först tar plats från den andra. Prata med varandra och välj vilken ni behandlar först:</div><div class="bact">${g.reqs.map((q,i)=>`<button type="button" data-gpick="${i}" aria-pressed="${g.req===q}" class="${g.req===q?'primary':''}">${q.host}: ${KINDS[q.kind].name.toLowerCase()} ${q.mw} MW</button>`).join('')}</div>`:r.comp?`<p class="help">Den andra förfrågningen samma år. Kapaciteten räknas efter ert förra beslut.</p>`:''}<p class="help">${gameFixed(r)?`${KINDS[r.kind].name} går inte att flytta till en annan kommun. Välj station i ${r.host} eller avslå. Siffran är lediga MW i stationen just nu.`:`Prata med grannkommunerna och välj sedan station. Ni kan godkänna den i ${r.host}, föreslå en annan kommun (${KINDS[r.kind].name.toLowerCase()} går att flytta) eller avslå. Siffran är lediga MW i stationen just nu.`}</p><div class="gst">`;
+    ${gamePendHtml()}${(g.reqs||[]).length>1?`<div class="alert" role="status"><b>Två förfrågningar kom samma år.</b> Kapaciteten kanske inte räcker till båda, så den ni godkänner först tar plats från den andra. Prata med varandra och välj vilken ni behandlar först:</div><div class="bact">${g.reqs.map((q,i)=>`<button type="button" data-gpick="${i}" aria-pressed="${g.req===q}" class="${g.req===q?'primary':''}">${q.host}: ${KINDS[q.kind].name.toLowerCase()} ${q.mw} MW</button>`).join('')}</div>`:r.comp?`<p class="help">Den andra förfrågningen samma år. Kapaciteten räknas efter ert förra beslut.</p>`:''}<p class="help">${gameFixed(r)?`${KINDS[r.kind].name} går inte att flytta till en annan kommun. Välj station i ${r.host} eller avslå. Siffran är lediga MW i stationen just nu.`:`Prata med grannkommunerna och välj sedan station. Ni kan godkänna den i ${r.host}, föreslå en annan kommun (${KINDS[r.kind].name.toLowerCase()} går att flytta) eller avslå. Siffran är lediga MW i stationen just nu. I den valda stationen visas också vad som är ledigt efter att förfrågan godkänts, och kartan visar samma läge efter godkännande.`}</p><div class="gst">`;
   if(vm!==rm) h+=`<div class="gmet"><small>Förfrågan gäller ${rm==='I'?'produktion':'förbrukning'}, men siffrorna visar ${vm==='I'?'produktion':'förbrukning'} (byt med knappen uppe till höger på kartan). Beslutet och färgerna räknas på förfrågans mått.</small></div>`;
-  if(!r.swap) h+=Object.keys(kk).sort((a,b)=>a.localeCompare(b)).map(km=>`<div class="gk"><b>${km}${km===r.host?' (förfrågan kom hit)':''}</b>${kk[km].map(id=>{const a=val(ref,id); return `<button type="button" data-gsel="${id}" ${gameFixed(r)&&km!==r.host?'disabled title="Går inte att flytta till en annan kommun"':''} aria-pressed="${sel===id}" class="${gameFixed(r)&&km!==r.host?'off':''} ${(()=>{const q=avl(ref[MET[rm].key][id]); return q>=r.mw?'ok':q>0?'warn':'bad'})()}">${sname(id)}<small>${a} MW ledigt</small></button>`}).join('')}</div>`).join('')+`</div>`; else h+='</div>';
+  if(!r.swap) h+=Object.keys(kk).sort((a,b)=>a.localeCompare(b)).map(km=>`<div class="gk"><b>${km}${km===r.host?' (förfrågan kom hit)':''}</b>${kk[km].map(id=>{const a=val(ref,id); return `<button type="button" data-gsel="${id}" ${gameFixed(r)&&km!==r.host?'disabled title="Går inte att flytta till en annan kommun"':''} aria-pressed="${sel===id}" class="${gameFixed(r)&&km!==r.host?'off':''} ${(()=>{const q=avl(ref[MET[rm].key][id]); return q>=r.mw?'ok':q>0?'warn':'bad'})()}">${sname(id)}<small>${a} MW ledigt${sel===id&&!r.swap?` → ${(()=>{const af=compute([...state.placed,{kind:r.kind,mw:r.mw,flex:false,node:id,id:0}],state.mode,state.hour,state.crit,gameNet()); return val(af,id)})()} efter`:''}</small></button>`}).join('')}</div>`).join('')+`</div>`; else h+='</div>';
   if(r.swap){
     const fits=gameSwapFits(r), aft=compute(gameSwapPlaced(r),state.mode,state.hour,state.crit,gameNet()), g2={};
     for(const n of VL()){const kn=n.desc||'Utanför länet'; (g2[kn]=g2[kn]||[]).push(val(aft,n.id)-val(ref,n.id))}
