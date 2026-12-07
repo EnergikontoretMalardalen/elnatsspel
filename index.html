@@ -469,9 +469,9 @@ dialog#help[open]{display:flex;flex-direction:column}
     <p>Siffran för ledig kapacitet och ledningsbelastningen är ett DC-lastflöde: effekten delar sig efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. <i>Simulera nu</i> räknar i stället AC-flöde med Newton-Raphson. Förfrågningar, konkurser och namn slumpas, och väntetiderna 3 och 8 år är påhittade. Kostnader, tillstånd och markintrång ingår inte. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät.</p>
   </div>
 </dialog>
-<script src="map.js?v=20270123"></script>
-<script src="sim.js?v=20270123"></script>
-<script src="shp.js?v=20270123"></script>
+<script src="map.js?v=20270124"></script>
+<script src="sim.js?v=20270124"></script>
+<script src="shp.js?v=20270124"></script>
 <script>
 
 const ART = {kommun:'En kommunlast',dc:'Ett datacenter',batt:'En batterifabrik',h2:'En elektrolysör',ladd:'En laddhubb',vind:'En vindpark',sol:'En solpark',kv:'Ett kraftvärmeverk'};
@@ -1386,7 +1386,7 @@ function gameSwapReq(host){
   for(const id of (gameKommuner()[host]||[])) for(const u of state.placed) if(u.node===id&&u.kind==='kommun'&&!gPend(u.until)&&Math.floor(u.mw*0.2)>=2) cand.push({id,u});
   if(!cand.length) return null;
   const c=rnd(cand), mx=Math.floor(c.u.mw*0.2), mn=Math.max(2,Math.ceil(c.u.mw*0.05)), mw=mn+Math.floor(RNG()*(mx-mn+1));
-  return {kind:'dc',mw,host,from:'Ett datacenter',swap:{node:c.id,unit:c.u.id,fab:rnd(GAME_FAB)}};
+  return {kind:'dc',mw,host,from:'Ett datacenter',swap:{node:c.id,unit:c.u.id,fab:gameFabName()}};
 }
 /* belastningen efter bytet: fabriken minskar och datacentret tillkommer i samma station */
 function gameSwapPlaced(r){
@@ -1420,18 +1420,24 @@ function gameNext(){
   } else g.reqs=[];
   g.cur=type;
 }
-const GAME_FAB=['Nordbatt','Svea Plast','Frysbolaget','Stålverkstan','Grön Foder','Tre Kronor Kartong','Nordic Textil','Kemiprodukter AB','Livsmedelsgruppen','Plåt & Form'];
+const GAME_FAB=['Nordbatt','Svea Plast','Frysbolaget','Stålverkstan','Grön Foder','Tre Kronor Kartong','Nordic Textil','Kemiprodukter AB','Livsmedelsgruppen','Plåt & Form','Mälar Mekaniska','Uppland Bageri','Fyris Pappersbruk','Norrlands Gjuteri','Bruksgruppen','Östra Kylservice','Vikinga Verktyg','Sågverket Nord','Svensk Glasindustri','Kullens Kabel','Lövsta Livs','Akademi Elektronik','Hammarby Hyvleri','Tallbacken Trä','Skogsmaskiner Syd','Lantmännens Mjöl','Smedjan Rostfritt','Polar Packaging','Rörverket','Ytterby Industri'];
+/* varje år får ett eget fabriksnamn (samma blandning för samma ordning), så att ett företag aldrig förekommer två år */
+function gameFabName(){
+  const g=state.game, r=mulberry(((g.seed||GAME_SEED)*104729+7)|0), a=GAME_FAB.slice();
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1)); [a[i],a[j]]=[a[j],a[i]]}
+  const k=Math.max(0,g.round-1); return a[k%a.length]+(k>=a.length?' '+(Math.floor(k/a.length)+1):'');
+}
 /* slumpad händelse: en fabrik går i konkurs och frigör högst 10 % av lasten i stationen */
 function gameBankrupt(){
   const g=state.game;
   const cand=[];
   for(const id of Object.values(gameKommuner()).flat()){
-    const us=state.placed.filter(p=>p.node===id&&!gPend(p.until)&&KINDS[p.kind].type==='load'), tot=us.reduce((a,p)=>a+p.mw,0), fac=us;   /* även en del av kommunlasten kan vara en befintlig fabrik */
+    const us=state.placed.filter(p=>p.node===id&&!gPend(p.until)&&!p.bk&&KINDS[p.kind].type==='load'), tot=us.reduce((a,p)=>a+p.mw,0), fac=us;   /* även en del av kommunlasten kan vara en befintlig fabrik */
     if(fac.length&&Math.floor(tot*0.1)>=1) cand.push({id,tot,fac});
   }
   if(!cand.length) return false;
   const c=rnd(cand), u=rnd(c.fac), n=1+Math.floor(RNG()*Math.floor(c.tot*0.1)), take=Math.min(n,u.mw);
-  if(!u.fab) u.fab=rnd(GAME_FAB);
+  u.fab=gameFabName(); u.bk=true;
   const kommun=(byId[c.id]&&byId[c.id].desc)||'Utanför länet';
   u.mw-=take; if(u.mw<=0) state.placed=state.placed.filter(p=>p!==u);
   g.evt={text:`Fabrik ${u.fab} i ${kommun} kommun har gått i konkurs. Det finns nu ${take} MW extra ledigt (i ${sname(c.id)}).`};
