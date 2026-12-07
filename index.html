@@ -2489,12 +2489,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(state.sel||state.b
 
 function srcData(){
   const gk=Object.keys(KINDS).filter(k=>KINDS[k].type==='gen');
-  const rows=NODES.filter(n=>n.base!=null&&!n.r).map(n=>`<tr><td>${n.name}</td><td>${n.desc}</td><td class="n">${n.base}</td><td>${n.gen.length?n.gen.map(g=>`${g.mw} MW ${KINDS[g.kind].short==='Sol'?'sol':'vind'}`).join(', '):'–'}</td></tr>`).join('');
   const bars=k=>{const W=96,H=26,bw=W/24;return `<svg viewBox="0 0 ${W} ${H}" width="96" height="${H}" role="img" aria-label="Dygnsprofil ${KINDS[k].name}">${HRS.map(h=>{const v=Math.max(0,Math.min(1,KINDS[k].profile(h))),bh=Math.max(1,v*(H-2));return `<rect x="${(h*bw+.5).toFixed(1)}" y="${(H-bh).toFixed(1)}" width="${(bw-1).toFixed(1)}" height="${bh.toFixed(1)}" fill="var(--accent)"/>`}).join('')}</svg>`};
   const kr=Object.keys(KINDS).map(k=>{const o=KINDS[k],v=HRS.map(h=>o.profile(h));return `<tr><td>${o.name}${o.type==='gen'?' (prod.)':''}</td><td class="n">${o.mw}</td><td>${bars(k)}</td></tr>`}).join('');
   return `<p class="help" style="margin-top:0">Siffrorna är påhittade och hämtas direkt ur spelets beräkningsfil <code>sim.js</code> (<code>NODES</code> och <code>KINDS</code>).</p>
-  <div class="sub">Kommuner (uppdragen 1–4): befintlig last och produktion (MW)</div>
-  <div style="overflow-x:auto"><table class="dtab"><thead><tr><th>Kommun</th><th>Typ</th><th class="n">Last, topp</th><th>Installerad produktion</th></tr></thead><tbody>${rows}</tbody></table></div>
   <div class="sub">Etableringar: förvald effekt och dygnsprofil (andel av effekten, timme 0–23, staplarnas höjd = andel av effekten)</div>
   <div style="overflow-x:auto"><table class="dtab"><thead><tr><th>Etablering</th><th class="n">MW</th><th>Dygnsprofil</th></tr></thead><tbody>${kr}</tbody></table></div>
   <p class="help">Flexibel last sänker förbrukningen till ${f0(FLEXF(18)*100)} % klockan 16–20.</p>`;
