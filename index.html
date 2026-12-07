@@ -475,9 +475,9 @@ dialog#help[open]{display:flex;flex-direction:column}
     <p>Siffran för ledig kapacitet och ledningsbelastningen är ett DC-lastflöde: effekten delar sig efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. <i>Simulera nu</i> räknar i stället AC-flöde med Newton-Raphson. Förfrågningar, konkurser och namn slumpas, och väntetiderna 3 och 8 år är påhittade. Kostnader, tillstånd och markintrång ingår inte. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät.</p>
   </div>
 </dialog>
-<script src="map.js?v=20270135"></script>
-<script src="sim.js?v=20270135"></script>
-<script src="shp.js?v=20270135"></script>
+<script src="map.js?v=20270136"></script>
+<script src="sim.js?v=20270136"></script>
+<script src="shp.js?v=20270136"></script>
 <script>
 
 const ART = {kommun:'En kommunlast',dc:'Ett datacenter',batt:'En batterifabrik',h2:'En elektrolysör',ladd:'En laddhubb',vind:'En vindpark',sol:'En solpark',kv:'Ett kraftvärmeverk'};
@@ -1760,6 +1760,7 @@ function renderGame(v){
     h+=`<div class="bact"><button class="primary" type="button" data-gact="ok" ${fits?'':'disabled'}>Godkänn bytet</button><button type="button" data-gact="no">Avslå</button></div>`;
     body.innerHTML=h; return;
   }
+  if(!g.pend) h+=`<div class="bact"><button class="primary" type="button" data-gact="ok" ${sel?'':'disabled'}>Godkänn här</button><button type="button" data-gact="no">Avslå</button></div>`;   /* knapparna ligger ovanför resultatet för vald kommun */
   if(sel&&byId[sel]){
     const after=v.cur, g2={};
     for(const n of VL()){const kn=n.desc||'Utanför länet'; (g2[kn]=g2[kn]||[]).push(val(after,n.id)-val(ref,n.id))}
@@ -1775,7 +1776,6 @@ function renderGame(v){
       ${gameProjFull(g)?'':`<div class="gopts">${iso||!gameUpgradePlan(g.pend.node,r.mw,GAME_EXTRA,'ht').changes.length?'':`<div class="gopt"><button class="primary" type="button" data-gact="ht">${(n=>n>1?'Högtemperaturlinor på '+n+' ledningar':'Högtemperaturlinor')(gameUpgradePlan(g.pend.node,r.mw,GAME_EXTRA,'ht').changes.length)} (${GAME_YEARS.ht} år)</button>${nyttaBars(NYTTA_ATG.ht)}</div>`}${iso||!gameUpgradePlan(g.pend.node,r.mw,GAME_EXTRA).changes.length?'':`<div class="gopt"><button class="primary" type="button" data-gact="up">${(n=>n>1?'Spänningshöj '+n+' ledningar':'Spänningshöj ledning')(gameUpgradePlan(g.pend.node,r.mw,GAME_EXTRA).changes.length)} (${GAME_YEARS.up} år)</button>${nyttaBars(NYTTA_ATG.up)}</div>`}${gameStrongNode(g.pend.node)?`<div class="gopt"><button class="primary" type="button" data-gact="line">Bygg ny ledning på ${Math.max(100,Math.ceil(r.mw*GAME_EXTRA/10)*10)} MW (${GAME_YEARS.line} år)</button>${nyttaBars(NYTTA_ATG.line)}</div>`:'<div class="gopt"><small>Ny ledning går inte att bygga här: ingen station i samma eller angränsande kommun kan nås utan att ledningen korsar en annan kommun.</small></div>'}</div>`}${gameProjFull(g)?`<div class="alert" role="alert"><b>Etableringen kan inte godkännas här nu.</b> ${gameFullWhy(g)} Utan en åtgärd ryms inte ${r.mw} MW i ${sname(g.pend.node)}. Förslag: <b>avslå</b> förfrågan, <b>förskjut</b> den till nästa år, eller välj en annan station.</div><div class="bact"><button type="button" class="primary" data-gact="defer">Förskjut till nästa år</button><button type="button" data-gact="no">Avslå</button><button type="button" data-gact="back">Tillbaka</button></div>`:`<div class="bact"><button type="button" data-gact="back">Tillbaka</button></div>`}`;
     state.metric=vm; body.innerHTML=h; return;
   }
-  h+=`<div class="bact"><button class="primary" type="button" data-gact="ok" ${sel?'':'disabled'}>Godkänn här</button><button type="button" data-gact="no">Avslå</button></div>`;
   body.innerHTML=h;
 }
 /* spara och öppna: nätet (stationer, ledningar, laster) och spelets gång som en JSON-fil */
