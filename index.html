@@ -520,7 +520,7 @@ MISSIONS.push({title:'Befintligt nät: en stor förbrukare', short:'Befintligt n
     text:'Regionnätet i Uppsala län är förladdat med stationer och ledningar på ungefärliga verkliga lägen. Välj först er station, sedan en etablering (förvalt datacenter, 40 MW), och klicka på en regionnätsstation på kartan. Tabellen under kartan visar hur lediga kapaciteten ändras i de andra regionnätsstationerna, grupperade per kommun. De blåmarkerade ledningarna på kartan är de vägar den nya effekten tar genom nätet. Effekten delar sig mellan parallella vägar efter ledningarnas reaktans, och ju tjockare markering, desto större andel av effekten går den vägen. Prova andra stationer och storlekar, eller förstärk en ledning, och se vad som händer. Ledningarnas kapacitet (100 MW), stationernas last (schablon) och allt annat är påhittat tills nätägarens siffror finns.', queue:null, goals:[]});
 /* Det förladdade nätet (Lantmäteriet/Vattenfall) är avstängt som beräkningsunderlag: spelarna bygger nätet själva. Sätt EXISTING_NET=true för att åter visa läget "Befintligt nät" och knapparna för att ladda stamnät/regionnät. */
 const EXISTING_NET=false;
-const BG_V=1, BG_KALLA_R='Lantmäteriet Topografi 50 (CC0)', BG_KALLA_S='Lantmäteriet Topografi 50 (CC0)';   /* byt BG_KALLA_S till 'Svenska kraftnät (CC BY 4.0)' när bg_stam.png är hämtad med tools/skn_till_png.py */
+const BG_V=1, BG_KALLA_R='Lantmäteriet Topografi 50 (CC0)', BG_KALLA_S='Lantmäteriet Topografi 50 (CC0)';
 /* Spelbricka: användaren väljer en symbol (station, ledning, last, produktion), ställer in parametrar och placerar den på kartan. false ger de gamla flikarna Stationer/Ledningar/Etableringar. */
 const PALETTE=true;
 const PALON=()=>PALETTE&&ws();
