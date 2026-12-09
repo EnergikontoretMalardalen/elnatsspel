@@ -550,9 +550,9 @@ body.gskin #diagram{border:3px solid #1f2a3a;border-radius:16px;overflow:hidden;
     <p>Siffran för ledig kapacitet och ledningsbelastningen är ett DC-lastflöde: effekten delar sig efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. <i>Simulera nu</i> räknar i stället AC-flöde med Newton-Raphson. Förfrågningar, konkurser och namn slumpas, och väntetiderna 3 och 8 år är påhittade. Kostnader, tillstånd och markintrång ingår inte. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät.</p>
   </div>
 </dialog>
-<script src="map.js?v=20270145"></script>
-<script src="sim.js?v=20270145"></script>
-<script src="shp.js?v=20270145"></script>
+<script src="map.js?v=20270146"></script>
+<script src="sim.js?v=20270146"></script>
+<script src="shp.js?v=20270146"></script>
 <script>
 
 const ART = {kommun:'En kommunlast',dc:'Ett datacenter',batt:'En batterifabrik',h2:'En elektrolysör',ladd:'En laddhubb',vind:'En vindpark',sol:'En solpark',kv:'Ett kraftvärmeverk'};
@@ -868,7 +868,7 @@ function renderResult(v){
 
 /* ---------- diagram ---------- */
 function renderDiagram(v){
-  const {cur,base}=v; let s=MAPSVG; if(ws()&&state.game){ if(!DECOR||DECOR.n!==Object.keys(L).length) DECOR={n:Object.keys(L).length,h:decorSvg()}; s+=DECOR.h }
+  const {cur,base}=v; let s=MAPSVG; if(ws()){ if(!DECOR||DECOR.n!==Object.keys(L).length) DECOR={n:Object.keys(L).length,h:decorSvg()}; s+=DECOR.h }
   if(ws()&&(state.bgR||state.bgS)){   /* bakgrundslagren är bilder (PNG) i kartans bildyta, inga koordinater skickas */
     s+=`<g class="bgnet" aria-hidden="true">`+(state.bgR?`<image href="bg_region.png?v=${BG_V}" x="0" y="0" width="${MAP.w}" height="${MAP.h}" preserveAspectRatio="none"/>`:'')+(state.bgS?`<image href="bg_stam.png?v=${BG_V}" x="0" y="0" width="${MAP.w}" height="${MAP.h}" preserveAspectRatio="none"/>`:'')+`</g>`;
   }
@@ -880,7 +880,7 @@ function renderDiagram(v){
     const ex=((ln.added&&!ws())||ln.id==='NP'?' new':'')+(ln.up?' up':'')+(ln.id==='NP'?' pend':'');
     if(bld&&state.bline===i) s+=`<path class="pickl" d="${wirePath(ln)}"/>`;
     const ga=ws()&&state.game?state.add.find(a=>a.id===ln.id):null;
-    if(ga!==null&&ws()&&state.game) s+=`<path class="wire-ol" d="${wirePath(ln)}"/>`;
+    if(ws()) s+=`<path class="wire-ol" d="${wirePath(ln)}"/>`;
     s+=`<path class="wire ${cls}${ex}${ga&&gPend(ga.until)?' gpend':''}" d="${wirePath(ln)}"/>`;
     if(ga&&ga.rf&&gPend(ga.rf.until)) s+=`<path class="gpendr${ga.rf.ht?' ht':''}" d="${wirePath(ln)}"><title>${ga.rf.ht?'Byte till högtemperaturlinor':'Spänningshöjning'} under byggnad, klar ${2026+ga.rf.until}</title></path>`;
   });
@@ -893,7 +893,7 @@ function renderDiagram(v){
     const pt=ptdfOf(lastC.node,-1);
     LINES.forEach((ln,i)=>{const w=Math.abs(pt[i]); if(w>=0.08){anyShare=true;s+=`<path class="share" d="${wirePath(ln)}" stroke-width="${(3+w*11).toFixed(1)}"/>`}});
   }
-  if(bld||PALON()||state.game) LINES.forEach((ln,i)=>{s+=`<path class="hit" data-wire="${i}" d="${wirePath(ln)}"><title>${cap1(ln.label)}${ln.added||state.game?'':': klicka för att förstärka'}</title></path>`});
+  if(bld||PALON()||ws()) LINES.forEach((ln,i)=>{s+=`<path class="hit" data-wire="${i}" d="${wirePath(ln)}"><title>${cap1(ln.label)}${ln.added||state.game?'':': klicka för att förstärka'}</title></path>`});
   if(ws()&&state.nr&&state.nr.res.ok&&nrValid()){
     s+=`<g aria-hidden="true">`+Object.entries(state.nr.res.V).filter(([id])=>id!=='G'&&id[0]==='R'&&stObj(id)&&isLoadR(stObj(id))).map(([id,o])=>{const g=stObj(id); return `<text class="nrv ${nrStat(o.v)}" data-nrv="${id}" x="${g.x+11}" y="${g.y+20}">${o.v.toFixed(3)}</text>`}).join('')+`</g>`;
   }
@@ -1156,7 +1156,7 @@ function palUnitsSvg(){
       if(!pick){const a0=ANG[i%8]*Math.PI/180, rr0=R+Math.floor(i/8)*16; pick={a:a0,rr:rr0,x:c.x+rr0*Math.cos(a0),y:c.y+rr0*Math.sin(a0)}}
       if(pick.r) taken.push(pick.r);
       const a=pick.a, rr=pick.rr, x=pick.x, y=pick.y, gen=isGen(p.kind), isel=sel&&sel.t==='u'&&sel.id===p.id;
-      const sym=(state.game&&ws())?`<circle class="uc" r="11" fill="${KIND_COL[p.kind]||'#fff'}" stroke="#1f2a3a" stroke-width="2.4"/>${kindIconIn(p.kind,11)}`:`<circle class="uc" r="8.5" fill="#fff" stroke="${gen?'#1f6f3d':'#7a4310'}" stroke-width="1.6"/><g class="gl" transform="scale(.58) translate(-12 -12)">${glyph(p.kind)}</g>`;
+      const sym=ws()?`<circle class="uc" r="11" fill="${KIND_COL[p.kind]||'#fff'}" stroke="#1f2a3a" stroke-width="2.4"/>${kindIconIn(p.kind,11)}`:`<circle class="uc" r="8.5" fill="#fff" stroke="${gen?'#1f6f3d':'#7a4310'}" stroke-width="1.6"/><g class="gl" transform="scale(.58) translate(-12 -12)">${glyph(p.kind)}</g>`;
       s+=`<g class="unit ${gen?'gen':'load'}${isel?' sel':''}${gPend(p.until)?' gpend':''}" data-unit="${p.id}" data-at="${id}" tabindex="0"><line class="stub" x1="${(c.x+R0*Math.cos(a)).toFixed(1)}" y1="${(c.y+R0*Math.sin(a)).toFixed(1)}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/><g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${sym}</g><text x="${x.toFixed(1)}" y="${(y+18).toFixed(1)}" text-anchor="middle">${p.mw}</text><title>${KINDS[p.kind].name} ${p.mw} MW${p.flex?' (flexibel)':''}, ansluten till ${gname(id)}${gPend(p.until)?'. Under byggnad, klar '+(2026+p.until):''}</title></g>`;
     });
   }
@@ -1859,21 +1859,22 @@ function nyttaTot(log,proj){
 const HUD_SCALE=30;   /* mätarens fulla stapel */
 function renderHud(){
   const el=$('#gamehud'); if(!el) return; const g=state.game;
-  document.body.classList.toggle('gskin',!!(ws()&&g));
-  if(!ws()||!g){el.hidden=true; el.innerHTML=''; return}
+  document.body.classList.toggle('gskin',!!ws());
+  if(!ws()){el.hidden=true; el.innerHTML=''; return}
   el.hidden=false;
-  const tot=gTot(), yr=2026+Math.min(g.round,tot), nyt=nyttaTot(g.log||[],g.proj);
-  const pips=Array.from({length:tot},(_,i)=>`<i class="${i+1<g.round?'done':i+1===g.round?'now':''}" title="${2027+i}"></i>`).join('');
-  const act=gameActiveN(), used=gameYearUsed(g);
-  el.innerHTML=`<div class="hyear"><div class="hsign"><small>ÅR</small>${yr}</div><div class="hpips" role="img" aria-label="År ${Math.min(g.round,tot)} av ${tot}">${pips}</div></div>
+  const tot=gTot(), rd=g?g.round:0, yr=2026+Math.min(Math.max(rd,1),tot), nyt=g?nyttaTot(g.log||[],g.proj):NYTTA_DIM.map(()=>0);
+  const pips=Array.from({length:tot},(_,i)=>`<i class="${i+1<rd?'done':i+1===rd?'now':''}" title="${2027+i}"></i>`).join('');
+  const act=g?gameActiveN():0, used=g?gameYearUsed(g):false;
+  el.innerHTML=`<div class="hyear"><div class="hsign"><small>${g?'ÅR':'START'}</small>${yr}</div><div class="hpips" role="img" aria-label="År ${Math.min(Math.max(rd,1),tot)} av ${tot}">${pips}</div></div>
   <div class="hmeters">${NYTTA_DIM.map((d,i)=>{const v=nyt[i], neg=v<0, w=Math.min(100,Math.abs(v)/HUD_SCALE*100);
     return `<div class="hmet" title="${d.nm}: ${v>0?'+':''}${v} (summa av era beslut)"><span class="hic" style="background:${neg?'#d9534f':d.c}">${NYTTA_IC[d.k]}</span><span class="hn"><span class="hl">${d.nm}</span><span class="hb"><i style="width:${w}%;background:${neg?'#d9534f':d.c}"></i></span></span><span class="hv" style="color:${neg?'#b3261e':'#1f2a3a'}">${v>0?'+':''}${v}</span></div>`}).join('')}</div>
-  <div class="hacts" title="Högst ${GAME_MAXACT} åtgärder kan pågå samtidigt, och en ny åtgärd kan startas per år"><div class="hslots" role="img" aria-label="${act} av ${GAME_MAXACT} åtgärder pågår">${Array.from({length:GAME_MAXACT},(_,i)=>`<span class="hslot ${i<act?'on':''}">${ACT_ICON.hammer}</span>`).join('')}</div><small>${act} av ${GAME_MAXACT} åtgärder pågår</small><small class="yr ${used?'used':''}">${used?'Årets åtgärd vald':'Årets åtgärd: ledig'}</small></div>`;
+  <div class="hacts" title="Högst ${GAME_MAXACT} åtgärder kan pågå samtidigt, och en ny åtgärd kan startas per år"><div class="hslots" role="img" aria-label="${act} av ${GAME_MAXACT} åtgärder pågår">${Array.from({length:GAME_MAXACT},(_,i)=>`<span class="hslot ${i<act?'on':''}">${ACT_ICON.hammer}</span>`).join('')}</div><small>${act} av ${GAME_MAXACT} åtgärder pågår</small><small class="yr ${used?'used':''}">${!g?'Spelet har inte startat':used?'Årets åtgärd vald':'Årets åtgärd: ledig'}</small></div>`;
 }
 /* infopanel: tryck på en station eller ledning i kartan */
 const IN_ACT={up:{nm:'Spänningshöj',y:()=>GAME_YEARS.up,e:'70→130 kV'},ht:{nm:'Högtemp-linor',y:()=>GAME_YEARS.ht,e:'+50 %'},line:{nm:'Ny ledning',y:()=>GAME_YEARS.line,e:''}};
 function infoActs(id){
-  const g=state.game, lock=gameProjFull(g), why=lock?gameFullWhy(g):'';
+  const g=state.game; if(!g) return '';
+  const lock=gameProjFull(g), why=lock?gameFullWhy(g):'';
   const can={up:gameCanUpgrade(id),ht:gameCanHt(id),line:!!gameStrongNode(id)};
   const nowhy={up:'Ingen 70 kV-ledning som begränsar här, eller redan under förstärkning.',ht:'Ledningen som begränsar har redan högtemperaturlinor eller byggs om.',line:'Ingen station i samma eller angränsande kommun kan nås utan att korsa en annan kommun.'};
   const bad=Object.keys(IN_ACT).filter(k=>lock||!can[k]);
@@ -1906,14 +1907,14 @@ function renderInfo(v){
   if(!mc) return;
   if(!el){el=document.createElement('div'); el.id='infopanel'; el.className='ipanel'; el.hidden=true; mc.appendChild(el)}
   const g=state.game, inf=state.info;
-  if(!ws()||!g||!inf||g.summ){el.hidden=true; return}
+  if(!ws()||!inf||(g&&g.summ)){el.hidden=true; return}
   const cur=(v&&v.cur)||gameRef();
   const h=inf.t==='l'?infoLine(inf.id,cur):(byId[inf.id]||stObj(inf.id)?infoStation(inf.id,cur):'');
   if(!h){el.hidden=true; return}
   el.innerHTML=h; el.hidden=false;
 }
 $('#mapcard').addEventListener('click',e=>{
-  if(!state.game) return; const t=e.target;
+  if(!ws()) return; const t=e.target;
   if(t.closest&&t.closest('#infopanel')){
     const ic=t.closest('[data-iclose]'); if(ic){state.info=null; renderInfo(); return}
     const ip=t.closest('[data-iproj]'); if(ip&&!ip.disabled){const [k,n]=ip.dataset.iproj.split(':'); gameProject(k,n); render(); return}
