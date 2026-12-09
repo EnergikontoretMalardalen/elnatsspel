@@ -557,9 +557,9 @@ body.pal #gamecard .gend{margin-top:auto;padding-top:14px}
     <p>Siffran för ledig kapacitet och ledningsbelastningen är ett DC-lastflöde: effekten delar sig efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. <i>Simulera nu</i> räknar i stället AC-flöde med Newton-Raphson. Förfrågningar, konkurser och namn slumpas, och väntetiderna 3 och 8 år är påhittade. Kostnader, tillstånd och markintrång ingår inte. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät.</p>
   </div>
 </dialog>
-<script src="map.js?v=20270162"></script>
-<script src="sim.js?v=20270162"></script>
-<script src="shp.js?v=20270162"></script>
+<script src="map.js?v=20270163"></script>
+<script src="sim.js?v=20270163"></script>
+<script src="shp.js?v=20270163"></script>
 <script>
 
 /* namn på en förfrågan/etablering: fabriker har en undertyp (r.sub), t.ex. Läkemedelsindustri */
@@ -1337,7 +1337,7 @@ const GAME_TOTAL=14, GAME_MAX=24;   /* antal år (steg): 2027–2040, och efter 
 const gTot=()=>(state.game&&state.game.total)||GAME_TOTAL;
 /* typer av förfrågningar: kind, storlekar och vilka kommuner de är aktuella i (alla om h saknas). Alla fabriker har samma dygnsprofil (kind batt) och samma nytta. */
 const GAME_OPTS=[['dc',[40,60,80]],['batt',[30,50,70]],['h2',[40,60]],['ladd',[15,25,35]],['vind',[40,60,90]]];
-const GAME_FABS=[['Batterifabrik',['Uppsala']],['Läkemedelsindustri',['Uppsala']],['Betongfabrik',['Älvkarleby','Tierp','Östhammar','Håbo']],['Trävaruindustri',['Heby','Älvkarleby','Tierp']],['Gruvindustri',['Östhammar','Tierp','Heby']],['Försvarsindustri',['Enköping','Håbo','Uppsala']],['Mekanisk industri',null],['Kemiindustri',['Östhammar','Uppsala','Enköping','Håbo']],['Livsmedelsindustri',null],['Kärnteknisk industri',['Östhammar']]];
+const GAME_FABS=[['Batterifabrik',['Uppsala']],['Läkemedelsindustri',['Uppsala']],['Betongfabrik',['Älvkarleby','Tierp','Östhammar','Håbo']],['Trävaruindustri',['Heby','Älvkarleby','Tierp']],['Gruvindustri',['Östhammar','Tierp','Heby']],['Försvarsindustri',['Enköping','Håbo','Uppsala']],['Mekanisk industri',null],['Kemiindustri',['Östhammar','Uppsala','Enköping','Håbo']],['Livsmedelsindustri',null],['Kärnteknisk industri',['Östhammar']],['Pappers- och massaindustri',['Älvkarleby']],['Stål- och gjuteriindustri',['Heby','Östhammar']],['Bioteknik- och medicinteknikindustri',['Uppsala']],['Växthusodling',['Enköping','Håbo']]];
 const GAME_LOGI=['Enköping','Uppsala','Håbo','Tierp','Heby'];   /* logistikcenter */
 /* slumpa typ, storlek och undertyp för en förfrågan i kommunen host */
 function gameRandReq(host){
