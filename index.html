@@ -482,7 +482,7 @@ body.pal #gamecard .gend{margin-top:auto;padding-top:14px}
     </main>
   </div>
 
-  <p class="foot">Ledig kapacitet är den största jämna extra last (eller produktion) som kan anslutas i en kommun utan att någon ledning överbelastas, räknat på värsta timmen. Med N-1 prövas att en ledning åt gången är ur drift. Den siffran räknas som ett DC-lastflöde: effekten delar sig mellan parallella vägar efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. Knappen Simulera nu räknar i stället AC-flöde med Newton-Raphson (stamnätet 1,0 p.u., last med effektfaktor 0,95, produktion 1,0) på schablonvärden för ledningarna per spänningsnivå. Nätet bygger spelarna själva av stationer, ledningar, laster (kommunlast, datacenter, batterifabrik, elektrolysör, laddhubb) och produktion (vind, sol). Förfrågningar, konkurser och fabriksnamn slumpas, och väntetiderna för spänningshöjning (5 år) och ny ledning (8 år) är påhittade. Kostnader och tillstånd ingår inte. Det befintliga nätet från Lantmäteriet kan visas som ett bakgrundslager men ingår inte i beräkningarna. Kommunnamn används bara som kartunderlag: stationerna, nätet och alla siffror är påhittade och beskriver inget verkligt nät. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät. Karta: förenklade kommungränser från Valmyndigheten via Opendatasoft (okfse/sweden-geojson). Bakgrundslagret: Lantmäteriet Topografi 50 (CC0).</p>
+  <p class="foot">Ledig kapacitet är den största jämna extra last (eller produktion) som kan anslutas i en kommun utan att någon ledning överbelastas, räknat på värsta timmen. Med N-1 prövas att en ledning åt gången är ur drift. Den siffran räknas som ett DC-lastflöde: effekten delar sig mellan parallella vägar efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. Knappen Simulera nu räknar i stället AC-flöde med Newton-Raphson (stamnätet 1,0 p.u., last med effektfaktor 0,95, produktion 1,0) på schablonvärden för ledningarna per spänningsnivå. Nätet bygger spelarna själva av stationer, ledningar, laster (kommunlast, datacenter, fabrik, elektrolysör, logistikcenter) och produktion (vind, sol). Förfrågningar, konkurser och fabriksnamn slumpas, och väntetiderna för spänningshöjning (5 år) och ny ledning (8 år) är påhittade. Kostnader och tillstånd ingår inte. Det befintliga nätet från Lantmäteriet kan visas som ett bakgrundslager men ingår inte i beräkningarna. Kommunnamn används bara som kartunderlag: stationerna, nätet och alla siffror är påhittade och beskriver inget verkligt nät. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät. Karta: förenklade kommungränser från Valmyndigheten via Opendatasoft (okfse/sweden-geojson). Bakgrundslagret: Lantmäteriet Topografi 50 (CC0).</p>
   <p class="foot">Spelet är utvecklat inom ramen för projektet <a href="https://www.lansstyrelsen.se/uppsala/miljo-och-vatten/energi--och-klimatomstallning/kapacitetskarta-for-uppsala-lan.html" target="_blank" rel="noopener">Kapacitetskarta för Uppsala län</a>.</p>
 </div>
 
@@ -509,7 +509,7 @@ body.pal #gamecard .gend{margin-top:auto;padding-top:14px}
 
     <h3 id="h-placera">Placera last och produktion</h3>
     <ol>
-      <li>Välj en symbol under <i>Last</i> (kommunlast, datacenter, batterifabrik, elektrolysör, laddhubb) eller <i>Produktion</i> (vindpark, kraftvärme) i spelbrickan till höger om kartan.</li>
+      <li>Välj en symbol under <i>Last</i> (kommunlast, datacenter, fabrik, elektrolysör, logistikcenter) eller <i>Produktion</i> (vindpark, kraftvärme) i spelbrickan till höger om kartan.</li>
       <li>Ställ in effekten (MW). <i>Flexibel last</i> sänker lasten till 25 % klockan 16–20, när nätet är som mest belastat.</li>
       <li>Klicka på en regionnätsstation. Varje last eller produktion hör till en station, men flera kan höra till samma station. Dra symbolen till en annan station för att flytta den, eller välj <i>Ta bort</i>.</li>
     </ol>
@@ -533,7 +533,7 @@ body.pal #gamecard .gend{margin-top:auto;padding-top:14px}
     <h3 id="h-spel">Förfrågningsspelet</h3>
     <p>När nätet är byggt startar <b>Starta förfrågningarna</b>. Spelet går från 2027 till 2040, ett år per steg. Ni väljer själva när ni går vidare till nästa år. De fyra första åren (2027–2030) kommer alltid en förfrågan, så att ni hinner bygga ut nätet. Därefter slumpas varje år ett av tre utfall: ingenting händer, en ny förfrågan till en kommun eller att en fabrik går i konkurs och frigör några MW. När ni gått vidare efter ett godkännande som kräver ledningsåtgärd kan etablerare ibland meddela att de inte kan bekosta åtgärden och dra tillbaka förfrågan: då blir varken etablering eller åtgärd av. Senare år kan förfrågan fortfarande dras tillbaka (6 % per år), men åtgärden genomförs ändå eftersom etablerare åtagit sig att betala den. Ibland vill ett datacenter i stället köpa effekt genom att lägga ned en fabrik (högst 20 % av kommunlasten i stationen) och ta över dess abonnemang. Då väljs ingen station, och ni avgör bara om nätet klarar bytet, eftersom datacentret har jämn last dygnet runt. Förfrågningarna kommer i en fördefinierad ordning: alla grupper och alla omgångar får samma typ av händelse samma år, oavsett vad ni beslutar. Vill ni ha en annan ordning lägger ni till <code>?ordning=5</code> (valfritt tal) i adressen. Varje förfrågan visar sin samhällsnytta i tre färgade staplar (arbetstillfällen, tillväxt och bostäder, klimat; röd stapel är en förlust). Att nätet har plats är alltså inte hela bilden: i sammanfattningen ser ni vilken nytta ni fick och vilken ni missade genom avslag. Kommunlasten växer 2 % per år, som elnätsbolagen räknar med, så nätet kan bli fullt även utan nya etableringar. Det syns som en rad varje år och som ett stapeldiagram i sammanfattningen. Tio år innan en station blir full av lastökningen visas en varning, och ni kan då själva starta byte till högtemperaturlinor, en spänningshöjning eller en ny ledning vid stationen. Det går att starta ett projekt per år. Siffrorna för ledig kapacitet visar förbrukning som standard. Med knappen uppe till höger på kartan kan ni byta till produktion. Beslutet och färgerna räknas alltid på förfrågans eget mått. Resultat visas så långt som möjligt grafiskt: lediga MW per kommun som staplar (före och efter beslut), förändringen vid placering som staplar från en nollinje, pågående projekt och beslutshistoriken som tidslinjer, och ledig kapacitet per kommun som kurvor över åren. Allt finns också som text under "Visa som text". När nätet byggs ut för en förfrågan byggs extra kapacitet, 2,5 gånger förfrågans effekt: ett datacenter på 40 MW ger en ny ledning på 100 MW. Staplarna har också en rad för närmiljö (buller, landskap och markanvändning). Den är negativ för de flesta etableringar och för nätåtgärder: en ny ledning är mycket negativ och en spänningshöjning lite negativ, och åtgärdens staplar visas innan ni väljer. En ny ledning dras till närmaste station i samma eller en angränsande kommun (helst stamnät) och får inte korsa en annan kommun, och syns streckad på kartan innan ni väljer. En spänningshöjning gäller den ledning som begränsar stationen. Byte till högtemperaturlinor ger 50 % mer kapacitet på samma ledning, tar 2 år och kan bara göras en gång per ledning. Ny ledning och åtgärder som är under byggnad visas streckade och rörliga på kartan till de är klara. När spelet har startat kan ni bara bygga stationer och ledningar (8 år, ett projekt per år tillsammans med övriga åtgärder). En station kan kopplas till nätet med en ledning först när den är klar. Under året går det att ångra beslut och startade projekt med knappen Ångra. När ni går vidare till nästa år ligger de fast. Om flera ledningar måste spänningshöjas för att klara lasten visas alla, och de byggs samtidigt.</p>
     <ul>
-      <li><b>Förfrågan:</b> till exempel ett datacenter på 60 MW i Heby. Prata med grannkommunerna, välj station (i kommunen som fick förfrågan eller, för etableringar som går att flytta som datacenter, batterifabrik och elektrolysör, i en annan; laddhubb och vindpark kan bara läggas i kommunen som fick förfrågan) och klicka <i>Godkänn här</i>, eller <i>Avslå</i>. Raden under visar hur lediga MW ändras i varje kommun.</li>
+      <li><b>Förfrågan:</b> till exempel ett datacenter på 60 MW i Heby. Prata med grannkommunerna, välj station (i kommunen som fick förfrågan eller, för etableringar som går att flytta som datacenter, batterifabrik och elektrolysör, i en annan; logistikcenter och vindpark kan bara läggas i kommunen som fick förfrågan) och klicka <i>Godkänn här</i>, eller <i>Avslå</i>. Raden under visar hur lediga MW ändras i varje kommun.</li>
       <li><b>Två samtidigt:</b> ibland kommer två förfrågningar samma år. Ni väljer vilken ni behandlar först, och den som godkänns först tar kapacitet från den andra.</li>
       <li><b>Överbelastning:</b> om nätet inte klarar etableringen kan ni <i>spänningshöja ledningen</i> (bara 70 kV till 130 kV, 80 % mer överföring, 5 år), <i>bygga en ny ledning</i> (8 år) eller gå tillbaka och välja en annan station. Etableringen reserverar sin effekt direkt, men spänningshöjningen eller den nya ledningen räknas med först när den är klar. Under väntetiden har därför alla kommuner mindre ledigt, och först därefter syns eventuell överskottskapacitet.</li>
       <li><b>Ändrad tidplan:</b> ibland ändras tiden för ett pågående bygge med ett år, till exempel genom ett överklagat tillstånd, svåra markförhållanden, försenade leveranser eller ett nytt arbetssätt. Då visas ett meddelande, och etableringen som väntar på åtgärden blir klar samtidigt.</li>
@@ -557,12 +557,15 @@ body.pal #gamecard .gend{margin-top:auto;padding-top:14px}
     <p>Siffran för ledig kapacitet och ledningsbelastningen är ett DC-lastflöde: effekten delar sig efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. <i>Simulera nu</i> räknar i stället AC-flöde med Newton-Raphson. Förfrågningar, konkurser och namn slumpas, och väntetiderna 3 och 8 år är påhittade. Kostnader, tillstånd och markintrång ingår inte. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät.</p>
   </div>
 </dialog>
-<script src="map.js?v=20270161"></script>
-<script src="sim.js?v=20270161"></script>
-<script src="shp.js?v=20270161"></script>
+<script src="map.js?v=20270163"></script>
+<script src="sim.js?v=20270163"></script>
+<script src="shp.js?v=20270163"></script>
 <script>
 
-const ART = {kommun:'En kommunlast',dc:'Ett datacenter',batt:'En batterifabrik',h2:'En elektrolysör',ladd:'En laddhubb',vind:'En vindpark',sol:'En solpark',kv:'Ett kraftvärmeverk'};
+/* namn på en förfrågan/etablering: fabriker har en undertyp (r.sub), t.ex. Läkemedelsindustri */
+const KN=x=>x.sub||KINDS[x.kind].name;
+const artOf=x=>x.sub?'en '+x.sub.toLowerCase():ART[x.kind].toLowerCase();
+const ART = {kommun:'En kommunlast',dc:'Ett datacenter',batt:'En batterifabrik',h2:'En elektrolysör',ladd:'Ett logistikcenter',vind:'En vindpark',sol:'En solpark',kv:'Ett kraftvärmeverk'};
 const MET = {U:{key:'availU',bind:'bindU',word:'förbrukning'},I:{key:'availI',bind:'bindI',word:'produktion'}};
 const MISSIONS = [
   {title:'Prova själv', short:'Prova själv', mine:null, metric:null, goal:null,
@@ -864,7 +867,7 @@ function renderResult(v){
     const tail=d===0?`${gen(M.name)} lediga kapacitet för ${word}`:`${gen(M.name)} lediga kapacitet för ${word} från <b>${b}</b> till <b>${c} MW</b>`;
     if(cons.length===1){
       const p=cons[0];
-      hl=`${ART[p.kind]} på ${p.mw} MW i ${gname(p.node)}${p.flex?' (flexibel)':''} ${verb} ${tail}.`;
+      hl=`${p.sub?'En '+p.sub.toLowerCase():ART[p.kind]} på ${p.mw} MW i ${gname(p.node)}${p.flex?' (flexibel)':''} ${verb} ${tail}.`;
     }else{
       hl=`De ${cons.length} nya etableringarna ${verb} ${tail}.`;
     }
@@ -1148,7 +1151,7 @@ function renderPal(){
     const sel=palSelOk();
     if(!sel) h=`<small>Klicka på en station, ledning, last eller produktion för att ändra den. Dra en station för att flytta den, och dra en last eller produktion till en annan regionnätsstation för att flytta den.</small>`;
     else if(sel.t==='u'){const p=sel.o,k=KINDS[p.kind],ld=k.type==='load';
-      h=`<div class="row2"><b>${k.name}</b><span>ansluten till ${gname(p.node)}</span>${num('sel-mw','Effekt (MW)',p.mw,1,2000)}${ld&&p.kind!=='kommun'?`<label><input type="checkbox" id="sel-flex" ${p.flex?'checked':''}> Flexibel last</label>`:''}<button type="button" data-pact="rmsel">Ta bort</button></div><small>Dra symbolen till en annan regionnätsstation för att flytta den.</small>`}
+      h=`<div class="row2"><b>${KN(p)}</b><span>ansluten till ${gname(p.node)}</span>${num('sel-mw','Effekt (MW)',p.mw,1,2000)}${ld&&p.kind!=='kommun'?`<label><input type="checkbox" id="sel-flex" ${p.flex?'checked':''}> Flexibel last</label>`:''}<button type="button" data-pact="rmsel">Ta bort</button></div><small>Dra symbolen till en annan regionnätsstation för att flytta den.</small>`}
     else if(sel.t==='l'){const a=sel.o;
       h=`<div class="row2"><b>Ledning ${gname(a.a)} – ${gname(a.b)}</b>${lnum('sel-kv','kV',a.kv>0?a.kv:70,1,420)}${lnum('sel-cap','MW',a.cap,1,2000)}<button type="button" data-pact="rmsel">Ta bort</button></div><small>Kapaciteten är högsta effekt ledningen klarar. Flytta ledningens ändar genom att flytta stationerna.</small>`}
     else {h=`<div class="row2"><b>${gname(sel.id)}</b><button type="button" data-pact="rmsel">Ta bort</button></div><small>Dra stationen för att flytta den. Ledningar och anslutna laster och produktioner följer med.</small>`}
@@ -1181,7 +1184,7 @@ function palUnitsSvg(){
       if(pick.r) taken.push(pick.r);
       const a=pick.a, rr=pick.rr, x=pick.x, y=pick.y, gen=isGen(p.kind), isel=sel&&sel.t==='u'&&sel.id===p.id;
       const sym=ws()?`<circle class="uc" r="15" fill="${KIND_COL[p.kind]||'#fff'}" stroke="#1f2a3a" stroke-width="2.6"/>${kindIconIn(p.kind,15)}`:`<circle class="uc" r="8.5" fill="#fff" stroke="${gen?'#1f6f3d':'#7a4310'}" stroke-width="1.6"/><g class="gl" transform="scale(.58) translate(-12 -12)">${glyph(p.kind)}</g>`;
-      s+=`<g class="unit ${gen?'gen':'load'}${isel?' sel':''}${gPend(p.until)?' gpend':''}" data-unit="${p.id}" data-at="${id}" tabindex="0"><line class="stub" x1="${(c.x+R0*Math.cos(a)).toFixed(1)}" y1="${(c.y+R0*Math.sin(a)).toFixed(1)}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/><g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${sym}</g><text x="${x.toFixed(1)}" y="${(y+(ws()?29:19)).toFixed(1)}" text-anchor="middle">${p.mw}</text><title>${KINDS[p.kind].name} ${p.mw} MW${p.flex?' (flexibel)':''}, ansluten till ${gname(id)}${gPend(p.until)?'. Under byggnad, klar '+(2026+p.until):''}</title></g>`;
+      s+=`<g class="unit ${gen?'gen':'load'}${isel?' sel':''}${gPend(p.until)?' gpend':''}" data-unit="${p.id}" data-at="${id}" tabindex="0"><line class="stub" x1="${(c.x+R0*Math.cos(a)).toFixed(1)}" y1="${(c.y+R0*Math.sin(a)).toFixed(1)}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/><g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${sym}</g><text x="${x.toFixed(1)}" y="${(y+(ws()?29:19)).toFixed(1)}" text-anchor="middle">${p.mw}</text><title>${KN(p)} ${p.mw} MW${p.flex?' (flexibel)':''}, ansluten till ${gname(id)}${gPend(p.until)?'. Under byggnad, klar '+(2026+p.until):''}</title></g>`;
     });
   }
   const ring=id=>{if(!L[id])return ''; const c=ctr(id), b=L[id]; return `<ellipse class="selring" cx="${c.x}" cy="${c.y}" rx="${b.w/2+6}" ry="${b.h/2+6}"/>`};
@@ -1332,7 +1335,16 @@ document.addEventListener('keydown',e=>{
 /* ---------- Förfrågningsspelet: slumpade förfrågningar till länets kommuner ---------- */
 const GAME_TOTAL=14, GAME_MAX=24;   /* antal år (steg): 2027–2040, och efter det kan spelet förlängas till 2050 */
 const gTot=()=>(state.game&&state.game.total)||GAME_TOTAL;
+/* typer av förfrågningar: kind, storlekar och vilka kommuner de är aktuella i (alla om h saknas). Alla fabriker har samma dygnsprofil (kind batt) och samma nytta. */
 const GAME_OPTS=[['dc',[40,60,80]],['batt',[30,50,70]],['h2',[40,60]],['ladd',[15,25,35]],['vind',[40,60,90]]];
+const GAME_FABS=[['Batterifabrik',['Uppsala']],['Läkemedelsindustri',['Uppsala']],['Betongfabrik',['Älvkarleby','Tierp','Östhammar','Håbo']],['Trävaruindustri',['Heby','Älvkarleby','Tierp']],['Gruvindustri',['Östhammar','Tierp','Heby']],['Försvarsindustri',['Enköping','Håbo','Uppsala']],['Mekanisk industri',null],['Kemiindustri',['Östhammar','Uppsala','Enköping','Håbo']],['Livsmedelsindustri',null],['Kärnteknisk industri',['Östhammar']],['Pappers- och massaindustri',['Älvkarleby']],['Stål- och gjuteriindustri',['Heby','Östhammar']],['Bioteknik- och medicinteknikindustri',['Uppsala']],['Växthusodling',['Enköping','Håbo']]];
+const GAME_LOGI=['Enköping','Uppsala','Håbo','Tierp','Heby'];   /* logistikcenter */
+/* slumpa typ, storlek och undertyp för en förfrågan i kommunen host */
+function gameRandReq(host){
+  const opts=GAME_OPTS.filter(([k])=>k!=='ladd'||GAME_LOGI.includes(host)), [kind,mws]=rnd(opts), q={kind,mw:rnd(mws),host};
+  if(kind==='batt') q.sub=rnd(GAME_FABS.filter(([n,h])=>!h||h.includes(host)))[0];
+  return q;
+}
 /* samhällsnytta av en etablering, 0–5 per dimension (negativt = förlust): arbetstillfällen, tillväxt och bostäder, klimat. Fast tabell per typ och storlek, ingen slump. */
 const NYTTA_DIM=[{k:'j',nm:'Arbetstillfällen och tillväxt',c:'#2955d9'},{k:'k',nm:'Klimat',c:'#2e8b57'},{k:'n',nm:'Närmiljö',c:'#1d8fa3'}];
 /* nytta per etablering och storlek (MW): [arbetstillfällen och tillväxt, klimat, närmiljö], −5 till +5 */
@@ -1519,11 +1531,11 @@ function histTimeline(g){
   const N=Math.max(gTot(),...g.log.map(x=>x.round)), W=560, L=10, uw=(W-L-10)/N, rowsAt={};
   const col=x=>!x.ok?'#8a8f86':x.fit?'#2e8b57':'#d9822b';
   const dots=g.log.map(x=>{const k=(rowsAt[x.round]=(rowsAt[x.round]||0)+1)-1, cx=L+(x.round-0.5)*uw, cy=22+k*30, r=7+Math.min(7,x.mw/12);
-    return `<g><title>${2026+x.round}: ${KINDS[x.kind].name} ${x.mw} MW i ${x.host}${x.fab?' (tar över fabrik '+x.fab+')':''}. ${x.ok?(x.fit?'Godkänd':'Godkänd med åtgärd'):'Avslagen'}</title><circle cx="${cx}" cy="${cy}" r="${r}" fill="${col(x)}"${x.ok?'':' fill-opacity=".55"'}/><text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${x.fab?'⇄':KLET[x.kind]||''}</text></g>`}).join('');
+    return `<g><title>${2026+x.round}: ${KN(x)} ${x.mw} MW i ${x.host}${x.fab?' (tar över fabrik '+x.fab+')':''}. ${x.ok?(x.fit?'Godkänd':'Godkänd med åtgärd'):'Avslagen'}</title><circle cx="${cx}" cy="${cy}" r="${r}" fill="${col(x)}"${x.ok?'':' fill-opacity=".55"'}/><text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${x.fab?'⇄':KLET[x.kind]||''}</text></g>`}).join('');
   const maxRows=Math.max(1,...Object.values(rowsAt)), H=maxRows*30+46;
   const ev=(g.events||[]).map(e=>{const cx=L+(e.round-0.5)*uw; return `<g><title>${2026+e.round}: ${e.text}</title><rect x="${cx-4}" y="${H-30}" width="8" height="8" fill="#555" transform="rotate(45 ${cx} ${H-26})"/></g>`}).join('');
   const ax=[...Array(N).keys()].map(i=>`<text x="${L+(i+0.5)*uw}" y="${H-5}" text-anchor="middle" font-size="9" fill="#555">${String(2027+i).slice(2)}</text><line x1="${L+(i+1)*uw}" x2="${L+(i+1)*uw}" y1="6" y2="${H-18}" stroke="#eceee9"/>`).join('');
-  return `<div class="nsum"><b>Era beslut år för år</b><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Beslut per år" style="width:100%;max-width:600px;display:block">${ax}${dots}${ev}</svg><small class="help"><span class="gchip" style="background:#2e8b57"></span>godkänd <span class="gchip" style="background:#d9822b"></span>godkänd med nätåtgärd <span class="gchip" style="background:#8a8f86"></span>avslagen <span class="gchip" style="background:#555;transform:rotate(45deg)"></span>konkurs. Bokstaven visar typ (D datacenter, B batterifabrik, H elektrolysör, L laddhubb, V vind, S sol, ⇄ byte mot fabrik). Cirkelns storlek visar MW.</small></div>`;
+  return `<div class="nsum"><b>Era beslut år för år</b><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Beslut per år" style="width:100%;max-width:600px;display:block">${ax}${dots}${ev}</svg><small class="help"><span class="gchip" style="background:#2e8b57"></span>godkänd <span class="gchip" style="background:#d9822b"></span>godkänd med nätåtgärd <span class="gchip" style="background:#8a8f86"></span>avslagen <span class="gchip" style="background:#555;transform:rotate(45deg)"></span>konkurs. Bokstaven visar typ (D datacenter, B batterifabrik, H elektrolysör, L logistikcenter, V vind, S sol, ⇄ byte mot fabrik). Cirkelns storlek visar MW.</small></div>`;
 }
 /* ledig kapacitet per kommun, år för år */
 const KPAL=['#2955d9','#d9822b','#2e8b57','#b3261e','#7a5cc2','#1d8fa3','#8c6d1f','#c2457a'];
@@ -1572,7 +1584,7 @@ function gameSwapFits(r){
   const net=gameNet(), over=pl=>{const x=compute(pl,state.mode,state.hour,state.crit,net); return new Set(x.lines.map((l,i)=>l.flow>l.cap+0.05?i:-1).filter(i=>i>=0))};
   const b=over(state.placed); for(const i of over(gameSwapPlaced(r))) if(!b.has(i)) return false; return true;
 }
-/* en bunden etablering (laddhubb, vindpark) kan bara läggas i kommunen som fick förfrågan; andra (t.ex. datacenter) kan flyttas till en annan kommun */
+/* en bunden etablering (logistikcenter, vindpark) kan bara läggas i kommunen som fick förfrågan; andra (t.ex. datacenter) kan flyttas till en annan kommun */
 const gameFixed=r=>!!(r&&!r.swap&&KINDS[r.kind].fixed);
 const gameHostSts=r=>{const k=gameKommuner(); return k[r.host]||[]};
 function gameSetReq(i){const g=state.game, r=g.reqs[i]; g.req=r; g.pend=null; state.sel=gameFixed(r)&&gameHostSts(r).length===1?gameHostSts(r)[0]:null;   /* vid byte styrs stationen av fabriken */ state.kind=r.kind; state.mw=r.mw; state.flex=false; state.metric='U'}
@@ -1586,13 +1598,13 @@ function gameNext(){
   if(type==='bk'&&!withRng(gameRng(g,2),gameBankrupt)) type='req';
   if(type==='req'){
     const last=g.lastHost||null;
-    const host=rnd(km.length>1?km.filter(k=>k!==last):km), [kind,mws]=rnd(GAME_OPTS), mw=rnd(mws);
+    const host=rnd(km.length>1?km.filter(k=>k!==last):km), rq=gameRandReq(host);
     const sw=RNG()<GAME_SWAP?withRng(gameRng(g,5),()=>gameSwapReq(host)):null; g.lastHost=host;
-    g.reqs=[sw||{kind,mw,host,from:rnd(GAME_SRC)}];
+    g.reqs=[sw||{...rq,from:rnd(GAME_SRC)}];
     /* ibland kommer en andra förfrågan samma år (från ett steg 2): då konkurrerar de om samma kapacitet */
     RNG=gameRng(g,4);
     if(g.round>=2&&km.length>1&&RNG()<GAME_COMP){
-      const [k2,m2]=rnd(GAME_OPTS); g.reqs.push({kind:k2,mw:rnd(m2),host:rnd(km.filter(k=>k!==host)),from:rnd(GAME_SRC)});
+      const h2=rnd(km.filter(k=>k!==host)); g.reqs.push({...gameRandReq(h2),from:rnd(GAME_SRC)});
     }
     if(g.reqs.length>1) g.reqs.forEach(q=>q.comp=true);
     gameSetReq(0);
@@ -1641,7 +1653,7 @@ function gameWithdraw(){
     if(!rec.ok||!rec.mid||rec.wd||!rec.until||!gPend(rec.until)) continue;
     const first=!rec.chk; rec.chk=true;
     if(RNG()>=(first?GAME_WITHDRAW:GAME_WITHDRAW2)) continue;
-    const mid=rec.mid, nm=`${KINDS[rec.kind].name} ${rec.mw} MW i ${rec.kommun||rec.host}`;
+    const mid=rec.mid, nm=`${KN(rec)} ${rec.mw} MW i ${rec.kommun||rec.host}`;
     state.placed=state.placed.filter(p=>!(p.mid===mid&&p.kind===rec.kind));
     let txt;
     if(first){
@@ -1742,11 +1754,11 @@ function gameDecide(ok,measure){
   const g=state.game, r=g&&g.req, vm=state.metric; if(!r) return;
   state.metric=isGen(r.kind)?'I':'U';
   const snap=gameSnap(g), n0=g.log.length;
-  try{gameDecide0(ok,measure); if(g.log.length>n0){const rc=g.log[g.log.length-1]; gamePushUndo(g,snap,`${rc.ok?'godkände':'avslog'} ${KINDS[rc.kind].name.toLowerCase()} ${rc.mw} MW`); render()}} finally{ if(!(state.game&&state.game.req)){state.metric=vm; render()} }
+  try{gameDecide0(ok,measure); if(g.log.length>n0){const rc=g.log[g.log.length-1]; gamePushUndo(g,snap,`${rc.ok?'godkände':'avslog'} ${KN(rc).toLowerCase()} ${rc.mw} MW`); render()}} finally{ if(!(state.game&&state.game.req)){state.metric=vm; render()} }
 }
 function gameDecide0(ok,measure){
   const g=state.game; if(!g||!g.req) return;
-  const r=g.req, rec={round:g.round,kind:r.kind,mw:r.mw,host:r.host,ok,years:0,comp:!!r.comp,fab:r.swap?r.swap.fab:null,nyt:gameNytta(r.kind,r.mw,!!r.swap),mt:state.metric,before:gameAfter()};
+  const r=g.req, rec={round:g.round,kind:r.kind,sub:r.sub,mw:r.mw,host:r.host,ok,years:0,comp:!!r.comp,fab:r.swap?r.swap.fab:null,nyt:gameNytta(r.kind,r.mw,!!r.swap),mt:state.metric,before:gameAfter()};
   if(ok&&r.swap){
     if(!gameSwapFits(r)) return;
     const node=r.swap.node; rec.swap=r.swap.fab; rec.fit=true; rec.node=node; rec.kommun=(byId[node]&&byId[node].desc)||'Utanför länet'; rec.hit=[];
@@ -1768,7 +1780,7 @@ function gameDecide0(ok,measure){
     for(const n of VL()){const k=n.desc||'Utanför länet'; byK[k]=Math.min(byK[k]??0,val(af,n.id)-val(bf,n.id))}
     state.fut=false;
     rec.hit=Object.keys(byK).filter(k=>k!==rec.kommun&&byK[k]<=-10);
-    state.placed.push({id:state.uid++,kind:r.kind,mw:r.mw,flex:false,node,mid:rec.mid,until:rec.years?g.round+rec.years:0});   /* kapaciteten är reserverad redan nu */
+    state.placed.push({id:state.uid++,kind:r.kind,sub:r.sub,mw:r.mw,flex:false,node,mid:rec.mid,until:rec.years?g.round+rec.years:0});   /* kapaciteten är reserverad redan nu */
     rec.left=gameAfter();
   }
   g.pend=null; g.log.push(rec); g.last=rec; g.req=null;
@@ -1783,15 +1795,15 @@ function gameDefer(){
   const snap=gameSnap(g);
   (g.deferq=g.deferq||[]).push({...r,comp:false,swap:undefined,defd:true});
   g.pend=null; g.req=null; g.reqs=(g.reqs||[]).filter(q=>q!==r); state.sel=null;
-  gamePushUndo(g,snap,`förskjöt ${KINDS[r.kind].name.toLowerCase()} ${r.mw} MW`);
+  gamePushUndo(g,snap,`förskjöt ${KN(r).toLowerCase()} ${r.mw} MW`);
   if(g.reqs.length){gameSetReq(0); render(); return}
   g.cur='after'; render();
 }
 function gameLastText(rec){
   if(!rec) return '';
-  if(!rec.ok) return `Förra beslutet: avslog ${KINDS[rec.kind].name.toLowerCase()} ${rec.mw} MW i ${rec.host}${rec.fab?' (som skulle ersätta fabrik '+rec.fab+')':''}.`;
+  if(!rec.ok) return `Förra beslutet: avslog ${KN(rec).toLowerCase()} ${rec.mw} MW i ${rec.host}${rec.fab?' (som skulle ersätta fabrik '+rec.fab+')':''}.`;
   const nm=id=>sname(id), ln=c=>`${nm(c.a)}–${nm(c.b)}`;
-  let t=`Förra beslutet: godkände ${KINDS[rec.kind].name.toLowerCase()} ${rec.mw} MW i ${nm(rec.node)}${rec.swap?', som ersatte fabrik '+rec.swap+' (nedlagd)':''}.`;
+  let t=`Förra beslutet: godkände ${KN(rec).toLowerCase()} ${rec.mw} MW i ${nm(rec.node)}${rec.swap?', som ersatte fabrik '+rec.swap+' (nedlagd)':''}.`;
   if(rec.measure==='up') t+=` Elnätet var överbelastat, så ni spänningshöjde ${rec.changes.length?rec.changes.map(c=>`${ln(c)} från ${c.kvFrom} till ${c.kvTo} kV (${c.from} till ${c.to} MW)`).join(', '):'inget, eftersom den begränsande ledningen inte går att spänningshöja'} (${rec.years} år att bygga, klart ${2026+rec.until}).${rec.solved?'':' Det räckte inte helt, nätet är fortfarande begränsat.'}`;
   else if(rec.measure==='ht') t+=` Elnätet var överbelastat, så ni bytte till högtemperaturlinor på ${rec.changes.length?rec.changes.map(c=>`${ln(c)} (${c.from} till ${c.to} MW)`).join(', '):'inget, eftersom den begränsande ledningen redan har det'} (${rec.years} år att bygga, klart ${2026+rec.until}).${rec.solved?'':' Det räckte inte helt, nätet är fortfarande begränsat.'}`;
   else if(rec.measure==='line') t+=` Elnätet var överbelastat, så ni byggde en ny ledning ${rec.newLine?ln(rec.newLine)+' ('+rec.newLine.cap+' MW, 130 kV)':''} (${rec.years} år att bygga, klart ${2026+rec.until}).${rec.solved?'':' Det räckte inte helt, nätet är fortfarande begränsat.'}`;
@@ -1809,7 +1821,7 @@ function gameLastHtml(rec){
   if(rec.measure&&!rec.solved) chips.push(`<span class="lchip warn">Räckte inte helt</span>`);
   if(rec.swap) chips.push(`<span class="lchip swap">Fabrik ${rec.swap} nedlagd</span>`);
   if(rec.fab&&!rec.ok) chips.push(`<span class="lchip">Skulle ersätta fabrik ${rec.fab}</span>`);
-  const head=`<div class="lhead">${kindBadge(rec.kind,!!(rec.swap||rec.fab))}<span class="lst ${rec.ok?'ok':'no'}">${rec.ok?'Godkänd':'Avslagen'}</span><b>${KINDS[rec.kind].name} ${rec.mw} MW</b><span class="lwhere">${rec.ok?nm(rec.node):rec.host}</span></div>`;
+  const head=`<div class="lhead">${kindBadge(rec.kind,!!(rec.swap||rec.fab))}<span class="lst ${rec.ok?'ok':'no'}">${rec.ok?'Godkänd':'Avslagen'}</span><b>${KN(rec)} ${rec.mw} MW</b><span class="lwhere">${rec.ok?nm(rec.node):rec.host}</span></div>`;
   const body=rec.ok&&rec.left?`<div class="lcap"><small class="help">Lediga MW för ${word} per kommun, grå stapel är före beslutet</small>${kbars(rec.left,rec.before)}</div>`:'';
   return `<div class="lcard" role="status"><small class="help">Förra beslutet</small>${head}${chips.length?`<div class="lchips">${chips.join('')}</div>`:''}${rec.ok&&rec.measure&&NYTTA_ATG[rec.measure]?`<div class="lcap"><small class="help">${ATG_NM[rec.measure]}: påverkan</small>${nyttaBars(NYTTA_ATG[rec.measure])}</div>`:''}${body}<details class="txtalt"><summary>Visa som text</summary><p class="gres">${gameLastText(rec)}</p></details></div>`;
 }
@@ -1832,7 +1844,7 @@ function dbars(rows){
 /* tidslinje över pågående projekt från nu till klardatum */
 function pendTimeline(){
   const g=state.game, it=[];
-  state.placed.filter(p=>gPend(p.until)).forEach(p=>it.push({t:'est',label:`${KINDS[p.kind].name} ${p.mw} MW, ${sname(p.node)}`,until:p.until}));
+  state.placed.filter(p=>gPend(p.until)).forEach(p=>it.push({t:'est',label:`${KN(p)} ${p.mw} MW, ${sname(p.node)}`,until:p.until}));
   state.add.forEach(a=>{ if(gPend(a.until)) it.push({t:'line',label:`Ny ledning ${sname(a.a)}–${sname(a.b)}`,until:a.until}); if(a.rf&&gPend(a.rf.until)) it.push({t:a.rf.ht?'ht':'up',label:`${a.rf.ht?'Högtemperaturlinor':'Spänningshöjning'} ${sname(a.a)}–${sname(a.b)}`,until:a.rf.until})});
   if(!it.length) return '';
   (g.gbuild||[]).forEach(b=>it.push({t:'line',label:`Ny ${GST_NM[b.kind]}`,until:b.until}));
@@ -1846,7 +1858,7 @@ function pendTimeline(){
 }
 function gamePendHtml(){
   const it=[];
-  state.placed.filter(p=>gPend(p.until)).forEach(p=>it.push(`${KINDS[p.kind].name.toLowerCase()} ${p.mw} MW i ${sname(p.node)}, klar ${2026+p.until}`));
+  state.placed.filter(p=>gPend(p.until)).forEach(p=>it.push(`${KN(p).toLowerCase()} ${p.mw} MW i ${sname(p.node)}, klar ${2026+p.until}`));
   state.add.forEach(a=>{ if(gPend(a.until)) it.push(`ny ledning ${sname(a.a)} – ${sname(a.b)}, klar ${2026+a.until}`); if(a.rf&&gPend(a.rf.until)) it.push(a.rf.ht?`högtemperaturlinor ${sname(a.a)} – ${sname(a.b)} till ${a.cap} MW, klar ${2026+a.rf.until}`:`spänningshöjning ${sname(a.a)} – ${sname(a.b)} till ${a.kv} kV och ${a.cap} MW, klar ${2026+a.rf.until}`)});
   return it.length?pendTimeline()+`<details class="txtalt"><summary>Visa som text</summary><p class="help">${it.join('; ')}.</p></details>`:'';
 }
@@ -1855,8 +1867,8 @@ function gameSummaryHtml(g){
   const stn=p=>sname(p.node);
   return `<p class="headline" style="font-size:16px;margin:0 0 6px">Sammanfattning till och med ${2026+Math.min(g.round,gTot())}.</p>
   <div class="gscore"><span><b>${okN.length}</b> godkända etableringar (${okN.reduce((a,x)=>a+x.mw,0)} MW)</span><span><b>${wait.length}</b> väntar på anslutning</span><span><b>${nok}</b> avslagna</span>${df?`<span><b>${df}</b> förskjutna till nästa år</span>`:''}</div>
-  ${okN.length?`<details class="txtalt" open><summary>Godkända etableringar</summary><ul class="placed" style="margin-top:8px">${okN.map(x=>`<li>År ${2026+x.round}: ${KINDS[x.kind].name} ${x.mw} MW i ${x.kommun||x.host}.</li>`).join('')}</ul></details>`:'<p class="help">Inga etableringar godkända ännu.</p>'}
-  ${wait.length?`<p class="help"><b>Väntar på anslutning:</b> ${wait.map(p=>`${KINDS[p.kind].name.toLowerCase()} ${p.mw} MW i ${stn(p)}, klar ${2026+p.until}`).join('; ')}.</p>`:''}
+  ${okN.length?`<details class="txtalt" open><summary>Godkända etableringar</summary><ul class="placed" style="margin-top:8px">${okN.map(x=>`<li>År ${2026+x.round}: ${KN(x)} ${x.mw} MW i ${x.kommun||x.host}.</li>`).join('')}</ul></details>`:'<p class="help">Inga etableringar godkända ännu.</p>'}
+  ${wait.length?`<p class="help"><b>Väntar på anslutning:</b> ${wait.map(p=>`${KN(p).toLowerCase()} ${p.mw} MW i ${stn(p)}, klar ${2026+p.until}`).join('; ')}.</p>`:''}
   ${nyttaSummary(g.log,g.proj)}
   <div class="bact"><button class="primary" type="button" data-gact="resume">Fortsätt spelet</button><button type="button" data-gact="stop">Stäng spelet</button></div>`;
 }
@@ -1951,7 +1963,7 @@ function infoStation(id,cur){
     const col=f>=20?'#43b86b':f>0?'#ffc02e':'#e5534b';
     h+=`<div class="igauge" role="img" aria-label="Ledig effekt ${f} MW"><i style="width:${Math.min(100,f)}%;background:${col}"></i></div><div class="igl"><span>Ledig effekt</span><span>${f} MW</span></div>`;
     const us=state.placed.filter(p=>p.node===id&&KINDS[p.kind]);
-    if(us.length) h+=`<ul class="iunits">${us.map(p=>`<li class="${p.until!=null&&gPend(p.until)?'pend':''}">${kindIcon(p.kind)}<span>${KINDS[p.kind].name}${p.until!=null&&gPend(p.until)?' (klar '+(2026+p.until)+')':''}</span><b>${isGen(p.kind)?'−':''}${p.mw} MW</b></li>`).join('')}</ul>`;
+    if(us.length) h+=`<ul class="iunits">${us.map(p=>`<li class="${p.until!=null&&gPend(p.until)?'pend':''}">${kindIcon(p.kind)}<span>${KN(p)}${p.until!=null&&gPend(p.until)?' (klar '+(2026+p.until)+')':''}</span><b>${isGen(p.kind)?'−':''}${p.mw} MW</b></li>`).join('')}</ul>`;
     h+=infoActs(id);
   } else h+=`<p class="iwhy" style="margin-top:0">Stamnätet antas ha god marginal. Åtgärder görs i regionnätsstationerna och på ledningarna.</p>`;
   return h;
@@ -2004,7 +2016,7 @@ function renderGame0(v){
   const okN=g.log.filter(x=>x.ok), noFit=okN.filter(x=>!x.fit).length, hits=okN.filter(x=>x.hit&&x.hit.length).length;
   const score=`<div class="gscore"><span><b>${okN.length}</b> godkända (${okN.reduce((a,x)=>a+x.mw,0)} MW)</span><span><b>${g.log.filter(x=>!x.ok&&!x.wd).length}</b> avslagna</span>${g.log.some(x=>x.wd)?`<span><b>${g.log.filter(x=>x.wd).length}</b> återkallade</span>`:''}<span><b>${hits}</b> tog minst 10 MW ledig effekt från en annan kommun</span><span><b>${noFit}</b> kräver spänningshöjning eller ny ledning</span><span><b>${g.log.reduce((a,x)=>a+(x.years||0),0)}</b> års väntetid för nätbygge</span>${g.quiet?`<span><b>${g.quiet}</b> år utan händelser</span>`:''}</div>`;
   if(g.round>gTot()){
-    const hist=g.log.map(x=>`<li>År ${2026+x.round}: ${KINDS[x.kind].name} ${x.mw} MW i ${x.host}${x.fab?' (tar över fabrik '+x.fab+'s abonnemang)':''}.${x.comp?' (en av två förfrågningar samma år)':''} ${x.ok?`Godkänd i ${x.kommun}${x.kommun!==x.host?' (flyttad från '+x.host+')':''}.${x.fit?'':(x.measure==='up'?` Spänningshöjde ledning (${x.years} år).`:x.measure==='line'?` Byggde ny ledning (${x.years} år).`:' Nätet klarade den inte utan åtgärd.')}${x.hit&&x.hit.length?' Tog kapacitet från '+x.hit.join(', ')+'.':''}`:(x.wd===2?'Godkänd men återkallad: etablerare drog tillbaka förfrågan, ledningsåtgärden genomfördes ändå.':x.wd?'Godkänd men återkallad: kunde inte bekosta ledningsåtgärden, åtgärden uteblev.':'Avslagen.')}</li>`).join('');
+    const hist=g.log.map(x=>`<li>År ${2026+x.round}: ${KN(x)} ${x.mw} MW i ${x.host}${x.fab?' (tar över fabrik '+x.fab+'s abonnemang)':''}.${x.comp?' (en av två förfrågningar samma år)':''} ${x.ok?`Godkänd i ${x.kommun}${x.kommun!==x.host?' (flyttad från '+x.host+')':''}.${x.fit?'':(x.measure==='up'?` Spänningshöjde ledning (${x.years} år).`:x.measure==='line'?` Byggde ny ledning (${x.years} år).`:' Nätet klarade den inte utan åtgärd.')}${x.hit&&x.hit.length?' Tog kapacitet från '+x.hit.join(', ')+'.':''}`:(x.wd===2?'Godkänd men återkallad: etablerare drog tillbaka förfrågan, ledningsåtgärden genomfördes ändå.':x.wd?'Godkänd men återkallad: kunde inte bekosta ledningsåtgärden, åtgärden uteblev.':'Avslagen.')}</li>`).join('');
     body.innerHTML=`<p class="headline" style="font-size:16px;margin:0 0 6px">${gTot()} år har gått, till och med ${2026+gTot()}.</p>${score}${nyttaSummary(g.log,g.proj)}${histTimeline(g)}${capChart(g)}${growChart(g)}<details class="txtalt"><summary>Visa historiken som text</summary><ul class="placed" style="margin-top:8px">${hist}</ul></details>${(g.events&&g.events.length)?`<p class="help"><b>Händelser:</b> ${g.events.map(x=>`år ${2026+x.round}: ${x.text}`).join(' ')}</p>`:''}<p class="help">Diskutera: Vilka beslut gav bäst helhet för länet? Vilken nytta gick ni miste om genom avslag, och berodde det på nätet eller på ert val? Var skulle en dialog med grannkommunen ha ändrat placeringen? Hur prioriterade ni när två förfrågningar kom samma år? Vad skulle nätbolaget behöva bygga för att fler etableringar ska få plats?</p><div class="bact">${gTot()<GAME_MAX?`<button class="primary" type="button" data-gact="more">Fortsätt till ${2026+GAME_MAX}</button>`:''}<button${gTot()<GAME_MAX?'':' class="primary"'} type="button" data-gact="start">Spela igen</button><button type="button" data-gact="stop">Avsluta</button></div>`;
     return;
   }
@@ -2014,8 +2026,8 @@ function renderGame0(v){
     return;
   }
   const r=g.req, k=KINDS[r.kind], ref=gameRef(), sel=state.sel, rm=isGen(r.kind)?'I':'U', vm=state.metric;
-  let h=undoHtml(g)+dlyHtml(g)+growHtml(g)+warnHtml(g)+(g.evt?`<div class="alert" role="status"><b>Händelse:</b> ${g.evt.text}</div>`:'')+`<div class="greq"><small>År ${2026+g.round} · steg ${g.round} av ${gTot()} · ny förfrågan${(g.reqs||[]).length>1?' (1 av 2)':g.reqs&&g.reqs.length===1&&r.comp?' (2 av 2)':''}</small><div class="rbadge" style="--kbg:${KIND_COL[r.kind]||'#e8f0ff'}"><span class="kic">${kindIcon(r.kind)}</span><span><b>${r.mw} MW</b><span>${k.name}${r.swap?' (tar över en fabrik)':''}</span></span></div><div class="headline" style="font-size:17px;margin:2px 0">${r.host}: ${r.from} ${r.swap?`vill köpa ${r.mw} MW genom att lägga ned fabrik ${r.swap.fab} och ta över deras abonnemang`:`vill ${isGen(r.kind)?'ansluta':'etablera'} ${ART[r.kind].toLowerCase()} på ${r.mw} MW`}</div>${nyttaBars(gameNytta(r.kind,r.mw,!!r.swap))}<small>${r.swap?`Fabriken är en del av kommunlasten i ${sname(r.swap.node)}. Datacentret får samma anslutningspunkt, så stationen väljs inte. Datacentret har jämn last dygnet runt, fabriken följer vanlig kommunlast.`:`${k.desc}.`} ${r.swap?'':`Det är ${isGen(r.kind)?'produktion, så det som räknas är hur mycket produktion nätet tar emot':'förbrukning, så det som räknas är hur mycket last nätet klarar'}.`}</small></div>${score}
-    ${gamePendHtml()}${(g.reqs||[]).length>1?`<div class="alert" role="status"><b>Två förfrågningar kom samma år.</b> Kapaciteten kanske inte räcker till båda, så den ni godkänner först tar plats från den andra. Prata med varandra och välj vilken ni behandlar först:</div><div class="bact">${g.reqs.map((q,i)=>`<button type="button" data-gpick="${i}" aria-pressed="${g.req===q}" class="${g.req===q?'primary':''}">${q.host}: ${KINDS[q.kind].name.toLowerCase()} ${q.mw} MW</button>`).join('')}</div>`:r.comp?`<p class="help">Den andra förfrågningen samma år. Kapaciteten räknas efter ert förra beslut.</p>`:''}<p class="help">${gameFixed(r)?`${KINDS[r.kind].name} går inte att flytta till en annan kommun. Välj station i ${r.host} eller avslå. Siffran är lediga MW i stationen just nu.`:`Prata med grannkommunerna och välj sedan station. Ni kan godkänna den i ${r.host}, föreslå en annan kommun (${KINDS[r.kind].name.toLowerCase()} går att flytta) eller avslå. Siffran är lediga MW i stationen just nu. I den valda stationen visas också vad som är ledigt efter att förfrågan godkänts, och kartan visar samma läge efter godkännande.`}</p><div class="gst">`;
+  let h=undoHtml(g)+dlyHtml(g)+growHtml(g)+warnHtml(g)+(g.evt?`<div class="alert" role="status"><b>Händelse:</b> ${g.evt.text}</div>`:'')+`<div class="greq"><small>År ${2026+g.round} · steg ${g.round} av ${gTot()} · ny förfrågan${(g.reqs||[]).length>1?' (1 av 2)':g.reqs&&g.reqs.length===1&&r.comp?' (2 av 2)':''}</small><div class="rbadge" style="--kbg:${KIND_COL[r.kind]||'#e8f0ff'}"><span class="kic">${kindIcon(r.kind)}</span><span><b>${r.mw} MW</b><span>${KN(r)}${r.swap?' (tar över en fabrik)':''}</span></span></div><div class="headline" style="font-size:17px;margin:2px 0">${r.host}: ${r.from} ${r.swap?`vill köpa ${r.mw} MW genom att lägga ned fabrik ${r.swap.fab} och ta över deras abonnemang`:`vill ${isGen(r.kind)?'ansluta':'etablera'} ${artOf(r)} på ${r.mw} MW`}</div>${nyttaBars(gameNytta(r.kind,r.mw,!!r.swap))}<small>${r.swap?`Fabriken är en del av kommunlasten i ${sname(r.swap.node)}. Datacentret får samma anslutningspunkt, så stationen väljs inte. Datacentret har jämn last dygnet runt, fabriken följer vanlig kommunlast.`:`${k.desc}.`} ${r.swap?'':`Det är ${isGen(r.kind)?'produktion, så det som räknas är hur mycket produktion nätet tar emot':'förbrukning, så det som räknas är hur mycket last nätet klarar'}.`}</small></div>${score}
+    ${gamePendHtml()}${(g.reqs||[]).length>1?`<div class="alert" role="status"><b>Två förfrågningar kom samma år.</b> Kapaciteten kanske inte räcker till båda, så den ni godkänner först tar plats från den andra. Prata med varandra och välj vilken ni behandlar först:</div><div class="bact">${g.reqs.map((q,i)=>`<button type="button" data-gpick="${i}" aria-pressed="${g.req===q}" class="${g.req===q?'primary':''}">${q.host}: ${KN(q).toLowerCase()} ${q.mw} MW</button>`).join('')}</div>`:r.comp?`<p class="help">Den andra förfrågningen samma år. Kapaciteten räknas efter ert förra beslut.</p>`:''}<p class="help">${gameFixed(r)?`${KN(r)} går inte att flytta till en annan kommun. Välj station i ${r.host} eller avslå. Siffran är lediga MW i stationen just nu.`:`Prata med grannkommunerna och välj sedan station. Ni kan godkänna den i ${r.host}, föreslå en annan kommun (${KN(r).toLowerCase()} går att flytta) eller avslå. Siffran är lediga MW i stationen just nu. I den valda stationen visas också vad som är ledigt efter att förfrågan godkänts, och kartan visar samma läge efter godkännande.`}</p><div class="gst">`;
   if(vm!==rm) h+=`<div class="gmet"><small>Förfrågan gäller ${rm==='I'?'produktion':'förbrukning'}, men siffrorna visar ${vm==='I'?'produktion':'förbrukning'} (byt med knappen uppe till höger på kartan). Beslutet och färgerna räknas på förfrågans mått.</small></div>`;
   if(!r.swap) h+=Object.keys(kk).sort((a,b)=>a.localeCompare(b)).map(km=>`<div class="gk"><b>${km}${km===r.host?' (förfrågan kom hit)':''}</b>${kk[km].map(id=>{const a=val(ref,id); return `<button type="button" data-gsel="${id}" ${gameFixed(r)&&km!==r.host?'disabled title="Går inte att flytta till en annan kommun"':''} aria-pressed="${sel===id}" class="${gameFixed(r)&&km!==r.host?'off':''} ${(()=>{const q=avl(ref[MET[rm].key][id]); return q>=r.mw?'ok':q>0?'warn':'bad'})()}">${sname(id)}<small>${a} MW ledigt${sel===id&&!r.swap?` → ${(()=>{const af=compute([...state.placed,{kind:r.kind,mw:r.mw,flex:false,node:id,id:0}],state.mode,state.hour,state.crit,gameNet()); return val(af,id)})()} efter`:''}</small></button>`}).join('')}</div>`).join('')+`</div>`; else h+='</div>';
   if(r.swap){
@@ -2032,7 +2044,7 @@ function renderGame0(v){
     for(const n of VL()){const kn=n.desc||'Utanför länet'; (g2[kn]=g2[kn]||[]).push(val(after,n.id)-val(ref,n.id))}
     const own=(byId[sel].desc)||'Utanför länet', fit=avl(ref[MET[rm].key][sel])>=r.mw, queued=fit&&gamePendUntil()>g.round&&!gameFitsNow(sel,r.kind,r.mw);
     const rows=Object.keys(g2).map(kn=>({kn,d:Math.min(...g2[kn])})).sort((a,b)=>a.d-b.d);
-    h+=`<div class="gres"><b>Om den placeras i ${sname(sel)} (${own}):</b> <span class="lst ${fit?'ok':'no'}">${fit?(queued?'Klarar den när pågående åtgärder är klara':'Nätet klarar den'):'Kräver åtgärd'}</span>${fit?(queued?`<small class="help" style="display:block">Nätet är idag för svagt, men klarar ${KINDS[r.kind].name.toLowerCase()} ${r.mw} MW när pågående nätåtgärder är klara (${2026+gamePendUntil()}). Den läggs i kö och ansluts då. Kapaciteten reserveras åt den.</small>`:''):`<small class="help" style="display:block"><b>Nätet blir överbelastat.</b> Nätet måste förstärkas innan ${KINDS[r.kind].name.toLowerCase()} ${r.mw} MW kan anslutas. Väljer ni en nätåtgärd läggs etableringen i kö och ansluts när åtgärden är klar. Kapaciteten reserveras åt den under tiden.</small>`}<small class="help" style="display:block">Ändring i lediga MW per kommun (åt vänster förlorar, åt höger vinner)</small>${dbars(rows)}</div>`;
+    h+=`<div class="gres"><b>Om den placeras i ${sname(sel)} (${own}):</b> <span class="lst ${fit?'ok':'no'}">${fit?(queued?'Klarar den när pågående åtgärder är klara':'Nätet klarar den'):'Kräver åtgärd'}</span>${fit?(queued?`<small class="help" style="display:block">Nätet är idag för svagt, men klarar ${KN(r).toLowerCase()} ${r.mw} MW när pågående nätåtgärder är klara (${2026+gamePendUntil()}). Den läggs i kö och ansluts då. Kapaciteten reserveras åt den.</small>`:''):`<small class="help" style="display:block"><b>Nätet blir överbelastat.</b> Nätet måste förstärkas innan ${KN(r).toLowerCase()} ${r.mw} MW kan anslutas. Väljer ni en nätåtgärd läggs etableringen i kö och ansluts när åtgärden är klar. Kapaciteten reserveras åt den under tiden.</small>`}<small class="help" style="display:block">Ändring i lediga MW per kommun (åt vänster förlorar, åt höger vinner)</small>${dbars(rows)}</div>`;
   }
   if(g.pend){
     state.metric=rm;   /* överbelastningen gäller förfrågans eget mått */
@@ -2372,7 +2384,7 @@ function renderAction(v){
     $('#actmsg').innerHTML=`<strong>${gname(state.sel)}</strong><small>Förhandsvisning. Klicka "Anslut" för att placera etableringen här.</small>`;
   }else{
     btn.disabled=true;
-    $('#actmsg').innerHTML=`<strong>${ws()?'Klicka på en station på kartan':'Klicka på en kommun i schemat'}</strong><small>Där placeras ${ART[c.kind].toLowerCase()} på ${c.mw} MW.</small>`;
+    $('#actmsg').innerHTML=`<strong>${ws()?'Klicka på en station på kartan':'Klicka på en kommun i schemat'}</strong><small>Där placeras ${(c.sub?'en '+c.sub.toLowerCase():ART[c.kind].toLowerCase())} på ${c.mw} MW.</small>`;
   }
 }
 
@@ -2403,7 +2415,7 @@ function renderWhy(v){
   if(cons.length>1){
     const rows=cons.map(p=>{
       const r=compute(cons.filter(x=>x!==p),state.mode,state.hour,state.crit);
-      return `<li>${KINDS[p.kind].name} ${p.mw} MW i ${gname(p.node)}: förbrukning ${sg(cu-avl(r.availU[m]))} MW, produktion ${sg(ci-avl(r.availI[m]))} MW</li>`;
+      return `<li>${KN(p)} ${p.mw} MW i ${gname(p.node)}: förbrukning ${sg(cu-avl(r.availU[m]))} MW, produktion ${sg(ci-avl(r.availI[m]))} MW</li>`;
     });
     h+=`<p>Så fördelas förändringen på etableringarna (uppskattning, en i taget):</p><ul>${rows.join('')}</ul>`;
   }
@@ -2529,7 +2541,7 @@ function renderControls(v){
   {$('#minetitle').textContent=ws()?'Er station':'Er kommun'; const w=ws()?'stationen':'kommunen'; $('#minehelp').textContent=(locked?'Bestämd av uppdraget. ':'')+`Siffrorna utgår från den här ${w}.`}
   const box=$('#kindbox');
   if(locked){
-    if(c) box.innerHTML=`<div class="lockedkind"><b>${KINDS[c.kind].name}, ${c.mw} MW</b><small>${KINDS[c.kind].desc}. ${state.qi+1} av ${M.queue.length}.</small></div>${c.adjust?`<div class="row"><label for="mw">Storlek</label><span class="val" id="mwval">${state.mw} MW</span></div><input type="range" id="mw" min="10" max="100" step="5" value="${state.mw}">`:''}`;
+    if(c) box.innerHTML=`<div class="lockedkind"><b>${KN(c)}, ${c.mw} MW</b><small>${KINDS[c.kind].desc}. ${state.qi+1} av ${M.queue.length}.</small></div>${c.adjust?`<div class="row"><label for="mw">Storlek</label><span class="val" id="mwval">${state.mw} MW</span></div><input type="range" id="mw" min="10" max="100" step="5" value="${state.mw}">`:''}`;
     else box.innerHTML=`<div class="lockedkind"><b>${M.queue.length?'Alla etableringar placerade':'Inga etableringar i det här uppdraget'}</b>${M.queue.length?'':'<small>Uppdraget handlar om att bygga ut nätet.</small>'}</div>`;
   }else{
     const kb=(type)=>Object.entries(KINDS).filter(([k,o])=>o.type===type&&!o.hidden).map(([k,o])=>`<button type="button" data-kind="${k}" aria-pressed="${k===state.kind}"><span class="kn">${o.name}</span><span class="kd">${o.desc}</span></button>`).join('');
@@ -2551,7 +2563,7 @@ function renderControls(v){
   $('#hour').disabled=!isHour; $('#hour').value=state.hour;
   $('#hourval').textContent=hh(state.hour);
   $('#showloads').checked=state.showLoads;
-  $('#placed').innerHTML=state.placed.length?state.placed.map(p=>`<li><span>${KINDS[p.kind].name} ${p.mw} MW${p.flex?' (flexibel)':''}</span><span>${gname(p.node)}</span></li>`).join(''):'<li><span style="color:var(--ink2)">Inga ännu</span></li>';
+  $('#placed').innerHTML=state.placed.length?state.placed.map(p=>`<li><span>${KN(p)} ${p.mw} MW${p.flex?' (flexibel)':''}</span><span>${gname(p.node)}</span></li>`).join(''):'<li><span style="color:var(--ink2)">Inga ännu</span></li>';
   $('#undo').disabled=!state.placed.length; $('#reset').disabled=!state.placed.length;
 }
 
