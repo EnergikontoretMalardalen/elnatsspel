@@ -556,9 +556,9 @@ body.pal #gamecard .gend{margin-top:auto;padding-top:14px}
     <p>Siffran för ledig kapacitet och ledningsbelastningen är ett DC-lastflöde: effekten delar sig efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. <i>Simulera nu</i> räknar i stället AC-flöde med Newton-Raphson. Förfrågningar, konkurser och namn slumpas, och väntetiderna 3 och 8 år är påhittade. Kostnader, tillstånd och markintrång ingår inte. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät.</p>
   </div>
 </dialog>
-<script src="map.js?v=20270159"></script>
-<script src="sim.js?v=20270159"></script>
-<script src="shp.js?v=20270159"></script>
+<script src="map.js?v=20270160"></script>
+<script src="sim.js?v=20270160"></script>
+<script src="shp.js?v=20270160"></script>
 <script>
 
 const ART = {kommun:'En kommunlast',dc:'Ett datacenter',batt:'En batterifabrik',h2:'En elektrolysör',ladd:'En laddhubb',vind:'En vindpark',sol:'En solpark',kv:'Ett kraftvärmeverk'};
@@ -769,9 +769,23 @@ function upInfo(l,ex){return `Klarar idag ${l.cap} MW. Efter förstärkning: ${l
 function nMeasures(){return ws()?0:Object.keys(state.up).length+state.add.length}
 function wsNodes(){const o={}; for(const g of state.rst) if(isLoadR(g)||state.kn[g.id]) o[g.id]=state.kn[g.id]||{base:SCHABLON,gen:[]}; return o}
 /* ledningar som är med i beräkningen: i spelet räknas en ny ledning eller spänningshöjning först från och med färdigåret (state.fut = räkna som om allt vore klart) */
+/* spelet räknar i nätet som det blir när redan beslutade åtgärder är klara, med godkända etableringar reserverade (NOWNET=true räknar bara det som är klart idag) */
+let NOWNET=false;
 function gAdd(){
-  if(!(state.game&&!state.fut)) return state.add.map(a=>({...a}));
-  return state.add.filter(a=>!gPend(a.until)&&realSt(a.a)&&realSt(a.b)).map(a=>a.rf&&gPend(a.rf.until)?{...a,cap:a.rf.from,kv:a.rf.kv0||a.kv}:{...a});
+  if(!state.game) return state.add.map(a=>({...a}));
+  return state.add.filter(a=>(!NOWNET||!gPend(a.until))&&realSt(a.a)&&realSt(a.b)).map(a=>NOWNET&&a.rf&&gPend(a.rf.until)?{...a,cap:a.rf.from,kv:a.rf.kv0||a.kv}:{...a});
+}
+/* år då sista pågående nätåtgärden (ledning, förstärkning, station) är klar, 0 om ingen pågår */
+function gamePendUntil(){
+  let u=0; for(const a of state.add){ if(gPend(a.until)) u=Math.max(u,a.until); if(a.rf&&gPend(a.rf.until)) u=Math.max(u,a.rf.until) }
+  for(const b of ((state.game&&state.game.gbuild)||[])) if(gPend(b.until)) u=Math.max(u,b.until);
+  return u;
+}
+/* klarar nätet etableringen redan idag (bara det som är klart räknas, oanslutna etableringar utelämnas)? */
+function gameFitsNow(node,kind,mw){
+  NOWNET=true;
+  try{const pl=[...state.placed.filter(p=>!gPend(p.until)),{kind,mw,flex:false,node,id:0}], x=compute(pl,state.mode,state.hour,state.crit,gameNet()); return !x.lines.some(l=>l.flow>l.cap+0.05)}
+  finally{NOWNET=false}
 }
 function wsCfg(){return {up:{},add:gAdd(),base:'none',ks:state.rst.filter(isLoadR).map(g=>g.id),pos:posOf(),nodes:wsNodes()}}
 const ORIGN = ()=>ws()?makeNet(wsCfg()):ORIG;
@@ -925,7 +939,7 @@ function renderDiagram(v){
     for(const g of []){const gb=L[g.id]; s+=`<g class="station rst" data-station="${g.id}" tabindex="0" role="button" aria-label="${sname(g.id)}"><title>${sname(g.id)} (knutpunkt utan last)</title><rect class="box" x="${gb.x}" y="${gb.y}" width="${gb.w}" height="${gb.h}" rx="3"/></g>`}
   }else s+=`<g><rect class="box" x="${L.G.x}" y="${L.G.y}" width="${L.G.w}" height="${L.G.h}" rx="4"/><text x="${L.G.x+L.G.w/2}" y="${L.G.y+22}" text-anchor="middle" font-size="13" font-weight="600">Stamnätet</text></g>`;
   for(const n of VL()){
-    const b=L[n.id], vv=val(cur,n.id), bv=val(base,n.id), d=vv-bv, tcls=thr(vv), iso=ws()&&cur.iso.includes(n.id);
+    const b=L[n.id], vv=val(cur,n.id), bv=val(base,n.id), d=vv-bv, tcls=thr(vv), iso=ws()&&cur.iso.includes(n.id), ovl=ws()&&!!state.game&&cur.lines.some(q=>q.flow>q.cap+0.05);
     if(n.r){
       const g=stObj(n.id), bl=LBL[n.id]||{x:b.x-24,y:b.y-30,w:118,h:46}, lx=Math.max(bl.x,Math.min(g.x,bl.x+bl.w)), ly=Math.max(bl.y,Math.min(g.y,bl.y+bl.h)), nr=n.id.slice(1), kn=n.desc||'', tg=[...new Set(((state.kn[n.id]&&state.kn[n.id].gen)||[]).map(x=>KINDS[x.kind].short))];
       const list2=kids[n.id]||[], sum2=list2.reduce((x,p)=>x+p.mw,0), newT=(list2.length&&!PALON())?(list2.length===1?`+${sum2} ${KINDS[list2[0].kind].short}`:`+${sum2} MW`):'', tw2=Math.max(56,newT.length*8.4+16);
@@ -935,7 +949,7 @@ function renderDiagram(v){
         <line class="lead" x1="${g.x}" y1="${g.y}" x2="${lx}" y2="${ly}"/><rect class="box" x="${bl.x}" y="${bl.y}" width="${bl.w}" height="${bl.h}" rx="4"/><circle class="box dot" cx="${g.x}" cy="${g.y}" r="8"/>
         <text x="${bl.x+7}" y="${bl.y+15}" font-size="13" font-weight="700">${(byId[n.id].sh||'Stn '+nr).replace(/&/g,'&amp;')}</text>
         ${(!iso&&ws()&&state.game&&matchMedia('(min-width:900px)').matches)?`<rect class="mbt" x="${bl.x+bl.w-46}" y="${bl.y+bl.h-17}" width="40" height="9" rx="3"/><rect class="mb-${tcls}" x="${bl.x+bl.w-46}" y="${bl.y+bl.h-17}" width="${Math.max(1,40*Math.max(0,Math.min(1,vv/100)))}" height="9" rx="3"/>`:''}
-        ${iso?`<text class="mono avail-num n-bad" x="${bl.x+7}" y="${bl.y+35}" style="font-size:13px">Ej ansluten</text>`:`<text class="mono avail-num n-${tcls}" x="${bl.x+7}" y="${bl.y+38}" style="font-size:23px">${vv}</text>${d!==0?`<text class="mono ${d<0?'lost':'gain'}" x="${bl.x+bl.w-6}" y="${bl.y+15}" text-anchor="end" font-size="13" font-weight="700">${sg(d)}</text>`:''}`}
+        ${iso?`<text class="mono avail-num n-bad" x="${bl.x+7}" y="${bl.y+35}" style="font-size:13px">Ej ansluten</text>`:`<text class="mono avail-num n-${tcls}" x="${bl.x+7}" y="${bl.y+38}" style="font-size:${ovl&&vv===0?15:23}px">${ovl&&vv===0?'Överbelastat':vv}</text>${d!==0?`<text class="mono ${d<0?'lost':'gain'}" x="${bl.x+bl.w-6}" y="${bl.y+15}" text-anchor="end" font-size="13" font-weight="700">${sg(d)}</text>`:''}`}
         ${newT?`<g class="tag new"><rect x="${bl.x}" y="${bl.y-19}" width="${tw2}" height="22" rx="4"/><text x="${bl.x+tw2/2}" y="${bl.y-3}" text-anchor="middle" font-size="14" font-weight="700">${newT}</text></g>`:''}
         ${mine2?`<g class="tag"><rect x="${bl.x+bl.w-40}" y="${bl.y-19}" width="40" height="22" rx="4"/><text x="${bl.x+bl.w-20}" y="${bl.y-3}" text-anchor="middle" font-size="14" font-weight="700">Er</text></g>`:''}
       </g>`;
@@ -1128,7 +1142,7 @@ function renderPal(){
     h=`<div class="row2"><b>${k.name}</b><span>${k.desc}</span>${num('pal-mw','Effekt (MW)',pal.mw,1,2000)}${ld&&U!=='kommun'?`<label><input type="checkbox" id="pal-flex" ${pal.flex?'checked':''}> Flexibel last</label>`:''}</div>
       <small>Klicka på en regionnätsstation för att ansluta ${ld?'lasten':'produktionen'}. Du kan ansluta flera till samma station, men varje last eller produktion hör till en station. Kopplingen till stationen har ingen resistans, reaktans eller kapacitans. Dra symbolen vid stationen till en annan station för att flytta den.${ld&&U!=='kommun'?' Flexibel last sänker lasten till 25 % klockan 16–20.':''}</small>`;
   }else if(T==='del') h=`<small>Klicka på en station, ledning, last eller produktion för att ta bort den. Tar du bort en station försvinner också dess ledningar och det som är anslutet till den.</small>`;
-  else if(gm) h=`<small>Välj Station eller Ledning och klicka på kartan. Bygget tar ${GAME_YEARS.line} år, syns streckat tills det är klart och räknas först då. Högst ett projekt (station, ledning eller åtgärd) kan startas per år.</small>`;
+  else if(gm) h=`<small>Välj Station eller Ledning och klicka på kartan. Bygget tar ${GAME_YEARS.line} år, syns streckat tills det är klart. Ledningar och förstärkningar räknas redan nu i kapaciteten, stationer först när de är klara. Högst ett projekt (station, ledning eller åtgärd) kan startas per år.</small>`;
   else{
     const sel=palSelOk();
     if(!sel) h=`<small>Klicka på en station, ledning, last eller produktion för att ändra den. Dra en station för att flytta den, och dra en last eller produktion till en annan regionnätsstation för att flytta den.</small>`;
@@ -1748,11 +1762,12 @@ function gameDecide0(ok,measure){
     state.fut=true;
     if(!fit&&(measure==='up'||measure==='ht')){gameProjStart(g); g.mid=(g.mid||0)+1; rec.mid=g.mid; const res=gameReinforce(node,r.mw,g.round+GAME_YEARS[measure],rec.mid,GAME_EXTRA,measure); rec.measure=measure; rec.until=g.round+GAME_YEARS[measure]; rec.years=GAME_YEARS[measure]; rec.changes=res.changes; rec.solved=res.ok}
     else if(!fit&&measure==='line'){if(!gameStrongNode(node)) return; gameProjStart(g); g.mid=(g.mid||0)+1; rec.mid=g.mid; const nl=gameNewLine(node,r.mw,g.round+GAME_YEARS.line,rec.mid); rec.measure='line'; rec.until=nl&&nl.until||g.round+GAME_YEARS.line; rec.years=rec.until-g.round; rec.newLine=nl; rec.solved=!!nl&&val(gameRef(),node)>=r.mw}
+    if(fit&&!measure&&gamePendUntil()>g.round&&!gameFitsNow(node,r.kind,r.mw)){rec.queue=true; rec.until=gamePendUntil(); rec.years=rec.until-g.round}   /* klarar nätet först när pågående åtgärder är klara: läggs i kö */
     const byK={}, bf=gameRef(), af=compute([...state.placed,{kind:r.kind,mw:r.mw,flex:false,node,id:0}],state.mode,state.hour,state.crit,gameNet());
     for(const n of VL()){const k=n.desc||'Utanför länet'; byK[k]=Math.min(byK[k]??0,val(af,n.id)-val(bf,n.id))}
     state.fut=false;
     rec.hit=Object.keys(byK).filter(k=>k!==rec.kommun&&byK[k]<=-10);
-    state.placed.push({id:state.uid++,kind:r.kind,mw:r.mw,flex:false,node,mid:rec.mid,until:rec.years?g.round+rec.years:0});
+    state.placed.push({id:state.uid++,kind:r.kind,mw:r.mw,flex:false,node,mid:rec.mid,until:rec.years?g.round+rec.years:0});   /* kapaciteten är reserverad redan nu */
     rec.left=gameAfter();
   }
   g.pend=null; g.log.push(rec); g.last=rec; g.req=null;
@@ -2014,9 +2029,9 @@ function renderGame0(v){
   if(sel&&byId[sel]){
     const after=v.cur, g2={};
     for(const n of VL()){const kn=n.desc||'Utanför länet'; (g2[kn]=g2[kn]||[]).push(val(after,n.id)-val(ref,n.id))}
-    const own=(byId[sel].desc)||'Utanför länet', fit=avl(ref[MET[rm].key][sel])>=r.mw;
+    const own=(byId[sel].desc)||'Utanför länet', fit=avl(ref[MET[rm].key][sel])>=r.mw, queued=fit&&gamePendUntil()>g.round&&!gameFitsNow(sel,r.kind,r.mw);
     const rows=Object.keys(g2).map(kn=>({kn,d:Math.min(...g2[kn])})).sort((a,b)=>a.d-b.d);
-    h+=`<div class="gres"><b>Om den placeras i ${sname(sel)} (${own}):</b> <span class="lst ${fit?'ok':'no'}">${fit?'Nätet klarar den':'Kräver åtgärd'}</span><small class="help" style="display:block">Ändring i lediga MW per kommun (åt vänster förlorar, åt höger vinner)</small>${dbars(rows)}</div>`;
+    h+=`<div class="gres"><b>Om den placeras i ${sname(sel)} (${own}):</b> <span class="lst ${fit?'ok':'no'}">${fit?(queued?'Klarar den när pågående åtgärder är klara':'Nätet klarar den'):'Kräver åtgärd'}</span>${fit?(queued?`<small class="help" style="display:block">Nätet är idag för svagt, men klarar ${KINDS[r.kind].name.toLowerCase()} ${r.mw} MW när pågående nätåtgärder är klara (${2026+gamePendUntil()}). Den läggs i kö och ansluts då. Kapaciteten reserveras åt den.</small>`:''):`<small class="help" style="display:block"><b>Nätet blir överbelastat.</b> Nätet måste förstärkas innan ${KINDS[r.kind].name.toLowerCase()} ${r.mw} MW kan anslutas. Väljer ni en nätåtgärd läggs etableringen i kö och ansluts när åtgärden är klar. Kapaciteten reserveras åt den under tiden.</small>`}<small class="help" style="display:block">Ändring i lediga MW per kommun (åt vänster förlorar, åt höger vinner)</small>${dbars(rows)}</div>`;
   }
   if(g.pend){
     state.metric=rm;   /* överbelastningen gäller förfrågans eget mått */
