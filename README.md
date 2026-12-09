@@ -105,3 +105,7 @@ Regionnätsledningarna är röda som standard (0 kV, 0 MW, ingår inte). Klicka 
 
 ### Ledningar inom länet och stråk
 `lm_uppsala.json` innehåller bara de delar av regionnätsledningarna som ligger i länet (plus en punkt utanför länsgränsen så att ledningen når gränsen). Vid aktivering kan kV och MW gälla en ledning, hela stråket (ledningar som möts utan station emellan) eller alla regionnätsledningar i länet.
+
+
+### Bakgrundslager som bilder
+Bakgrundslagren *Visa befintligt regionnät/stamnät* är PNG-bilder (`bg_region.png`, `bg_stam.png`, 3200×3700 px, transparenta, samma bildyta som kartan) i stället för koordinater som läses av webbläsaren. De skapas med `python3 tools/bakgrund_till_png.py` (ritar ur `lm_uppsala.json`, Lantmäteriet CC0).

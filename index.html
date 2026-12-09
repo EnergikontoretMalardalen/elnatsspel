@@ -478,9 +478,9 @@ dialog#help[open]{display:flex;flex-direction:column}
     <p>Siffran för ledig kapacitet och ledningsbelastningen är ett DC-lastflöde: effekten delar sig efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. <i>Simulera nu</i> räknar i stället AC-flöde med Newton-Raphson. Förfrågningar, konkurser och namn slumpas, och väntetiderna 3 och 8 år är påhittade. Kostnader, tillstånd och markintrång ingår inte. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät.</p>
   </div>
 </dialog>
-<script src="map.js?v=20270141"></script>
-<script src="sim.js?v=20270141"></script>
-<script src="shp.js?v=20270141"></script>
+<script src="map.js?v=20270142"></script>
+<script src="sim.js?v=20270142"></script>
+<script src="shp.js?v=20270142"></script>
 <script>
 
 const ART = {kommun:'En kommunlast',dc:'Ett datacenter',batt:'En batterifabrik',h2:'En elektrolysör',ladd:'En laddhubb',vind:'En vindpark',sol:'En solpark',kv:'Ett kraftvärmeverk'};
@@ -520,6 +520,7 @@ MISSIONS.push({title:'Befintligt nät: en stor förbrukare', short:'Befintligt n
     text:'Regionnätet i Uppsala län är förladdat med stationer och ledningar på ungefärliga verkliga lägen. Välj först er station, sedan en etablering (förvalt datacenter, 40 MW), och klicka på en regionnätsstation på kartan. Tabellen under kartan visar hur lediga kapaciteten ändras i de andra regionnätsstationerna, grupperade per kommun. De blåmarkerade ledningarna på kartan är de vägar den nya effekten tar genom nätet. Effekten delar sig mellan parallella vägar efter ledningarnas reaktans, och ju tjockare markering, desto större andel av effekten går den vägen. Prova andra stationer och storlekar, eller förstärk en ledning, och se vad som händer. Ledningarnas kapacitet (100 MW), stationernas last (schablon) och allt annat är påhittat tills nätägarens siffror finns.', queue:null, goals:[]});
 /* Det förladdade nätet (Lantmäteriet) är avstängt som beräkningsunderlag: spelarna bygger nätet själva. Sätt EXISTING_NET=true för att åter visa läget "Befintligt nät" och knapparna för att ladda stamnät/regionnät. */
 const EXISTING_NET=false;
+const BG_V=1, BG_KALLA_R='Lantmäteriet Topografi 50 (CC0)', BG_KALLA_S='Lantmäteriet Topografi 50 (CC0)';
 /* Spelbricka: användaren väljer en symbol (station, ledning, last, produktion), ställer in parametrar och placerar den på kartan. false ger de gamla flikarna Stationer/Ledningar/Etableringar. */
 const PALETTE=true;
 const PALON=()=>PALETTE&&ws();
@@ -796,10 +797,8 @@ function renderResult(v){
 /* ---------- diagram ---------- */
 function renderDiagram(v){
   const {cur,base}=v; let s=MAPSVG;
-  if(ws()&&(state.bgR||state.bgS)&&state.bg){
-    s+=`<g class="bgnet" aria-hidden="true">`+state.bg.lines.filter(l=>l.v>=200?state.bgS:state.bgR).map(l=>`<path class="bgl${l.v>=380?' v4':l.v>=200?' v2':''}" d="${l.d}"/>`).join('')
-      +(state.bgS?state.bg.gst:[]).map(p=>`<rect class="bgs" x="${p[0]-5}" y="${p[1]-5}" width="10" height="10"><title>Befintlig stamnätsstation (bakgrund)</title></rect>`).join('')
-      +(state.bgR?state.bg.rst:[]).map(p=>`<circle class="bgs" cx="${p[0]}" cy="${p[1]}" r="4"><title>Befintlig regionnätsstation (bakgrund)</title></circle>`).join('')+`</g>`;
+  if(ws()&&(state.bgR||state.bgS)){   /* bakgrundslagren är bilder (PNG) i kartans bildyta, inga koordinater skickas */
+    s+=`<g class="bgnet" aria-hidden="true">`+(state.bgR?`<image href="bg_region.png?v=${BG_V}" x="0" y="0" width="${MAP.w}" height="${MAP.h}" preserveAspectRatio="none"/>`:'')+(state.bgS?`<image href="bg_stam.png?v=${BG_V}" x="0" y="0" width="${MAP.w}" height="${MAP.h}" preserveAspectRatio="none"/>`:'')+`</g>`;
   }
   const kids={};
   for(const p of v.all){(kids[p.node]=kids[p.node]||[]).push(p)}
@@ -908,7 +907,7 @@ function renderDiagram(v){
   $('#diagram').innerHTML=`<svg class="${ZOOM.k>1?'zoomed':''}" viewBox="${ZOOM.x.toFixed(1)} ${ZOOM.y.toFixed(1)} ${(MAP.w/ZOOM.k).toFixed(1)} ${(MAP.h/ZOOM.k).toFixed(1)}" role="group" aria-label="Karta över Uppsala län med ${ws()?'stationer som deltagarna placerar':'åtta kommuner och ett fiktivt regionnät'}">${s}</svg><div class="zoomctl" role="group" aria-label="Zoom"><button type="button" data-zoom="in" aria-label="Zooma in" title="Zooma in">+</button><button type="button" data-zoom="out" aria-label="Zooma ut" title="Zooma ut">−</button><button type="button" data-zoom="reset" aria-label="Återställ zoom" title="Visa hela kartan"${ZOOM.k===1?' disabled':''}>⤢</button></div>`;
   keepTextSize();
   const natLeg=(ws()&&state.nat)?`<label class="natchk"><input type="checkbox" data-natvis ${state.natvis?'checked':''}> Visa nätområden</label>`+(state.natvis?natOwners().list.map(o=>`<span><i class="nt" style="border-color:${o[1]};background:${o[1]}22"></i>${o[0]}</span>`).join(''):''):'';
-  const bgLeg=ws()?`<label class="natchk"><input type="checkbox" data-bgvis="R" ${state.bgR?'checked':''}> Visa befintligt regionnät med stationer</label> <label class="natchk"><input type="checkbox" data-bgvis="S" ${state.bgS?'checked':''}> Visa befintligt stamnät med stationer</label> <span class="help">(bakgrund, ingår inte i beräkningen)</span>`+((state.bgR||state.bgS)&&state.bg?`<span><i class="stl"></i>Ledningar</span><span>Källa: Lantmäteriet Topografi 50 (CC0). Läge och spänningsklass är ungefärliga.</span>`:''):'';
+  const bgLeg=ws()?`<label class="natchk"><input type="checkbox" data-bgvis="R" ${state.bgR?'checked':''}> Visa befintligt regionnät med stationer</label> <label class="natchk"><input type="checkbox" data-bgvis="S" ${state.bgS?'checked':''}> Visa befintligt stamnät med stationer</label> <span class="help">(bakgrund, ingår inte i beräkningen)</span>`+((state.bgR||state.bgS)?`<span><i class="stl"></i>Ledningar</span><span>Källa: ${[state.bgR?BG_KALLA_R:'',state.bgS?BG_KALLA_S:''].filter(Boolean).join('; ')}. Läge och spänningsklass är ungefärliga.</span>`:''):'';
   $('#maplegend').innerHTML=bgLeg+natLeg+(PALON()?`<span><i class="arw"></i>Pil: flödets riktning i värsta fall</span><span>Netto: last minus produktion vid kl ${netHour()} (plus är last, minus är produktion)</span>`:'')+`<span><i class="ok"></i>20 MW ledigt eller mer</span><span><i class="warn"></i>1–19 MW</span><span><i class="bad"></i>0 MW</span>`+(anyShare?`<span><i class="acc"></i>Vägarna den nya effekten tar (tjockare = större andel)</span>`:'')+(ws()&&state.stamnat?`<span><i class="stl"></i>Stamnätets ledningar (bakgrund)</span>`+(state.stamnat.lines.some((l,i)=>l.v>0&&l.v<200&&!state.add.some(q=>q.gid===i)&&!(state.cov&&state.cov.has(i)))?`<span><i class="stl r"></i>Regionnätsledning, inte med (0 kV, 0 MW)</span><span><i class="stl g"></i>Regionnätsledning med i beräkningen</span>`:'')+(state.stamnat.src==='osm'?`<span>Data: © OpenStreetMap-bidragsgivare (ODbL). Kan vara ofullständig eller felaktig.</span>`:state.stamnat.src==='lm'?`<span>Ledningar och stationer: © Lantmäteriet, Topografi 50 (CC0). Kan vara ofullständigt eller felaktigt (stationer inomhus eller utan karterad byggnad saknas).</span>`:''):'')+(LINES.some(l=>l.up)?`<span><i class="thick"></i>Förstärkt ledning</span>`:'')+((!ws()&&LINES.some(l=>l.added))||(v.pend&&v.pend.type==='add')?`<span><i class="dash"></i>Ny ledning</span>`:'');
 }
 
@@ -1943,7 +1942,7 @@ async function readLayer(files,build,apply,what){
 }
 $('#nfile').addEventListener('change',e=>{const f=[...e.target.files]; e.target.value=''; readLayer(f,sets=>{const d=SHP.nat(sets); if(!d.areas.length) throw new Error('inga nätområden'); return d},applyNat,'natmsg')});
 $('#maplegend').addEventListener('change',e=>{
-  if(e.target.matches('[data-bgvis]')){state[e.target.dataset.bgvis==='S'?'bgS':'bgR']=e.target.checked; if((state.bgR||state.bgS)&&!state.bg){fetch('lm_uppsala.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{state.bg={lines:d.lines.map(l=>({v:+l.v||0,d:String(l.d).replace(/[^0-9ML. \-]/g,'')})).filter(l=>l.v>0),gst:(d.stations||[]).map(p=>[Math.round(p[0]),Math.round(p[1])]),rst:(d.rstations||[]).map(p=>[Math.round(p[0]),Math.round(p[1])])};render()}).catch(()=>{state.bgR=state.bgS=false;render()})} render(); return}
+  if(e.target.matches('[data-bgvis]')){state[e.target.dataset.bgvis==='S'?'bgS':'bgR']=e.target.checked; render(); return}
   if(e.target.matches('[data-natvis]')){state.natvis=e.target.checked;render()}});
 function segsOf(lines){
   const out=[];
