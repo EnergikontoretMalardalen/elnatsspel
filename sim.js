@@ -13,9 +13,9 @@ const cyc = (h,c)=>{const d=Math.abs(h-c);return Math.min(d,24-d)};
 const KINDS = {
   kommun:{type:'load', name:'Kommunlast', short:'Kommun', desc:'Vanlig förbrukning i en kommun', mw:30, hidden:true, profile:h=>PROFILES.blandat[h]},
   dc:   {type:'load', name:'Datacenter',    short:'DC',     desc:'Jämn dygnet runt',  mw:40, profile:h=>1},
-  batt: {type:'load', name:'Batterifabrik', short:'Batteri',desc:'Mest dagtid',       mw:40, profile:h=>0.55+0.45*bump(h,13,5.5)},
+  batt: {type:'load', name:'Batterifabrik', short:'Fabrik',desc:'Mest dagtid',       mw:40, profile:h=>0.55+0.45*bump(h,13,5.5)},
   h2:   {type:'load', name:'Elektrolysör',  short:'H₂',     desc:'Jämn, kan styras',  mw:45, profile:h=>1},
-  ladd: {type:'load', fixed:true, name:'Laddhubb',      short:'Ladd',   desc:'Mest nattetid',     mw:25, profile:h=>0.35+0.65*Math.exp(-Math.pow(cyc(h,2)/3.5,2))},
+  ladd: {type:'load', fixed:true, name:'Logistikcenter', short:'Logistik',   desc:'Mest nattetid',     mw:25, profile:h=>0.35+0.65*Math.exp(-Math.pow(cyc(h,2)/3.5,2))},
   vind: {type:'gen',  fixed:true, name:'Vindpark',      short:'Vind',   desc:'Mest natt och kväll',mw:50, profile:h=>0.50+0.38*bump(h,2,6)+0.12*bump(h,22,3)},
   sol:  {type:'gen',  fixed:true, name:'Solpark',       short:'Sol',    desc:'Dagtid, sommar',    mw:30, profile:h=>0.95*bump(h,12.5,3.3)},
   kv:   {type:'gen',  fixed:true, name:'Kraftvärme',    short:'KVV',    desc:'Jämn produktion dygnet runt', mw:40, profile:h=>1}
