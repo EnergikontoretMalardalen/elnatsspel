@@ -478,9 +478,9 @@ dialog#help[open]{display:flex;flex-direction:column}
     <p>Siffran för ledig kapacitet och ledningsbelastningen är ett DC-lastflöde: effekten delar sig efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. <i>Simulera nu</i> räknar i stället AC-flöde med Newton-Raphson. Förfrågningar, konkurser och namn slumpas, och väntetiderna 3 och 8 år är påhittade. Kostnader, tillstånd och markintrång ingår inte. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät.</p>
   </div>
 </dialog>
-<script src="map.js?v=20270140"></script>
-<script src="sim.js?v=20270140"></script>
-<script src="shp.js?v=20270140"></script>
+<script src="map.js?v=20270141"></script>
+<script src="sim.js?v=20270141"></script>
+<script src="shp.js?v=20270141"></script>
 <script>
 
 const ART = {kommun:'En kommunlast',dc:'Ett datacenter',batt:'En batterifabrik',h2:'En elektrolysör',ladd:'En laddhubb',vind:'En vindpark',sol:'En solpark',kv:'Ett kraftvärmeverk'};
@@ -2337,6 +2337,7 @@ function keepTextSize(){ /* stationsboxar, MW-rutor och namn behåller sin storl
   svg.querySelectorAll('[data-port]').forEach(c=>{const id=c.dataset.port; if(id&&L[id]){const q=ctr(id); sc(c,q.x,q.y)}});
 }
 const ZOOM={k:1,x:0,y:0,max:3};
+if(matchMedia('(max-width:700px)').matches&&MAP&&MAP.w){ZOOM.k=2; ZOOM.x=MAP.w/4; ZOOM.y=MAP.h/4}   /* mobil: börja inzoomad så att kartan går att panorera med ett finger (nyp för att zooma) */
 function zoomClamp(){ZOOM.k=Math.min(ZOOM.max,Math.max(1,ZOOM.k));ZOOM.x=Math.min(MAP.w-MAP.w/ZOOM.k,Math.max(0,ZOOM.x));ZOOM.y=Math.min(MAP.h-MAP.h/ZOOM.k,Math.max(0,ZOOM.y))}
 function zoomTo(k,fx,fy){ /* fx,fy: kartkoordinat som ska stå still (annars mitten) */
   const o=ZOOM.k; k=Math.min(ZOOM.max,Math.max(1,k)); if(fx==null){fx=ZOOM.x+MAP.w/o/2;fy=ZOOM.y+MAP.h/o/2}
@@ -2359,7 +2360,8 @@ const setVB=()=>{const svg=$('#diagram svg'); if(svg)svg.setAttribute('viewBox',
 $('#diagram').addEventListener('pointerdown',e=>{
   if(e.pointerType==='touch'&&e.target.closest&&e.target.closest('#diagram svg')){ touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(touches.size===2){ const [a,b]=[...touches.values()]; pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:ZOOM.k}; panInfo=null; return } }
-  if(ZOOM.k<=1||(e.button!==undefined&&e.button>0)||!e.target.closest||e.target.closest('[data-port],[data-leaf],[data-station],[data-zoom]'))return;
+  const tchNode=e.pointerType==='touch'&&(state.game?!(PALON()&&pal.tool==='line'):(!PALON()&&state.tab!=='build'&&state.tab!=='stations'));   /* med ett finger får man börja panorera på en station om stationer inte kan dras */
+  if(ZOOM.k<=1||(e.button!==undefined&&e.button>0)||!e.target.closest||e.target.closest(tchNode?'[data-port],[data-zoom]':'[data-port],[data-leaf],[data-station],[data-zoom]'))return;
   const svg=$('#diagram svg'); if(!svg)return; const m=svg.getScreenCTM(); if(!m)return;
   panInfo={sx:e.clientX,sy:e.clientY,x:ZOOM.x,y:ZOOM.y,u:1/m.a,moved:false};
 });
