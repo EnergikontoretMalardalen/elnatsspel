@@ -58,7 +58,7 @@ header p{margin:0;max-width:74ch;color:var(--ink2)}
 @media (min-width:960px){.grid{grid-template-columns:minmax(0,1fr) 320px;grid-template-areas:"main ctrl";align-items:start}}
 .ctrl{grid-area:ctrl} .main{grid-area:main}
 @media (min-width:1100px){body.pal .wrap{max-width:1640px}body.pal .grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"main" "ctrl"}
-body.pal .main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}body.pal .main>*{grid-column:1/-1}body.pal #gamecard{grid-column:1}body.pal #mapcard{grid-column:2}body.pal #gamecard[hidden]~#mapcard{grid-column:1/-1}body.pal #gamecard:not([hidden])~#mapcard .mapwrap.haspal{grid-template-columns:minmax(0,1fr) 168px}}
+body.pal .main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;align-items:stretch}body.pal .main>*{grid-column:1/-1}body.pal #gamecard{grid-column:1}body.pal #mapcard{grid-column:2}body.pal #gamecard[hidden]~#mapcard{grid-column:1/-1}body.pal #gamecard:not([hidden])~#mapcard .mapwrap.haspal{grid-template-columns:minmax(0,1fr) 168px}}
 .card{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:14px;min-width:0}
 .stack{display:flex;flex-direction:column;gap:16px;min-width:0}
 h2{font:600 11px/1.3 var(--f-body);text-transform:uppercase;letter-spacing:.12em;color:var(--ink2);margin:0 0 10px}
@@ -88,7 +88,7 @@ svg .mono{font-family:var(--f-mono)}
 .startnet{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .pendl text{font-size:10.5px;font-weight:700;fill:#44505f;paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round;pointer-events:none}
 .farr polygon{fill:#1b2a41;stroke:#fff;stroke-width:1.4;paint-order:stroke;pointer-events:none}
-.netl{font-size:10px;font-weight:700;fill:#44505f;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round;pointer-events:none}.netl.nl{fill:#7a4310}.netl.ng{fill:#1f6f3d}
+.netl{font-size:13px;font-weight:700;fill:#44505f;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round;pointer-events:none}.netl.nl{fill:#7a4310}.netl.ng{fill:#1f6f3d}
 .wire.ok{stroke:var(--ok)} .wire.warn{stroke:var(--warn)} .wire.bad{stroke:var(--bad)}
 .share{fill:none;stroke:var(--accent);stroke-linecap:round;opacity:.55;pointer-events:none}
 .wire.up{stroke-width:6.5} .wire.new{stroke-dasharray:10 6} .wire.pend{opacity:.65}
@@ -116,7 +116,7 @@ svg .mono{font-family:var(--f-mono)}
 .palb{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:64px;padding:4px 6px;border:1.5px solid var(--line,#c9cfc6);border-radius:8px;background:#fff;font-size:11px;line-height:1.15;cursor:pointer;color:inherit}.palb svg{width:30px;height:26px}.palb[aria-pressed="true"]{background:#dbe7ff;border-color:#2955d9;box-shadow:0 0 0 1px #2955d9}.palb:hover{border-color:#2955d9}
 .palpar{margin-top:8px;padding:8px 10px;border:1px solid var(--line,#d6dbd3);border-radius:8px;background:#fbfcfa;font-size:13px}.palpar .row2{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;margin:4px 0}.palpar input[type=number]{width:76px}.palpar .lrow{flex-basis:100%;display:flex;gap:8px;align-items:center}.palpar .pmsg{display:block;margin-top:4px;color:#a15c00}.palpar .seg button{padding:3px 9px}
 body.pal #tabseg,body.pal #buildbox,body.pal #actionbar,body.pal #etabcard,body.pal #placedcard{display:none!important}
-g.unit{cursor:grab}g.unit.sel circle.uc,g.unit.sel polygon.uc{stroke:#2955d9;stroke-width:3}g.unit text{font-size:10px;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:3px;fill:#1d2b2c;pointer-events:none}g.unit .stub{stroke:#555;stroke-width:1.4}
+g.unit{cursor:grab}g.unit.sel circle.uc,g.unit.sel polygon.uc{stroke:#2955d9;stroke-width:3}g.unit text{font-size:13px;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:3px;fill:#1d2b2c;pointer-events:none}g.unit .stub{stroke:#555;stroke-width:1.4}
 #diagram svg .selring{fill:none;stroke:#2955d9;stroke-width:3;stroke-dasharray:4 3;pointer-events:none}
 .wire.gprev{stroke:#7a5cc2!important;stroke-width:4;stroke-dasharray:9 6;opacity:.9;fill:none}.gst button.off{opacity:.4;cursor:not-allowed}.gtarget{margin:6px 0;font-size:13px}.gtarget div{margin:2px 0}.wire.gpend{stroke:#5b6470!important;stroke-width:4;opacity:.85;stroke-dasharray:9 6;fill:none}.gpendr{fill:none;stroke:#2955d9;stroke-width:5;opacity:.9;stroke-dasharray:9 6;pointer-events:none}.gpendr.ht{stroke:#c47a00}.wire.gpend,.gpendr{animation:gdash 1.2s linear infinite}@keyframes gdash{to{stroke-dashoffset:-30}}@media (prefers-reduced-motion:reduce){.wire.gpend,.gpendr{animation:none}}.gbs{fill:#fff;stroke:#5b6470;stroke-width:2;stroke-dasharray:5 4;opacity:.9}.gbt{font-size:10px;fill:#444}.mbt{fill:#e3e6e0}.mb-ok{fill:#2e8b57}.mb-warn{fill:#c98a1b}.mb-bad{fill:#b3261e}
 body.pgame .mapwrap.haspal{grid-template-columns:minmax(0,1fr) 168px}body.pgame .mapwrap.haspal .palbtns{grid-template-columns:1fr}body.pgame .mapwrap.haspal .palb{flex-direction:row;justify-content:flex-start;gap:8px;padding:5px 8px}body.pgame .mapwrap.haspal .palb svg{width:26px;height:22px;flex:none}body.pgame .mapwrap.haspal .palb span{font-size:12px;text-align:left}g.unit.gpend{opacity:.2}g.unit.gpend .uc{stroke:#555}g.unit.gpend .gl *{fill:#8a9099!important;stroke:#555!important}
@@ -133,7 +133,7 @@ body.pgame .mapwrap.haspal{grid-template-columns:minmax(0,1fr) 168px}body.pgame 
 .natchk{display:inline-flex;gap:6px;align-items:center;cursor:pointer}.maplegend i.nt{border-style:dashed}
 .filehelp{margin:10px 0 0;font-size:13px;color:var(--ink2)}.filehelp summary{cursor:pointer;font-weight:600;color:var(--ink)}.filehelp p,.filehelp li{margin:6px 0}
 .filehelp pre.q{white-space:pre-wrap;word-break:break-all;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:8px;font:11.5px/1.4 var(--f-mono);user-select:all}
-.klabel{font-size:11.5px;font-weight:500;fill:var(--ink2);text-anchor:middle;pointer-events:none}
+.klabel{font-size:14px;font-weight:600;fill:var(--ink2);text-anchor:middle;pointer-events:none}
 .stations svg{cursor:crosshair;touch-action:none} .stations .station,.stations .leaf{cursor:grab} .stations .land:hover{fill:var(--accent-t)} 
 .wsmsg{color:var(--bad)!important;margin-top:6px}
 .bbox{margin:0 0 12px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
@@ -556,9 +556,9 @@ body.pal #gamecard .gend{margin-top:auto;padding-top:14px}
     <p>Siffran för ledig kapacitet och ledningsbelastningen är ett DC-lastflöde: effekten delar sig efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. <i>Simulera nu</i> räknar i stället AC-flöde med Newton-Raphson. Förfrågningar, konkurser och namn slumpas, och väntetiderna 3 och 8 år är påhittade. Kostnader, tillstånd och markintrång ingår inte. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät.</p>
   </div>
 </dialog>
-<script src="map.js?v=20270149"></script>
-<script src="sim.js?v=20270149"></script>
-<script src="shp.js?v=20270149"></script>
+<script src="map.js?v=20270151"></script>
+<script src="sim.js?v=20270151"></script>
+<script src="shp.js?v=20270151"></script>
 <script>
 
 const ART = {kommun:'En kommunlast',dc:'Ett datacenter',batt:'En batterifabrik',h2:'En elektrolysör',ladd:'En laddhubb',vind:'En vindpark',sol:'En solpark',kv:'Ett kraftvärmeverk'};
@@ -639,12 +639,12 @@ function syncLayout(){
 const LBL={};
 /* lägger etiketterna utanför stationspunkterna så att de inte hamnar ovanpå varandra */
 function placeLabels(){
-  const W=84,H=34, taken=Object.values(L).map(b=>({x:b.x-2,y:b.y-2,w:b.w+4,h:b.h+4})), out=[];
+  const W=118,H=46, taken=Object.values(L).map(b=>({x:b.x-2,y:b.y-2,w:b.w+4,h:b.h+4})), out=[];
   const hit=(r,q)=>r.x<q.x+q.w&&r.x+r.w>q.x&&r.y<q.y+q.h&&r.y+r.h>q.y;
   const order=state.rst.filter(isLoadR).slice().sort((a,b)=>a.y-b.y||a.x-b.x);
   for(const g of order){
     let best=null,bs=1e9;
-    for(const rad of [26,40,56,76]) for(const ang of [-90,90,0,180,-45,45,-135,135,-20,20,160,200,-65,65,-115,115]){
+    for(const rad of [30,46,64,86]) for(const ang of [-90,90,0,180,-45,45,-135,135,-20,20,160,200,-65,65,-115,115]){
       const t=ang*Math.PI/180, cx=g.x+Math.cos(t)*(rad+(Math.abs(Math.cos(t))*W/2)), cy=g.y+Math.sin(t)*(rad*0.55+(Math.abs(Math.sin(t))*H/2)+4);
       const r={x:cx-W/2,y:cy-H/2,w:W,h:H}; if(r.x<2||r.y<14||r.x+W>MAP.w-2||r.y+H>MAP.h-2) continue;
       const pen=taken.filter(q=>hit(r,q)).length*1000+out.filter(q=>hit(r,q)).length*1000+rad;
@@ -728,7 +728,7 @@ function routeOf(ln){
 const wirePath = ln=>routeOf(ln).d;
 /* placerar MW-rutorna längs ledningen så att de varken täcker kommunrutor eller varandra */
 function chipLayout(lines){
-  const W=76,H=34,boxes=[...Object.values(L),...Object.values(LBL)].map(b=>({x:b.x-3,y:b.y-3,w:b.w+6,h:b.h+6})),placed=[],out=[];
+  const W=92,H=40,boxes=[...Object.values(L),...Object.values(LBL)].map(b=>({x:b.x-3,y:b.y-3,w:b.w+6,h:b.h+6})),placed=[],out=[];
   const hitR=(p,r)=>p.x+W/2>r.x&&p.x-W/2<r.x+r.w&&p.y+H/2>r.y&&p.y-H/2<r.y+r.h;
   for(const ln of lines){
     const r=routeOf(ln);
@@ -917,24 +917,24 @@ function renderDiagram(v){
   if(ws()){
     for(const n of KOM){const c=MAP.stations[n.id]; s+=`<text class="klabel" x="${c.x}" y="${c.y+4}">${n.name}</text>`}
     if(ws()&&state.game) for(const b of (state.game.gbuild||[])){const nm=GST_NM[b.kind], tt=`Ny ${nm} under byggnad, klar ${2026+b.until}`; s+=b.kind==='g'?`<g><title>${tt}</title><rect class="gbs" x="${b.x-26}" y="${b.y-10}" width="52" height="20" rx="4"/><text class="gbt" x="${b.x}" y="${b.y+4}" text-anchor="middle">klar ${2026+b.until}</text></g>`:b.kind==='x'?`<g><title>${tt}</title><rect class="gbs" x="${b.x-51}" y="${b.y-19}" width="102" height="38" rx="19"/><text class="gbt" x="${b.x}" y="${b.y+4}" text-anchor="middle">klar ${2026+b.until}</text></g>`:`<g><title>${tt}</title><circle class="gbs" cx="${b.x}" cy="${b.y}" r="8"/><text class="gbt" x="${b.x+11}" y="${b.y+4}">klar ${2026+b.until}</text></g>`}
-    for(const g of state.ext){const gb=L[g.id]; s+=`<g class="station ext" data-station="${g.id}" tabindex="0" role="button" aria-label="Anslutning utanför länet"><title>Anslutning till grannlänets nät (antas vara ett starkt nät)</title><rect class="box" x="${gb.x}" y="${gb.y}" width="${gb.w}" height="${gb.h}" rx="13" stroke-dasharray="5 3"/><text x="${gb.x+gb.w/2}" y="${gb.y+17}" text-anchor="middle" font-size="12" font-weight="600">Utanför länet</text></g>`}
-    for(const g of state.gst){const gb=L[g.id]; s+=`<g class="station" data-station="${g.id}" tabindex="0" role="button" aria-label="${sname(g.id)}"><title>${sname(g.id)} (stamnätsstation)</title><rect class="box" x="${gb.x}" y="${gb.y}" width="${gb.w}" height="${gb.h}" rx="4"/><text x="${gb.x+gb.w/2}" y="${gb.y+14}" text-anchor="middle" font-size="11.5" font-weight="600">Stamnät ${g.id.slice(1)}</text></g>`}
+    for(const g of state.ext){const gb=L[g.id]; s+=`<g class="station ext" data-station="${g.id}" tabindex="0" role="button" aria-label="Anslutning utanför länet"><title>Anslutning till grannlänets nät (antas vara ett starkt nät)</title><rect class="box" x="${gb.x}" y="${gb.y}" width="${gb.w}" height="${gb.h}" rx="13" stroke-dasharray="5 3"/><text x="${gb.x+gb.w/2}" y="${gb.y+17}" text-anchor="middle" font-size="14" font-weight="700">Utanför länet</text></g>`}
+    for(const g of state.gst){const gb=L[g.id]; s+=`<g class="station" data-station="${g.id}" tabindex="0" role="button" aria-label="${sname(g.id)}"><title>${sname(g.id)} (stamnätsstation)</title><rect class="box" x="${gb.x}" y="${gb.y}" width="${gb.w}" height="${gb.h}" rx="4"/><text x="${gb.x+gb.w/2}" y="${gb.y+14}" text-anchor="middle" font-size="14" font-weight="700">Stamnät ${g.id.slice(1)}</text></g>`}
     for(const g of []){const gb=L[g.id]; s+=`<g class="station rst" data-station="${g.id}" tabindex="0" role="button" aria-label="${sname(g.id)}"><title>${sname(g.id)} (knutpunkt utan last)</title><rect class="box" x="${gb.x}" y="${gb.y}" width="${gb.w}" height="${gb.h}" rx="3"/></g>`}
   }else s+=`<g><rect class="box" x="${L.G.x}" y="${L.G.y}" width="${L.G.w}" height="${L.G.h}" rx="4"/><text x="${L.G.x+L.G.w/2}" y="${L.G.y+22}" text-anchor="middle" font-size="13" font-weight="600">Stamnätet</text></g>`;
   for(const n of VL()){
     const b=L[n.id], vv=val(cur,n.id), bv=val(base,n.id), d=vv-bv, tcls=thr(vv), iso=ws()&&cur.iso.includes(n.id);
     if(n.r){
-      const g=stObj(n.id), bl=LBL[n.id]||{x:b.x-24,y:b.y-30,w:84,h:34}, lx=Math.max(bl.x,Math.min(g.x,bl.x+bl.w)), ly=Math.max(bl.y,Math.min(g.y,bl.y+bl.h)), nr=n.id.slice(1), kn=n.desc||'', tg=[...new Set(((state.kn[n.id]&&state.kn[n.id].gen)||[]).map(x=>KINDS[x.kind].short))];
-      const list2=kids[n.id]||[], sum2=list2.reduce((x,p)=>x+p.mw,0), newT=(list2.length&&!PALON())?(list2.length===1?`+${sum2} ${KINDS[list2[0].kind].short}`:`+${sum2} MW`):'', tw2=Math.max(46,newT.length*6.8+14);
+      const g=stObj(n.id), bl=LBL[n.id]||{x:b.x-24,y:b.y-30,w:118,h:46}, lx=Math.max(bl.x,Math.min(g.x,bl.x+bl.w)), ly=Math.max(bl.y,Math.min(g.y,bl.y+bl.h)), nr=n.id.slice(1), kn=n.desc||'', tg=[...new Set(((state.kn[n.id]&&state.kn[n.id].gen)||[]).map(x=>KINDS[x.kind].short))];
+      const list2=kids[n.id]||[], sum2=list2.reduce((x,p)=>x+p.mw,0), newT=(list2.length&&!PALON())?(list2.length===1?`+${sum2} ${KINDS[list2[0].kind].short}`:`+${sum2} MW`):'', tw2=Math.max(56,newT.length*8.4+16);
       const isSel2=bld?state.bnodes.includes(n.id):state.sel===n.id, host2=list2.some(p=>p.id!==0), mine2=state.mine===n.id&&mineOn();
       s+=`<g class="leaf rleaf t-${tcls} ${host2?'host':''} ${isSel2&&!bld?'sel':''} ${isSel2&&bld?'pickn':''}" data-leaf="${n.id}" tabindex="0" role="button" aria-label="Regionnätsstation ${nr}${kn?', '+kn:''}: ${vv} MW ledigt för ${MET[state.metric].word}" aria-pressed="${isSel2}">
         <title>Regionnätsstation ${nr}${kn?' ('+kn+')':''}${g&&g.ox!=null?' (flyttad '+(Math.hypot(g.x-g.ox,g.y-g.oy)/MAP.pxPerKm).toFixed(1).replace('.',',')+' km till närmaste ledning)':''}: last ${f0(cur.load[n.id])} MW, produktion ${f0(cur.gen[n.id])} MW. Ledigt för förbrukning ${avl(cur.availU[n.id])} MW, för produktion ${avl(cur.availI[n.id])} MW.</title>
         <line class="lead" x1="${g.x}" y1="${g.y}" x2="${lx}" y2="${ly}"/><rect class="box" x="${bl.x}" y="${bl.y}" width="${bl.w}" height="${bl.h}" rx="4"/><circle class="box dot" cx="${g.x}" cy="${g.y}" r="8"/>
-        <text x="${bl.x+6}" y="${bl.y+12}" font-size="10" font-weight="600">${(byId[n.id].sh||'Stn '+nr).replace(/&/g,'&amp;')}</text>
-        ${(!iso&&ws()&&state.game&&matchMedia('(min-width:900px)').matches)?`<rect class="mbt" x="${bl.x+bl.w-40}" y="${bl.y+bl.h-14}" width="34" height="7" rx="2"/><rect class="mb-${tcls}" x="${bl.x+bl.w-40}" y="${bl.y+bl.h-14}" width="${Math.max(1,34*Math.max(0,Math.min(1,vv/100)))}" height="7" rx="2"/>`:''}
-        ${iso?`<text class="mono avail-num n-bad" x="${bl.x+6}" y="${bl.y+28}" style="font-size:10px">Ej ansluten</text>`:`<text class="mono avail-num n-${tcls}" x="${bl.x+6}" y="${bl.y+29}" style="font-size:17px">${vv}</text>${d!==0?`<text class="mono ${d<0?'lost':'gain'}" x="${bl.x+bl.w-5}" y="${bl.y+12}" text-anchor="end" font-size="10">${sg(d)}</text>`:''}`}
-        ${newT?`<g class="tag new"><rect x="${bl.x}" y="${bl.y-14}" width="${tw2}" height="17" rx="3"/><text x="${bl.x+tw2/2}" y="${bl.y-2}" text-anchor="middle" font-size="11">${newT}</text></g>`:''}
-        ${mine2?`<g class="tag"><rect x="${bl.x+bl.w-34}" y="${bl.y-14}" width="34" height="17" rx="3"/><text x="${bl.x+bl.w-17}" y="${bl.y-2}" text-anchor="middle" font-size="11">Er</text></g>`:''}
+        <text x="${bl.x+7}" y="${bl.y+15}" font-size="13" font-weight="700">${(byId[n.id].sh||'Stn '+nr).replace(/&/g,'&amp;')}</text>
+        ${(!iso&&ws()&&state.game&&matchMedia('(min-width:900px)').matches)?`<rect class="mbt" x="${bl.x+bl.w-46}" y="${bl.y+bl.h-17}" width="40" height="9" rx="3"/><rect class="mb-${tcls}" x="${bl.x+bl.w-46}" y="${bl.y+bl.h-17}" width="${Math.max(1,40*Math.max(0,Math.min(1,vv/100)))}" height="9" rx="3"/>`:''}
+        ${iso?`<text class="mono avail-num n-bad" x="${bl.x+7}" y="${bl.y+35}" style="font-size:13px">Ej ansluten</text>`:`<text class="mono avail-num n-${tcls}" x="${bl.x+7}" y="${bl.y+38}" style="font-size:23px">${vv}</text>${d!==0?`<text class="mono ${d<0?'lost':'gain'}" x="${bl.x+bl.w-6}" y="${bl.y+15}" text-anchor="end" font-size="13" font-weight="700">${sg(d)}</text>`:''}`}
+        ${newT?`<g class="tag new"><rect x="${bl.x}" y="${bl.y-19}" width="${tw2}" height="22" rx="4"/><text x="${bl.x+tw2/2}" y="${bl.y-3}" text-anchor="middle" font-size="14" font-weight="700">${newT}</text></g>`:''}
+        ${mine2?`<g class="tag"><rect x="${bl.x+bl.w-40}" y="${bl.y-19}" width="40" height="22" rx="4"/><text x="${bl.x+bl.w-20}" y="${bl.y-3}" text-anchor="middle" font-size="14" font-weight="700">Er</text></g>`:''}
       </g>`;
       continue;
     }
@@ -962,13 +962,13 @@ function renderDiagram(v){
   LINES.forEach((ln,i)=>{
     const r=cur.lines[i], cls=r.flow>ln.cap+0.05?'bad':(r.util>0.8?'warn':'ok');
     if(!(state.showLoads||bld||(cls!=='ok'&&(!ws()||state.sel||state.placed.length)))) return;
-    const p=CP[i], w=72,h=30, fw=Math.min(1,r.util)*56;
+    const p=CP[i], w=88,h=36, fw=Math.min(1,r.util)*70;
     s+=`<g class="chip ${cls} ${(bld?state.bline===i:(state.showLoads&&sel===i))?'on':''}" data-line="${i}" tabindex="0" role="button" aria-label="${cap1(ln.label)}: ${f0(r.flow)} av ${ln.cap} MW">
       <title>${cap1(ln.label)}: ${f0(r.flow)} av ${ln.cap} MW (${f0(r.util*100)} %)${state.crit==='n1'&&r.out>=0?`, värsta fall när ${LINES[r.out].label} är ur drift`:''}</title>
       <rect class="cb" x="${p.x-w/2}" y="${p.y-h/2}" width="${w}" height="${h}" rx="4"/>
-      <text class="mono" x="${p.x}" y="${p.y-3}" text-anchor="middle" font-size="11.5">${arrowFor(i,r.signed)} ${f0(r.flow)}/${ln.cap}</text>
-      <rect class="trk" x="${p.x-28}" y="${p.y+5}" width="56" height="5" rx="2"/>
-      <rect class="fill" x="${p.x-28}" y="${p.y+5}" width="${fw.toFixed(1)}" height="5" rx="2"/>
+      <text class="mono" x="${p.x}" y="${p.y-4}" text-anchor="middle" font-size="14.5" font-weight="700">${arrowFor(i,r.signed)} ${f0(r.flow)}/${ln.cap}</text>
+      <rect class="trk" x="${p.x-35}" y="${p.y+6}" width="70" height="7" rx="3"/>
+      <rect class="fill" x="${p.x-35}" y="${p.y+6}" width="${fw.toFixed(1)}" height="7" rx="3"/>
     </g>`;
   });
   if(bld){
@@ -1147,14 +1147,14 @@ function palUnitsSvg(){
   const hit=(r,q)=>r.x<q.x+q.w&&r.x+r.w>q.x&&r.y<q.y+q.h&&r.y+r.h>q.y;
   const blocks=[...Object.values(LBL),...Object.values(L)].map(b=>({x:b.x-2,y:b.y-2,w:b.w+4,h:b.h+4}));
   for(const id in by){
-    if(!L[id]) continue; const c=ctr(id), R=id[0]==='R'?22:34, R0=id[0]==='R'?9:15;
+    if(!L[id]) continue; const c=ctr(id), R=id[0]==='R'?28:38, R0=id[0]==='R'?9:15;
     const nh=netHour(), nt=netOf(id,nh);
     if(by[id].length>=2||by[id].some(p=>isGen(p.kind))) s+=`<text class="netl ${nt>0.5?'nl':nt<-0.5?'ng':''}" x="${(c.x-(id[0]==='R'?12:30)).toFixed(1)}" y="${(c.y+4).toFixed(1)}" text-anchor="end"><title>Netto vid kl ${nh}: last minus produktion</title>${Math.abs(nt)<0.5?'netto 0':nt>0?'netto +'+Math.round(nt):'netto −'+Math.round(-nt)}</text>`;
     by[id].forEach((p,i)=>{
       /* ikonen läggs på första lediga vinkel där den (med text under) inte hamnar på en etikett, en station eller en annan ikon */
       let pick=null;
       search: for(const dr of [0,14,28]) for(const ad of ANG){
-        const a0=ad*Math.PI/180, rr0=R+dr, x0=c.x+rr0*Math.cos(a0), y0=c.y+rr0*Math.sin(a0), r={x:x0-11,y:y0-11,w:22,h:34};
+        const a0=ad*Math.PI/180, rr0=R+dr, x0=c.x+rr0*Math.cos(a0), y0=c.y+rr0*Math.sin(a0), r={x:x0-15,y:y0-15,w:30,h:46};
         if(r.x<2||r.y<2||r.x+r.w>MAP.w-2||r.y+r.h>MAP.h-2) continue;
         if(blocks.some(q=>hit(r,q))||taken.some(q=>hit(r,q))) continue;
         pick={a:a0,rr:rr0,x:x0,y:y0,r}; break search;
@@ -1162,8 +1162,8 @@ function palUnitsSvg(){
       if(!pick){const a0=ANG[i%8]*Math.PI/180, rr0=R+Math.floor(i/8)*16; pick={a:a0,rr:rr0,x:c.x+rr0*Math.cos(a0),y:c.y+rr0*Math.sin(a0)}}
       if(pick.r) taken.push(pick.r);
       const a=pick.a, rr=pick.rr, x=pick.x, y=pick.y, gen=isGen(p.kind), isel=sel&&sel.t==='u'&&sel.id===p.id;
-      const sym=ws()?`<circle class="uc" r="11" fill="${KIND_COL[p.kind]||'#fff'}" stroke="#1f2a3a" stroke-width="2.4"/>${kindIconIn(p.kind,11)}`:`<circle class="uc" r="8.5" fill="#fff" stroke="${gen?'#1f6f3d':'#7a4310'}" stroke-width="1.6"/><g class="gl" transform="scale(.58) translate(-12 -12)">${glyph(p.kind)}</g>`;
-      s+=`<g class="unit ${gen?'gen':'load'}${isel?' sel':''}${gPend(p.until)?' gpend':''}" data-unit="${p.id}" data-at="${id}" tabindex="0"><line class="stub" x1="${(c.x+R0*Math.cos(a)).toFixed(1)}" y1="${(c.y+R0*Math.sin(a)).toFixed(1)}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/><g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${sym}</g><text x="${x.toFixed(1)}" y="${(y+18).toFixed(1)}" text-anchor="middle">${p.mw}</text><title>${KINDS[p.kind].name} ${p.mw} MW${p.flex?' (flexibel)':''}, ansluten till ${gname(id)}${gPend(p.until)?'. Under byggnad, klar '+(2026+p.until):''}</title></g>`;
+      const sym=ws()?`<circle class="uc" r="15" fill="${KIND_COL[p.kind]||'#fff'}" stroke="#1f2a3a" stroke-width="2.6"/>${kindIconIn(p.kind,15)}`:`<circle class="uc" r="8.5" fill="#fff" stroke="${gen?'#1f6f3d':'#7a4310'}" stroke-width="1.6"/><g class="gl" transform="scale(.58) translate(-12 -12)">${glyph(p.kind)}</g>`;
+      s+=`<g class="unit ${gen?'gen':'load'}${isel?' sel':''}${gPend(p.until)?' gpend':''}" data-unit="${p.id}" data-at="${id}" tabindex="0"><line class="stub" x1="${(c.x+R0*Math.cos(a)).toFixed(1)}" y1="${(c.y+R0*Math.sin(a)).toFixed(1)}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/><g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${sym}</g><text x="${x.toFixed(1)}" y="${(y+(ws()?29:19)).toFixed(1)}" text-anchor="middle">${p.mw}</text><title>${KINDS[p.kind].name} ${p.mw} MW${p.flex?' (flexibel)':''}, ansluten till ${gname(id)}${gPend(p.until)?'. Under byggnad, klar '+(2026+p.until):''}</title></g>`;
     });
   }
   const ring=id=>{if(!L[id])return ''; const c=ctr(id), b=L[id]; return `<ellipse class="selring" cx="${c.x}" cy="${c.y}" rx="${b.w/2+6}" ry="${b.h/2+6}"/>`};
