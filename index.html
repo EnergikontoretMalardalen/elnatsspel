@@ -556,9 +556,9 @@ body.pal #gamecard .gend{margin-top:auto;padding-top:14px}
     <p>Siffran för ledig kapacitet och ledningsbelastningen är ett DC-lastflöde: effekten delar sig efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. <i>Simulera nu</i> räknar i stället AC-flöde med Newton-Raphson. Förfrågningar, konkurser och namn slumpas, och väntetiderna 3 och 8 år är påhittade. Kostnader, tillstånd och markintrång ingår inte. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät.</p>
   </div>
 </dialog>
-<script src="map.js?v=20270156"></script>
-<script src="sim.js?v=20270156"></script>
-<script src="shp.js?v=20270156"></script>
+<script src="map.js?v=20270158"></script>
+<script src="sim.js?v=20270158"></script>
+<script src="shp.js?v=20270158"></script>
 <script>
 
 const ART = {kommun:'En kommunlast',dc:'Ett datacenter',batt:'En batterifabrik',h2:'En elektrolysör',ladd:'En laddhubb',vind:'En vindpark',sol:'En solpark',kv:'Ett kraftvärmeverk'};
@@ -618,8 +618,10 @@ const VL = ()=>ws()?LOADS.filter(n=>n.r&&state.rst.some(g=>g.id===n.id&&isLoadR(
 const isSl = id=>id[0]==='G'||id[0]==='X';
 const sname = id=>{const o=ws()?stObj(id):null; return o&&o.nm?o.nm:stName(id)};
 const SD = id=>id[0]==='R'?[8,8]:id[0]==='G'?[26,10]:id[0]==='X'?[45,13]:[BW/2,BH/2];
-const stObj = id=>id[0]==='G'?state.gst.find(g=>g.id===id):id[0]==='R'?state.rst.find(g=>g.id===id):id[0]==='X'?state.ext.find(g=>g.id===id):null;
-const posOf = ()=>{const o={}; state.gst.forEach(g=>o[g.id]={x:g.x,y:g.y}); state.ext.forEach(g=>o[g.id]={x:g.x,y:g.y}); state.rst.forEach(g=>o[g.id]={x:g.x,y:g.y}); return o};
+const realSt = id=>id[0]==='G'?state.gst.find(g=>g.id===id):id[0]==='R'?state.rst.find(g=>g.id===id):id[0]==='X'?state.ext.find(g=>g.id===id):null;
+/* stationer under byggnad (spelläge) räknas som stationer för placering och ritning, men inte för beräkningen */
+const stObj = id=>realSt(id)||((state.game&&state.game.gbuild)||[]).find(b=>b.id===id)||null;
+const posOf = ()=>{const o={}; ((state.game&&state.game.gbuild)||[]).forEach(b=>o[b.id]={x:b.x,y:b.y}); state.gst.forEach(g=>o[g.id]={x:g.x,y:g.y}); state.ext.forEach(g=>o[g.id]={x:g.x,y:g.y}); state.rst.forEach(g=>o[g.id]={x:g.x,y:g.y}); return o};
 let layoutKey='d';
 function syncLayout(){
   const key=ws()?JSON.stringify([state.gst,state.ext,state.rst]):'d';
@@ -659,7 +661,7 @@ function kommunAt(x,y){
   if(!_kc){const c=document.createElement('canvas').getContext('2d'); _kc=MAP.paths.filter(p=>p.in).map(p=>({n:p.name,p:new Path2D(p.d),c}))}
   const h=_kc.find(k=>k.c.isPointInPath(k.p,x,y)); return h?h.n:'';
 }
-const ctr = id=>({x:L[id].x+L[id].w/2,y:L[id].y+L[id].h/2});
+const ctr = id=>{if(L[id]) return {x:L[id].x+L[id].w/2,y:L[id].y+L[id].h/2}; const o=stObj(id); return o?{x:o.x,y:o.y}:{x:0,y:0}};   /* station under byggnad saknar ruta i L */
 const f0 = v=>Math.round(v);
 const cap1 = s=>s.charAt(0).toUpperCase()+s.slice(1);
 const sg = n=>(n>0?'+':n<0?'−':'±')+Math.abs(n);
@@ -768,7 +770,7 @@ function wsNodes(){const o={}; for(const g of state.rst) if(isLoadR(g)||state.kn
 /* ledningar som är med i beräkningen: i spelet räknas en ny ledning eller spänningshöjning först från och med färdigåret (state.fut = räkna som om allt vore klart) */
 function gAdd(){
   if(!(state.game&&!state.fut)) return state.add.map(a=>({...a}));
-  return state.add.filter(a=>!gPend(a.until)).map(a=>a.rf&&gPend(a.rf.until)?{...a,cap:a.rf.from,kv:a.rf.kv0||a.kv}:{...a});
+  return state.add.filter(a=>!gPend(a.until)&&realSt(a.a)&&realSt(a.b)).map(a=>a.rf&&gPend(a.rf.until)?{...a,cap:a.rf.from,kv:a.rf.kv0||a.kv}:{...a});
 }
 function wsCfg(){return {up:{},add:gAdd(),base:'none',ks:state.rst.filter(isLoadR).map(g=>g.id),pos:posOf(),nodes:wsNodes()}}
 const ORIGN = ()=>ws()?makeNet(wsCfg()):ORIG;
@@ -1468,7 +1470,7 @@ function gameProject0(kind,node,g){
   gameProjStart(g); g.mid=(g.mid||0)+1;
   let res, years;
   if(kind==='up'||kind==='ht'){years=GAME_YEARS[kind]; res=gameReinforce(node,target,g.round+years,g.mid,1,kind)}
-  else {years=GAME_YEARS.line; res=gameNewLine(node,target,g.round+years,g.mid,1)}
+  else {years=GAME_YEARS.line; res=gameNewLine(node,target,g.round+years,g.mid,1); if(res&&res.until) years=res.until-g.round}
   state.fut=false; state.metric=om;
   g.proj=g.proj||[]; g.proj.push({round:g.round,node,kind,years,mid:g.mid,ok:kind==='line'?!!res:!!(res&&res.changes&&res.changes.length)});
   fcMemo=null;
@@ -1700,18 +1702,19 @@ function gameStrongNode(node){
   const linked=id=>state.add.some(l=>(l.a===node&&l.b===id)||(l.b===node&&l.a===id));
   const d=id=>{const q=stObj(id); return Math.hypot(q.x-o.x,q.y-o.y)};
   const pick=arr=>arr.filter(id=>id!==node&&stObj(id)&&!linked(id)&&gameLineOk(node,id)).sort((a,b)=>d(a)-d(b))[0];
-  const st=pick([...state.gst.map(g=>g.id),...state.ext.map(g=>g.id)]);
-  if(st) return {id:st,strong:true,kind:state.gst.some(g=>g.id===st)?'stamnätsstation':'anslutning utanför länet'};
+  const st=pick([...state.gst.map(g=>g.id),...state.ext.map(g=>g.id),...((state.game&&state.game.gbuild)||[]).filter(b=>b.kind==='g'||b.kind==='x').map(b=>b.id)]);
+  if(st) return {id:st,strong:true,pend:!realSt(st),kind:(realSt(st)?state.gst.some(g=>g.id===st):st[0]==='G')?'stamnätsstation':'anslutning utanför länet'};
   const r=pick(state.rst.filter(isLoadR).map(g=>g.id));
   return r?{id:r,strong:false,kind:'regionnätsstation'}:null;
 }
 const strongTxt=t=>t?`${sname(t.id)} (${t.strong?'närmaste stamnätsstation i samma eller angränsande kommun':'närmaste '+t.kind+' i samma eller angränsande kommun'})`:'';
 function gameNewLine(node,mw,until,mid,extra=GAME_EXTRA){
   const t=gameStrongNode(node); if(!t) return null;
-  const partner=t.id;
+  const partner=t.id, pb=((state.game&&state.game.gbuild)||[]).find(b=>b.id===partner);
+  if(pb&&pb.until>until) until=pb.until;   /* ledningen kan inte bli klar före stationen den ansluter till */
   const cap=Math.max(100,Math.ceil(mw*extra/10)*10);
   state.add.push({id:'N'+state.nid++,a:node,b:partner,cap,kv:130,until,mid});
-  return {a:node,b:partner,cap};
+  return {a:node,b:partner,cap,until};
 }
 function gameAfter(){
   const ref=gameRef(), g={};
@@ -1743,7 +1746,7 @@ function gameDecide0(ok,measure){
     rec.fit=fit; rec.node=node; rec.kommun=(byId[node]&&byId[node].desc)||'Utanför länet';
     state.fut=true;
     if(!fit&&(measure==='up'||measure==='ht')){gameProjStart(g); g.mid=(g.mid||0)+1; rec.mid=g.mid; const res=gameReinforce(node,r.mw,g.round+GAME_YEARS[measure],rec.mid,GAME_EXTRA,measure); rec.measure=measure; rec.until=g.round+GAME_YEARS[measure]; rec.years=GAME_YEARS[measure]; rec.changes=res.changes; rec.solved=res.ok}
-    else if(!fit&&measure==='line'){if(!gameStrongNode(node)) return; gameProjStart(g); g.mid=(g.mid||0)+1; rec.mid=g.mid; const nl=gameNewLine(node,r.mw,g.round+GAME_YEARS.line,rec.mid); rec.measure='line'; rec.until=g.round+GAME_YEARS.line; rec.years=GAME_YEARS.line; rec.newLine=nl; rec.solved=!!nl&&val(gameRef(),node)>=r.mw}
+    else if(!fit&&measure==='line'){if(!gameStrongNode(node)) return; gameProjStart(g); g.mid=(g.mid||0)+1; rec.mid=g.mid; const nl=gameNewLine(node,r.mw,g.round+GAME_YEARS.line,rec.mid); rec.measure='line'; rec.until=nl&&nl.until||g.round+GAME_YEARS.line; rec.years=rec.until-g.round; rec.newLine=nl; rec.solved=!!nl&&val(gameRef(),node)>=r.mw}
     const byK={}, bf=gameRef(), af=compute([...state.placed,{kind:r.kind,mw:r.mw,flex:false,node,id:0}],state.mode,state.hour,state.crit,gameNet());
     for(const n of VL()){const k=n.desc||'Utanför länet'; byK[k]=Math.min(byK[k]??0,val(af,n.id)-val(bf,n.id))}
     state.fut=false;
