@@ -1309,16 +1309,19 @@ document.addEventListener('keydown',e=>{
 const GAME_TOTAL=14, GAME_MAX=24;   /* antal år (steg): 2027–2040, och efter det kan spelet förlängas till 2050 */
 const gTot=()=>(state.game&&state.game.total)||GAME_TOTAL;
 const GAME_OPTS=[['dc',[40,60,80]],['batt',[30,50,70]],['h2',[40,60]],['ladd',[15,25,35]],['vind',[40,60,90]]];
-/* samhällsnytta av en etablering, 0–5 per dimension (negativt = förlust): arbetstillfällen, tillväxt och bostäder, klimat. Skalas med storleken, ingen slump. */
+/* samhällsnytta av en etablering, 0–5 per dimension (negativt = förlust): arbetstillfällen, tillväxt och bostäder, klimat. Fast tabell per typ och storlek, ingen slump. */
 const NYTTA_DIM=[{k:'j',nm:'Arbetstillfällen',c:'#2955d9'},{k:'t',nm:'Tillväxt och bostäder',c:'#d9822b'},{k:'k',nm:'Klimat',c:'#2e8b57'},{k:'n',nm:'Närmiljö',c:'#1d8fa3'}];
-const NYTTA_BAS={dc:[1,3,-1,-1],batt:[4,3,3,-2],h2:[2,2,4,-1],ladd:[1,3,3,-1],vind:[1,1,5,-3]};
+/* nytta per etablering och storlek (MW): [arbetstillfällen, tillväxt och bostäder, klimat, närmiljö], −5 till +5 */
+const NYTTA_TAB={dc:{40:[1,1,-1,-1],60:[1,1,-1,-1],80:[1,1,-1,-1]},batt:{30:[3,3,2,-2],50:[4,4,3,-2],70:[5,5,4,-3]},h2:{40:[2,2,3,-1],60:[3,3,5,-1]},ladd:{15:[1,2,2,-1],25:[1,2,3,-1],35:[1,2,4,-1]},vind:{40:[1,1,4,-2],60:[1,1,5,-3],90:[1,1,5,-4]}};
+const NYTTA_SWAP=[-2,-2,0,0];   /* datacenter som tar över en fabrik */
 /* nätåtgärder: närmiljön påverkas mycket av en ny ledning och lite av en spänningshöjning */
 const NYTTA_ATG={line:[1,1,0,-5],up:[0,1,0,-1],ht:[0,0,0,0]};
 const ATG_NM={line:'Ny ledning',up:'Spänningshöjning',ht:'Högtemperaturlinor'};
 function gameNytta(kind,mw,swap){
-  if(swap) return [-2,2,0,0];
-  const opt=(GAME_OPTS.find(o=>o[0]===kind)||[kind,[mw]])[1], i=Math.max(0,opt.indexOf(mw)), f=opt.length>1?0.75+0.5*i/(opt.length-1):1;
-  return (NYTTA_BAS[kind]||[0,0,0,0]).map(b=>{const v=Math.round(Math.abs(b)*f); return Math.max(-5,Math.min(5,b<0?-Math.max(1,v):b>0?Math.max(1,v):0))});
+  if(swap) return NYTTA_SWAP.slice();
+  const t=NYTTA_TAB[kind]; if(!t) return [0,0,0,0];
+  if(t[mw]) return t[mw].slice();
+  const ks=Object.keys(t).map(Number).sort((a,b)=>a-b), near=ks.reduce((a,b)=>Math.abs(b-mw)<Math.abs(a-mw)?b:a); return t[near].slice();   /* okänd storlek: närmaste */
 }
 /* nytta: 0 i mitten, skada (minus) åt vänster i vitt till rött, nytta (plus) åt höger i vitt till grönt */
 const NYT_POS=[31,154,82], NYT_NEG=[211,58,47];
