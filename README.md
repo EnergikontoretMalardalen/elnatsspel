@@ -111,4 +111,4 @@ Regionnätsledningarna är röda som standard (0 kV, 0 MW, ingår inte). Klicka 
 
 
 ### Bakgrundslager som bilder
-Bakgrundslagren *Visa befintligt regionnät/stamnät* är PNG-bilder (`bg_region.png`, `bg_stam.png`, 3200×3700 px, transparenta, samma bildyta som kartan) i stället för koordinater som läses av webbläsaren. De skapas med `python3 tools/bakgrund_till_png.py` (ritar ur `lm_uppsala.json`, Lantmäteriet CC0). Stamnätet kan i stället hämtas från Svenska kraftnät (WMS, CC BY 4.0) med `python3 tools/skn_till_png.py --lista` och sedan `--lager skn:NAMN --gra`; ändra då `BG_KALLA_S` i `index.html` till `Svenska kraftnät (CC BY 4.0)` och höj `BG_V` så att webbläsare hämtar den nya bilden.
+Bakgrundslagren *Visa befintligt regionnät/stamnät* är PNG-bilder (`bg_region.png`, `bg_stam.png`, 3200×3700 px, transparenta, samma bildyta som kartan) i stället för koordinater som läses av webbläsaren. De skapas med `python3 tools/bakgrund_till_png.py` (ritar ur `lm_uppsala.json`, Lantmäteriet CC0).

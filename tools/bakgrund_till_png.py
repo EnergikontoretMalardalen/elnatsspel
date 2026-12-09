@@ -3,8 +3,7 @@
 
   python3 tools/bakgrund_till_png.py            -> bg_region.png (regionnät 25-200 kV + regionnätsstationer)
                                                    bg_stam.png   (stamnät, >200 kV + stamnätsstationer)
-Underlag: lm_uppsala.json (Lantmäteriet Topografi 50, CC0). Stamnätet kan i stället hämtas från Svenska kraftnät,
-se tools/skn_till_png.py (då ersätts bg_stam.png). Upplösning: --skala N (px per kartenhet, standard 4 = 3200x3700 px).
+Underlag: lm_uppsala.json (Lantmäteriet Topografi 50, CC0). Upplösning: --skala N (px per kartenhet, standard 4 = 3200x3700 px).
 """
 import json, re, sys, os, argparse
 from PIL import Image, ImageDraw
