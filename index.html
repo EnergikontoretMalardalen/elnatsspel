@@ -556,9 +556,9 @@ body.pal #gamecard .gend{margin-top:auto;padding-top:14px}
     <p>Siffran för ledig kapacitet och ledningsbelastningen är ett DC-lastflöde: effekten delar sig efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. <i>Simulera nu</i> räknar i stället AC-flöde med Newton-Raphson. Förfrågningar, konkurser och namn slumpas, och väntetiderna 3 och 8 år är påhittade. Kostnader, tillstånd och markintrång ingår inte. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät.</p>
   </div>
 </dialog>
-<script src="map.js?v=20270158"></script>
-<script src="sim.js?v=20270158"></script>
-<script src="shp.js?v=20270158"></script>
+<script src="map.js?v=20270159"></script>
+<script src="sim.js?v=20270159"></script>
+<script src="shp.js?v=20270159"></script>
 <script>
 
 const ART = {kommun:'En kommunlast',dc:'Ett datacenter',batt:'En batterifabrik',h2:'En elektrolysör',ladd:'En laddhubb',vind:'En vindpark',sol:'En solpark',kv:'Ett kraftvärmeverk'};
@@ -629,7 +629,7 @@ function syncLayout(){
   for(const k of Object.keys(L)) delete L[k];
   for(const k of Object.keys(ROUTES)) delete ROUTES[k];
   if(!ws()){Object.assign(L,L0);return}
-  state.gst.forEach(g=>{L[g.id]={x:g.x-32,y:g.y-10,w:64,h:20}});
+  state.gst.forEach(g=>{L[g.id]={x:g.x-8,y:g.y-8,w:16,h:16}});   /* stamnätsstation: vit cirkel som regionnätsstationerna, namnet i en ruta ovanför */
   state.ext.forEach(g=>{L[g.id]={x:g.x-45,y:g.y-13,w:90,h:26}});
   state.rst.forEach(g=>{L[g.id]={x:g.x-8,y:g.y-8,w:16,h:16}});
   for(const k of Object.keys(LBL)) delete LBL[k];
@@ -639,9 +639,10 @@ function syncLayout(){
    state.rst.forEach(g=>{const o=byId[g.id]; const ex=[o.der?'':o.desc,g.kv?g.kv+' kV':''].filter(Boolean); o.name=o.sh+(ex.length?' ('+ex.join(', ')+')':'')})}
 }
 const LBL={};
+function gstLab(g){const nm='Stamnät '+g.id.slice(1), w=nm.length*9.6+16, up=g.y>=40; return {nm,x:g.x-w/2,y:up?g.y-36:g.y+12,w,h:24}}
 /* lägger etiketterna utanför stationspunkterna så att de inte hamnar ovanpå varandra */
 function placeLabels(){
-  const W=118,H=46, taken=Object.values(L).map(b=>({x:b.x-2,y:b.y-2,w:b.w+4,h:b.h+4})), out=[];
+  const W=118,H=46, taken=[...Object.values(L),...state.gst.map(gstLab)].map(b=>({x:b.x-2,y:b.y-2,w:b.w+4,h:b.h+4})), out=[];
   const hit=(r,q)=>r.x<q.x+q.w&&r.x+r.w>q.x&&r.y<q.y+q.h&&r.y+r.h>q.y;
   const order=state.rst.filter(isLoadR).slice().sort((a,b)=>a.y-b.y||a.x-b.x);
   for(const g of order){
@@ -920,7 +921,7 @@ function renderDiagram(v){
     for(const n of KOM){const c=MAP.stations[n.id]; s+=`<text class="klabel" x="${c.x}" y="${c.y+4}">${n.name}</text>`}
     if(ws()&&state.game) for(const b of (state.game.gbuild||[])){const nm=GST_NM[b.kind], tt=`Ny ${nm} under byggnad, klar ${2026+b.until}`; s+=b.kind==='g'?`<g><title>${tt}</title><rect class="gbs" x="${b.x-26}" y="${b.y-10}" width="52" height="20" rx="4"/><text class="gbt" x="${b.x}" y="${b.y+4}" text-anchor="middle">klar ${2026+b.until}</text></g>`:b.kind==='x'?`<g><title>${tt}</title><rect class="gbs" x="${b.x-51}" y="${b.y-19}" width="102" height="38" rx="19"/><text class="gbt" x="${b.x}" y="${b.y+4}" text-anchor="middle">klar ${2026+b.until}</text></g>`:`<g><title>${tt}</title><circle class="gbs" cx="${b.x}" cy="${b.y}" r="8"/><text class="gbt" x="${b.x+11}" y="${b.y+4}">klar ${2026+b.until}</text></g>`}
     for(const g of state.ext){const gb=L[g.id]; s+=`<g class="station ext" data-station="${g.id}" tabindex="0" role="button" aria-label="Anslutning utanför länet"><title>Anslutning till grannlänets nät (antas vara ett starkt nät)</title><rect class="box" x="${gb.x}" y="${gb.y}" width="${gb.w}" height="${gb.h}" rx="13" stroke-dasharray="5 3"/><text x="${gb.x+gb.w/2}" y="${gb.y+17}" text-anchor="middle" font-size="14" font-weight="700">Utanför länet</text></g>`}
-    for(const g of state.gst){const gb=L[g.id]; s+=`<g class="station" data-station="${g.id}" tabindex="0" role="button" aria-label="${sname(g.id)}"><title>${sname(g.id)} (stamnätsstation)</title><rect class="box" x="${gb.x}" y="${gb.y}" width="${gb.w}" height="${gb.h}" rx="4"/><text x="${gb.x+gb.w/2}" y="${gb.y+14}" text-anchor="middle" font-size="14" font-weight="700">Stamnät ${g.id.slice(1)}</text></g>`}
+    for(const g of state.gst){const q=gstLab(g); s+=`<g class="station" data-station="${g.id}" tabindex="0" role="button" aria-label="${sname(g.id)}"><title>${sname(g.id)} (stamnätsstation)</title><rect class="box lab" x="${q.x.toFixed(1)}" y="${q.y}" width="${q.w.toFixed(1)}" height="24" rx="5" stroke-width="2.4"/><text x="${g.x}" y="${q.y+17}" text-anchor="middle" font-size="15" font-weight="800">${q.nm}</text><circle class="box dot" cx="${g.x}" cy="${g.y}" r="8" fill="#fff" stroke-width="2.6"/></g>`}
     for(const g of []){const gb=L[g.id]; s+=`<g class="station rst" data-station="${g.id}" tabindex="0" role="button" aria-label="${sname(g.id)}"><title>${sname(g.id)} (knutpunkt utan last)</title><rect class="box" x="${gb.x}" y="${gb.y}" width="${gb.w}" height="${gb.h}" rx="3"/></g>`}
   }else s+=`<g><rect class="box" x="${L.G.x}" y="${L.G.y}" width="${L.G.w}" height="${L.G.h}" rx="4"/><text x="${L.G.x+L.G.w/2}" y="${L.G.y+22}" text-anchor="middle" font-size="13" font-weight="600">Stamnätet</text></g>`;
   for(const n of VL()){
