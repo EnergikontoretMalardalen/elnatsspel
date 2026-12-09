@@ -333,6 +333,12 @@ body.gskin g.unit circle.uc{filter:drop-shadow(0 2px 0 #1f2a3a)}
 body.gskin .mapwrap,body.gskin #diagram svg{border-radius:14px}
 body.gskin #diagram{border:3px solid #1f2a3a;border-radius:16px;overflow:hidden;box-shadow:0 4px 0 #1f2a3a}
 
+/* "Avsluta spelet" längst ned till höger i rutan; "Gå till nästa år" som stor knapp */
+body.pal #gamecard{display:flex;flex-direction:column}
+body.pal #gamecard .gend{margin-top:auto;padding-top:14px}
+#gamecard button[data-gact=next]{font-size:22px;padding:18px 34px;min-width:min(100%,320px);border-radius:18px;line-height:1.1}
+#gamecard .bact:has(button[data-gact=next]){margin-top:14px}
+
 </style>
 
 <div class="wrap">
@@ -550,9 +556,9 @@ body.gskin #diagram{border:3px solid #1f2a3a;border-radius:16px;overflow:hidden;
     <p>Siffran för ledig kapacitet och ledningsbelastningen är ett DC-lastflöde: effekten delar sig efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. <i>Simulera nu</i> räknar i stället AC-flöde med Newton-Raphson. Förfrågningar, konkurser och namn slumpas, och väntetiderna 3 och 8 år är påhittade. Kostnader, tillstånd och markintrång ingår inte. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät.</p>
   </div>
 </dialog>
-<script src="map.js?v=20270147"></script>
-<script src="sim.js?v=20270147"></script>
-<script src="shp.js?v=20270147"></script>
+<script src="map.js?v=20270149"></script>
+<script src="sim.js?v=20270149"></script>
+<script src="shp.js?v=20270149"></script>
 <script>
 
 const ART = {kommun:'En kommunlast',dc:'Ett datacenter',batt:'En batterifabrik',h2:'En elektrolysör',ladd:'En laddhubb',vind:'En vindpark',sol:'En solpark',kv:'Ett kraftvärmeverk'};
