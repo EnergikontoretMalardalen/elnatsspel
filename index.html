@@ -1861,7 +1861,7 @@ function nyttaTot(log,proj){
   return NYTTA_DIM.map((d,i)=>{let a=0; for(const x of log){ if(x.ok){a+=vec(x)[i]; if(x.measure&&NYTTA_ATG[x.measure]) a+=NYTTA_ATG[x.measure][i]} }
     for(const q of (proj||[])) if(NYTTA_ATG[q.kind]) a+=NYTTA_ATG[q.kind][i]; return a});
 }
-const HUD_SCALE=20;   /* mätarens fulla stapel */
+const HUD_SCALE=10;   /* mätarens fulla stapel */
 function renderHud(){
   const el=$('#gamehud'); if(!el) return; const g=state.game;
   document.body.classList.toggle('gskin',!!ws());
@@ -1872,7 +1872,7 @@ function renderHud(){
   const act=g?gameActiveN():0, used=g?gameYearUsed(g):false;
   el.innerHTML=`<div class="hyear"><div class="hsign"><small>${g?'ÅR':'START'}</small>${yr}</div><div class="hpips" role="img" aria-label="År ${Math.min(Math.max(rd,1),tot)} av ${tot}">${pips}</div></div>
   <div class="hmeters">${NYTTA_DIM.map((d,i)=>{const v=nyt[i], neg=v<0, w=Math.min(100,Math.abs(v)/HUD_SCALE*100);
-    return `<div class="hmet" title="${d.nm}: ${sgn(v)} (summa av era beslut)"><span class="hic" style="background:${d.c}">${NYTTA_IC[d.k]}</span><span class="hn"><span class="hl">${d.nm}</span><span class="hb"><i class="${neg?'n':'p'}" style="width:${w/2}%;background:linear-gradient(${neg?270:90}deg,#fff,${nyttaCol(1+4*Math.min(1,Math.abs(v)/HUD_SCALE),neg)})"></i></span></span><span class="hv" style="color:${neg?'#b3261e':v>0?'#1f7a44':'#1f2a3a'}">${sgn(v)}</span></div>`}).join('')}</div>
+    return `<div class="hmet" title="${d.nm}: ${sgn(v)} (summa av era beslut)"><span class="hic" style="background:${d.c}">${NYTTA_IC[d.k]}</span><span class="hn"><span class="hl">${d.nm}</span><span class="hb"><i class="${neg?'n':'p'}" style="width:${w/2}%;background:linear-gradient(${neg?270:90}deg,#fff,${nyttaCol(3+2*Math.min(1,Math.abs(v)/HUD_SCALE),neg)})"></i></span></span><span class="hv" style="color:${neg?'#b3261e':v>0?'#1f7a44':'#1f2a3a'}">${sgn(v)}</span></div>`}).join('')}</div>
   <div class="hacts" title="Högst ${GAME_MAXACT} åtgärder kan pågå samtidigt, och en ny åtgärd kan startas per år"><div class="hslots" role="img" aria-label="${act} av ${GAME_MAXACT} åtgärder pågår">${Array.from({length:GAME_MAXACT},(_,i)=>`<span class="hslot ${i<act?'on':''}">${ACT_ICON.hammer}</span>`).join('')}</div><small>${act} av ${GAME_MAXACT} åtgärder pågår</small><small class="yr ${used?'used':''}">${!g?'Spelet har inte startat':used?'Årets åtgärd vald':'Årets åtgärd: ledig'}</small></div>`;
 }
 /* infopanel: tryck på en station eller ledning i kartan */
