@@ -398,7 +398,7 @@ dialog#help[open]{display:flex;flex-direction:column}
           <p><b>Simulera nu</b> räknar AC-flöde med Newton-Raphson på det nät ni byggt: spänning i varje station, aktiv och reaktiv effekt på ledningarna och förluster. Stamnätet och anslutningar utanför länet har 1,0 p.u., last har effektfaktor 0,95 och produktion 1,0. Ledningarnas resistans, reaktans och kapacitans är schabloner per spänningsnivå, och transformatorer och spänningsreglering är inte med. Resultatet visar var spänningen blir låg, inte vad en nätägare skulle godkänna.</p>
           <p><b>Så går spelet till.</b> Ni bygger först ett eget nät med spelbrickan: stationer, ledningar och laster eller produktion som hör till en station. Stationer har ingen last eller produktion förrän något är anslutet, och kopplingen mellan station och last har ingen resistans, reaktans eller kapacitans. Sedan går spelet ett år i taget, 2027–2040. Varje år händer något slumpmässigt: ingenting, en ny förfrågan om en etablering till en kommun, eller att en fabrik går i konkurs och frigör några MW. Ni väljer station för varje förfrågan och ser hur lediga MW ändras i alla kommuner, eftersom en etablering kan ta kapacitet från grannkommunerna.</p>
           <p><b>Överbelastning och väntetid.</b> Om en etablering inte ryms kan ni spänningshöja en 70 kV-ledning till 130 kV (80 % mer överföring, 5 år) eller bygga en ny ledning (8 år), eller välja en annan station. Etableringen och åtgärden visas grå och svagt på kartan tills de är klara, men kapaciteten räknas redan som reserverad. Väntetiderna är påhittade för spelet, och kostnader, tillstånd och markintrång ingår inte.</p>
-          <p><b>Så ska siffrorna läsas.</b> De visar var det blir trångt, inte om en anslutning är möjlig. I verkligheten kan spänningen eller den reaktiva effekten sätta gränsen före ledningens kapacitet, och förlusterna gör flödet något större, ofta några procent. Spelet kan därför visa mer ledig kapacitet än det finns. Vattenfalls kapacitetskarta bygger på en mer detaljerad modell och kan avvika, därför finns den med som jämförelse.</p>
+          <p><b>Så ska siffrorna läsas.</b> De visar var det blir trångt, inte om en anslutning är möjlig. I verkligheten kan spänningen eller den reaktiva effekten sätta gränsen före ledningens kapacitet, och förlusterna gör flödet något större, ofta några procent. Spelet kan därför visa mer ledig kapacitet än det finns.</p>
         </div>
       </details>
     </main>
@@ -478,9 +478,9 @@ dialog#help[open]{display:flex;flex-direction:column}
     <p>Siffran för ledig kapacitet och ledningsbelastningen är ett DC-lastflöde: effekten delar sig efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. <i>Simulera nu</i> räknar i stället AC-flöde med Newton-Raphson. Förfrågningar, konkurser och namn slumpas, och väntetiderna 3 och 8 år är påhittade. Kostnader, tillstånd och markintrång ingår inte. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät.</p>
   </div>
 </dialog>
-<script src="map.js?v=20270139"></script>
-<script src="sim.js?v=20270139"></script>
-<script src="shp.js?v=20270139"></script>
+<script src="map.js?v=20270140"></script>
+<script src="sim.js?v=20270140"></script>
+<script src="shp.js?v=20270140"></script>
 <script>
 
 const ART = {kommun:'En kommunlast',dc:'Ett datacenter',batt:'En batterifabrik',h2:'En elektrolysör',ladd:'En laddhubb',vind:'En vindpark',sol:'En solpark',kv:'Ett kraftvärmeverk'};
@@ -518,7 +518,7 @@ MISSIONS.push({title:'Bygg ert eget regionnät', short:'Blank karta', mine:null,
     text:'Sidan startar med ett färdigt, maskat nät med en regionnätsstation per kommun. Där är ledningarnas belastning 50–90 % vid start. Vill ni bygga ert eget nät från grunden väljer ni Blank karta med knapparna Börja från nedan. Välj en symbol i spelbrickan, ställ in parametrarna (effekt, spänning, kapacitet) och klicka eller dra ut den på kartan. Placera stamnätsstationer (där stamnätet kommer in), regionnätsstationer och anslutningar utanför länet, en eller flera i varje kommun, och dra ledningar mellan dem. Stationerna har ingen last eller produktion förrän ni ansluter en kommunlast, en verksamhet (datacenter med mera) eller en produktion, och varje last eller produktion hör till en station. Allt går att flytta och ta bort. Det befintliga nätet kan tändas som ett grått bakgrundslager under kartan som stöd, men det ingår inte i beräkningen. Om ni slår på Newton-Raphson-simuleringen nedan räknar knappen Simulera nu under kartan räknar spänningar och reaktiv effekt med Newton-Raphson. Kapacitet, last och produktion är påhittade.', queue:null, goals:[]});
 MISSIONS.push({title:'Befintligt nät: en stor förbrukare', short:'Befintligt nät', mine:null, metric:'U', goal:null, ws:true, scen:'heby',
     text:'Regionnätet i Uppsala län är förladdat med stationer och ledningar på ungefärliga verkliga lägen. Välj först er station, sedan en etablering (förvalt datacenter, 40 MW), och klicka på en regionnätsstation på kartan. Tabellen under kartan visar hur lediga kapaciteten ändras i de andra regionnätsstationerna, grupperade per kommun. De blåmarkerade ledningarna på kartan är de vägar den nya effekten tar genom nätet. Effekten delar sig mellan parallella vägar efter ledningarnas reaktans, och ju tjockare markering, desto större andel av effekten går den vägen. Prova andra stationer och storlekar, eller förstärk en ledning, och se vad som händer. Ledningarnas kapacitet (100 MW), stationernas last (schablon) och allt annat är påhittat tills nätägarens siffror finns.', queue:null, goals:[]});
-/* Det förladdade nätet (Lantmäteriet/Vattenfall) är avstängt som beräkningsunderlag: spelarna bygger nätet själva. Sätt EXISTING_NET=true för att åter visa läget "Befintligt nät" och knapparna för att ladda stamnät/regionnät. */
+/* Det förladdade nätet (Lantmäteriet) är avstängt som beräkningsunderlag: spelarna bygger nätet själva. Sätt EXISTING_NET=true för att åter visa läget "Befintligt nät" och knapparna för att ladda stamnät/regionnät. */
 const EXISTING_NET=false;
 /* Spelbricka: användaren väljer en symbol (station, ledning, last, produktion), ställer in parametrar och placerar den på kartan. false ger de gamla flikarna Stationer/Ledningar/Etableringar. */
 const PALETTE=true;
@@ -526,7 +526,7 @@ const PALON=()=>PALETTE&&ws();
 const TAB_ORDER=EXISTING_NET?[6,5]:[5];   /* uppdragen 1–4 och Prova själv finns kvar i koden men visas inte */
 
 const $ = s=>document.querySelector(s);
-const state = {nrOn:false, missionOpen:false, mineSet:false, mission:EXISTING_NET?6:5, qi:0, placed:[], sel:null, mine:'KNI', kind:'dc', mw:40, flex:false, hour:18, mode:'worst', crit:'n0', metric:'U', showLoads:false, chartLine:null, uid:1, tab:'stations', up:{}, add:[], nid:1, bline:null, bnodes:[], ncap:150, upunit:'pct', upval:50, gst:[], kst:{}, tool:'g', wsmsg:'', ext:[], rst:[], stamnat:null, nat:null, natvis:true, natmsg:'', ow:null, owcap:0, owkv:0, owscope:'group', kn:{}, ke:null, vf:null, vfvis:false, bg:null, bgR:false,bgS:false, nr:null};
+const state = {nrOn:false, missionOpen:false, mineSet:false, mission:EXISTING_NET?6:5, qi:0, placed:[], sel:null, mine:'KNI', kind:'dc', mw:40, flex:false, hour:18, mode:'worst', crit:'n0', metric:'U', showLoads:false, chartLine:null, uid:1, tab:'stations', up:{}, add:[], nid:1, bline:null, bnodes:[], ncap:150, upunit:'pct', upval:50, gst:[], kst:{}, tool:'g', wsmsg:'', ext:[], rst:[], stamnat:null, nat:null, natvis:true, natmsg:'', ow:null, owcap:0, owkv:0, owscope:'group', kn:{}, ke:null, bg:null, bgR:false,bgS:false, nr:null};
 
 const BW=108, BH=68;
 const L0 = {G:{x:MAP.G.x-50,y:MAP.G.y-17,w:100,h:34}};
@@ -825,7 +825,6 @@ function renderDiagram(v){
   if(ws()&&state.nr&&state.nr.res.ok&&nrValid()){
     s+=`<g aria-hidden="true">`+Object.entries(state.nr.res.V).filter(([id])=>id!=='G'&&id[0]==='R'&&stObj(id)&&isLoadR(stObj(id))).map(([id,o])=>{const g=stObj(id); return `<text class="nrv ${nrStat(o.v)}" data-nrv="${id}" x="${g.x+11}" y="${g.y+20}">${o.v.toFixed(3)}</text>`}).join('')+`</g>`;
   }
-  if(ws()&&state.vfvis&&state.vf) s+=`<g aria-hidden="true">`+state.vf.map(o=>`<circle cx="${o.x}" cy="${o.y}" r="7" fill="${VFCOL[o.c]}" stroke="#1d2b2c" stroke-width="1.2"/><text class="vflab" x="${o.x+10}" y="${o.y+4}">${o.v||VFLAB[o.c]}</text>`).join('')+`</g>`;
   if(ws()&&state.nat&&state.natvis){
     const ow=natOwners();
     s+=`<g aria-hidden="true">`+state.nat.areas.map(a=>{const c=ow.col[a.a]||'#7d828a';return `<path class="natp" d="${a.d}" fill="${c}" stroke="${c}"/>`}).join('')+state.nat.areas.filter(a=>a.i).map(a=>`<text class="natl" x="${a.x}" y="${a.y}">${a.n}</text>`).join('')+`</g>`;
@@ -850,9 +849,8 @@ function renderDiagram(v){
       const g=stObj(n.id), bl=LBL[n.id]||{x:b.x-24,y:b.y-30,w:84,h:34}, lx=Math.max(bl.x,Math.min(g.x,bl.x+bl.w)), ly=Math.max(bl.y,Math.min(g.y,bl.y+bl.h)), nr=n.id.slice(1), kn=n.desc||'', tg=[...new Set(((state.kn[n.id]&&state.kn[n.id].gen)||[]).map(x=>KINDS[x.kind].short))];
       const list2=kids[n.id]||[], sum2=list2.reduce((x,p)=>x+p.mw,0), newT=(list2.length&&!PALON())?(list2.length===1?`+${sum2} ${KINDS[list2[0].kind].short}`:`+${sum2} MW`):'', tw2=Math.max(46,newT.length*6.8+14);
       const isSel2=bld?state.bnodes.includes(n.id):state.sel===n.id, host2=list2.some(p=>p.id!==0), mine2=state.mine===n.id&&mineOn();
-      const vfT=g&&g.vf?` Vattenfall: ${g.vf} MW ledigt (för jämförelse).`:'';
       s+=`<g class="leaf rleaf t-${tcls} ${host2?'host':''} ${isSel2&&!bld?'sel':''} ${isSel2&&bld?'pickn':''}" data-leaf="${n.id}" tabindex="0" role="button" aria-label="Regionnätsstation ${nr}${kn?', '+kn:''}: ${vv} MW ledigt för ${MET[state.metric].word}" aria-pressed="${isSel2}">
-        <title>Regionnätsstation ${nr}${kn?' ('+kn+')':''}${g&&g.ox!=null?' (flyttad '+(Math.hypot(g.x-g.ox,g.y-g.oy)/MAP.pxPerKm).toFixed(1).replace('.',',')+' km till närmaste ledning)':''}: last ${f0(cur.load[n.id])} MW, produktion ${f0(cur.gen[n.id])} MW. Ledigt för förbrukning ${avl(cur.availU[n.id])} MW, för produktion ${avl(cur.availI[n.id])} MW.${vfT}</title>
+        <title>Regionnätsstation ${nr}${kn?' ('+kn+')':''}${g&&g.ox!=null?' (flyttad '+(Math.hypot(g.x-g.ox,g.y-g.oy)/MAP.pxPerKm).toFixed(1).replace('.',',')+' km till närmaste ledning)':''}: last ${f0(cur.load[n.id])} MW, produktion ${f0(cur.gen[n.id])} MW. Ledigt för förbrukning ${avl(cur.availU[n.id])} MW, för produktion ${avl(cur.availI[n.id])} MW.</title>
         <line class="lead" x1="${g.x}" y1="${g.y}" x2="${lx}" y2="${ly}"/><rect class="box" x="${bl.x}" y="${bl.y}" width="${bl.w}" height="${bl.h}" rx="4"/><circle class="box dot" cx="${g.x}" cy="${g.y}" r="8"/>
         <text x="${bl.x+6}" y="${bl.y+12}" font-size="10" font-weight="600">${(byId[n.id].sh||'Stn '+nr).replace(/&/g,'&amp;')}</text>
         ${(!iso&&ws()&&state.game&&matchMedia('(min-width:900px)').matches)?`<rect class="mbt" x="${bl.x+bl.w-40}" y="${bl.y+bl.h-14}" width="34" height="7" rx="2"/><rect class="mb-${tcls}" x="${bl.x+bl.w-40}" y="${bl.y+bl.h-14}" width="${Math.max(1,34*Math.max(0,Math.min(1,vv/100)))}" height="7" rx="2"/>`:''}
@@ -911,8 +909,7 @@ function renderDiagram(v){
   keepTextSize();
   const natLeg=(ws()&&state.nat)?`<label class="natchk"><input type="checkbox" data-natvis ${state.natvis?'checked':''}> Visa nätområden</label>`+(state.natvis?natOwners().list.map(o=>`<span><i class="nt" style="border-color:${o[1]};background:${o[1]}22"></i>${o[0]}</span>`).join(''):''):'';
   const bgLeg=ws()?`<label class="natchk"><input type="checkbox" data-bgvis="R" ${state.bgR?'checked':''}> Visa befintligt regionnät med stationer</label> <label class="natchk"><input type="checkbox" data-bgvis="S" ${state.bgS?'checked':''}> Visa befintligt stamnät med stationer</label> <span class="help">(bakgrund, ingår inte i beräkningen)</span>`+((state.bgR||state.bgS)&&state.bg?`<span><i class="stl"></i>Ledningar</span><span>Källa: Lantmäteriet Topografi 50 (CC0). Läge och spänningsklass är ungefärliga.</span>`:''):'';
-  const vfLeg=ws()?`<label class="natchk"><input type="checkbox" data-vfvis ${state.vfvis?'checked':''}> Visa Vattenfalls kapacitetskarta (jämförelse)</label>`+(state.vfvis&&state.vf?`<span>Ledig kapacitet för hög elkonsumtion i regionnätsstationer, MW (ungefärligt läge, närliggande stationer ihopslagna, högsta värdet gäller; värden enligt Vattenfalls karta, färg efter klass). Visar bara 70–130 kV-stationer. 50 MW betyder 50 MW eller mer (tills verkliga siffror finns). Källa: Vattenfall Eldistribution.</span>`+VFCOL.map((c,i)=>`<span><i style="background:${c};border:1px solid #1d2b2c;border-radius:50%"></i>${VFLAB[i]} MW</span>`).join(''):''):'';
-  $('#maplegend').innerHTML=bgLeg+natLeg+vfLeg+(PALON()?`<span><i class="arw"></i>Pil: flödets riktning i värsta fall</span><span>Netto: last minus produktion vid kl ${netHour()} (plus är last, minus är produktion)</span>`:'')+`<span><i class="ok"></i>20 MW ledigt eller mer</span><span><i class="warn"></i>1–19 MW</span><span><i class="bad"></i>0 MW</span>`+(anyShare?`<span><i class="acc"></i>Vägarna den nya effekten tar (tjockare = större andel)</span>`:'')+(ws()&&state.stamnat?`<span><i class="stl"></i>Stamnätets ledningar (bakgrund)</span>`+(state.stamnat.lines.some((l,i)=>l.v>0&&l.v<200&&!state.add.some(q=>q.gid===i)&&!(state.cov&&state.cov.has(i)))?`<span><i class="stl r"></i>Regionnätsledning, inte med (0 kV, 0 MW)</span><span><i class="stl g"></i>Regionnätsledning med i beräkningen</span>`:'')+(state.stamnat.src==='osm'?`<span>Data: © OpenStreetMap-bidragsgivare (ODbL). Kan vara ofullständig eller felaktig.</span>`:state.stamnat.src==='lm'?`<span>Ledningar och stationer: © Lantmäteriet, Topografi 50 (CC0). Kan vara ofullständigt eller felaktigt (stationer inomhus eller utan karterad byggnad saknas).</span>`:''):'')+(LINES.some(l=>l.up)?`<span><i class="thick"></i>Förstärkt ledning</span>`:'')+((!ws()&&LINES.some(l=>l.added))||(v.pend&&v.pend.type==='add')?`<span><i class="dash"></i>Ny ledning</span>`:'');
+  $('#maplegend').innerHTML=bgLeg+natLeg+(PALON()?`<span><i class="arw"></i>Pil: flödets riktning i värsta fall</span><span>Netto: last minus produktion vid kl ${netHour()} (plus är last, minus är produktion)</span>`:'')+`<span><i class="ok"></i>20 MW ledigt eller mer</span><span><i class="warn"></i>1–19 MW</span><span><i class="bad"></i>0 MW</span>`+(anyShare?`<span><i class="acc"></i>Vägarna den nya effekten tar (tjockare = större andel)</span>`:'')+(ws()&&state.stamnat?`<span><i class="stl"></i>Stamnätets ledningar (bakgrund)</span>`+(state.stamnat.lines.some((l,i)=>l.v>0&&l.v<200&&!state.add.some(q=>q.gid===i)&&!(state.cov&&state.cov.has(i)))?`<span><i class="stl r"></i>Regionnätsledning, inte med (0 kV, 0 MW)</span><span><i class="stl g"></i>Regionnätsledning med i beräkningen</span>`:'')+(state.stamnat.src==='osm'?`<span>Data: © OpenStreetMap-bidragsgivare (ODbL). Kan vara ofullständig eller felaktig.</span>`:state.stamnat.src==='lm'?`<span>Ledningar och stationer: © Lantmäteriet, Topografi 50 (CC0). Kan vara ofullständigt eller felaktigt (stationer inomhus eller utan karterad byggnad saknas).</span>`:''):'')+(LINES.some(l=>l.up)?`<span><i class="thick"></i>Förstärkt ledning</span>`:'')+((!ws()&&LINES.some(l=>l.added))||(v.pend&&v.pend.type==='add')?`<span><i class="dash"></i>Ny ledning</span>`:'');
 }
 
 
@@ -1897,7 +1894,6 @@ function stationsHtml(){
     <ul>
       <li><b>Ledningar:</b> Lantmäteriets Topografi 50 Nedladdning vektor (lagret Ledningslinje: region 25–200 kV och stam över 200 kV, öppna data, CC0). Spänningen anges bara som klass, så kV och MW anger ni själva när ni tar med en regionnätsledning i beräkningen.</li>
       <li><b>Stationer:</b> Lantmäteriets transformatorstationer (exakta lägen). Stationer vid stamnätsledningar är stamnätsstationer, övriga regionnätsstationer.</li>
-      <li><b>Vattenfalls kapacitetskarta:</b> ungefärliga lägen och ledig kapacitet (hög elkonsumtion) som jämförelse. Lagret slås på under kartan och ingår inte i beräkningen.</li>
       <li>Stamnätsstationer som saknas i Lantmäteriets underlag kommer från OpenStreetMap (© OpenStreetMap-bidragsgivare, ODbL).</li>
     </ul>
     <p>Uppgifterna kan vara ofullständiga eller felaktiga. Skriptet <code>tools/lm_till_json.py</code> i <a href="https://github.com/EnergikontoretMalardalen/elnatsspel" target="_blank" rel="noopener">spelets repo</a> gör om nya GeoPackage-filer från Lantmäteriet (Geotorget) till underlaget i spelet.</p>
@@ -1910,7 +1906,7 @@ function stationsHtml(){
   if(items.length) h+=`<ul class="placed" style="max-height:150px;overflow:auto">${items.map(o=>`<li><span>${o.t}</span><span>${o.id[0]==='R'?`<button type="button" data-ke="${o.id}">Last och produktion</button> `:''}<button type="button" data-rmst="${o.id}">Ta bort</button></span></li>`).join('')}</ul>`;
   if(state.ke&&state.ke[0]==='R'&&stObj(state.ke)){
     const sg0=stObj(state.ke), n={name:sname(state.ke)+(byId[state.ke].desc?' ('+byId[state.ke].desc+')':'')}, o=state.kn[state.ke], dflt=k=>0, val=k=>o?(k==='base'?o.base:o.gen.filter(g=>g.kind===k).reduce((a,g)=>a+g.mw,0)):(k==='base'?(sg0.j?0:SCHABLON):0);
-    h+=`<div class="kedit"><strong>${n.name}: last och produktion</strong><small>${o?'Egna värden.':(sg0.j?'Knutpunkt utan last.':'Schablon '+SCHABLON+' MW (påhittad tills nätägarens siffror finns).')}${sg0.vf?' Vattenfall anger ledig kapacitet '+sg0.vf+' MW i stationen (referens).':''} Ändra och klicka Använd.</small>
+    h+=`<div class="kedit"><strong>${n.name}: last och produktion</strong><small>${o?'Egna värden.':(sg0.j?'Knutpunkt utan last.':'Schablon '+SCHABLON+' MW (påhittad tills nätägarens siffror finns).')} Ändra och klicka Använd.</small>
       <div class="row" style="gap:14px;flex-wrap:wrap;margin-top:6px"><label for="kn-base">Högsta last (MW)</label><input type="number" id="kn-base" min="0" max="2000" step="1" value="${val('base')}" style="width:80px"><label for="kn-vind">Vindkraft (MW)</label><input type="number" id="kn-vind" min="0" max="2000" step="1" value="${val('vind')}" style="width:80px"></div>
       <div class="bact"><button class="primary" type="button" data-act="knon">Använd</button>${o?'<button type="button" data-act="knreset">Återställ förval</button>':''}</div></div>`;
   }
@@ -1947,7 +1943,7 @@ async function readLayer(files,build,apply,what){
 }
 $('#nfile').addEventListener('change',e=>{const f=[...e.target.files]; e.target.value=''; readLayer(f,sets=>{const d=SHP.nat(sets); if(!d.areas.length) throw new Error('inga nätområden'); return d},applyNat,'natmsg')});
 $('#maplegend').addEventListener('change',e=>{
-  if(e.target.matches('[data-bgvis]')){state[e.target.dataset.bgvis==='S'?'bgS':'bgR']=e.target.checked; if((state.bgR||state.bgS)&&!state.bg){fetch('lm_uppsala.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{state.bg={lines:d.lines.map(l=>({v:+l.v||0,d:String(l.d).replace(/[^0-9ML. \-]/g,'')})).filter(l=>l.v>0),gst:(d.stations||[]).map(p=>[Math.round(p[0]),Math.round(p[1])]),rst:(d.rstations||[]).map(p=>[Math.round(p[0]),Math.round(p[1])])};render()}).catch(()=>{state.bgR=state.bgS=false;render()})} render(); return}if(e.target.matches('[data-vfvis]')){state.vfvis=e.target.checked; if(state.vfvis&&!state.vf){fetch('vattenfall_ref.json').then(r=>r.json()).then(d=>{state.vf=d;render()}).catch(()=>{state.vfvis=false;render()})} render(); return}
+  if(e.target.matches('[data-bgvis]')){state[e.target.dataset.bgvis==='S'?'bgS':'bgR']=e.target.checked; if((state.bgR||state.bgS)&&!state.bg){fetch('lm_uppsala.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{state.bg={lines:d.lines.map(l=>({v:+l.v||0,d:String(l.d).replace(/[^0-9ML. \-]/g,'')})).filter(l=>l.v>0),gst:(d.stations||[]).map(p=>[Math.round(p[0]),Math.round(p[1])]),rst:(d.rstations||[]).map(p=>[Math.round(p[0]),Math.round(p[1])])};render()}).catch(()=>{state.bgR=state.bgS=false;render()})} render(); return}
   if(e.target.matches('[data-natvis]')){state.natvis=e.target.checked;render()}});
 function segsOf(lines){
   const out=[];
@@ -1964,12 +1960,11 @@ function applyStamnat(d){
   state.stamnat.segs=segsOf(state.stamnat.lines); state.ow=null;
   state.gst=d.stations.slice(0,30).map((p,i)=>({id:'G'+(i+1),x:Math.round(p[0]),y:Math.round(p[1]),nm:nm(p)}));
   state.rst=(d.rstations||[]).slice(0,40).map((p,i)=>({id:'R'+(i+1),x:Math.round(p[0]),y:Math.round(p[1]),nm:nm(p),j:false,kv:+p[3]||0}));
-  state.kn={}; state.ke=null; attachVf(); snapStations();
+  state.kn={}; state.ke=null; snapStations();
   state.add=state.add.filter(a=>!(a.gid!=null||a.a[0]==='G'||a.b[0]==='G'||a.a[0]==='R'||a.b[0]==='R')); state.bnodes=[]; state.bline=null; state.sel=null;
   state.stamnatmsg=`Laddade ${state.gst.length} stamnätsstationer`+(state.rst.length?`, ${state.rst.length} regionnätsstationer`:'')+` i länet och ledningar${state.stamnat.src==='osm'?' från OpenStreetMap (kan vara ofullständiga eller felaktiga)':state.stamnat.src==='lm'?' från Lantmäteriet (ledningarna anges bara som region- eller stamnät, inte med exakt spänning)':''}. Stamnätets ledningar är bara bakgrund. Regionnätets ledningar är röda (0 kV, 0 MW) och räknas först när ni klickar på dem och anger kV och MW, då blir de gröna; de ledningar ni drar själva räknas alltid.`+(d.stations.some(p=>p[2])?'':' Stationerna har inga namn i underlaget, så de numreras.')+' Placera kommunstationer och dra ledningar.';
   state.wsmsg='';
 }
-let VFREF=null;
 /* Flyttar regionnätsstationer som ligger vid sidan av ledningarna till närmaste ledningsände, skarv eller punkt på en regionnätsledning. */
 function snapStations(only,maxd){
   const Ls=state.stamnat&&state.stamnat.lines; if(!Ls) return 0;
@@ -1987,17 +1982,15 @@ function snapStations(only,maxd){
   }
   return moved;
 }
-function attachVf(){ if(!VFREF) return; for(const g of state.rst){const v=VFREF.filter(r=>Math.hypot(r.x-g.x,r.y-g.y)<=6).sort((a,b)=>Math.hypot(a.x-g.x,a.y-g.y)-Math.hypot(b.x-g.x,b.y-g.y))[0]; if(v) g.vf=v.c>=4?'>50':({0:'<1',1:'1–17',2:'18–34',3:'35–50'})[v.c]}}
 function loadStamnat(after){
   const get=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()});
-  fetch('vattenfall_ref.json').then(r=>r.ok?r.json():null).catch(()=>null).then(v=>{VFREF=v}).then(()=>get('stamnat.json')).catch(()=>get('lm_uppsala.json')).catch(()=>get('osm_uppsala.json')).then(d=>{applyStamnat(d); if(after) after(); render()}).catch(()=>{if(!after) $('#stfile').click()});
+  get('stamnat.json').catch(()=>get('lm_uppsala.json')).catch(()=>get('osm_uppsala.json')).then(d=>{applyStamnat(d); if(after) after(); render()}).catch(()=>{if(!after) $('#stfile').click()});
 }
 $('#stfile').addEventListener('change',e=>{const f=[...e.target.files]; e.target.value=''; readLayer(f,sets=>{const d=SHP.stamnat(sets); if(!d.stations.length) throw new Error('inga stationer i länet'); return d},applyStamnat,'stamnatmsg')});
 function removeStation(id){
   if(id[0]==='G') state.gst=state.gst.filter(g=>g.id!==id); else if(id[0]==='R') state.rst=state.rst.filter(g=>g.id!==id); state.placed=state.placed.filter(p=>p.node!==id); delete state.kn[id];
   state.add=state.add.filter(a=>a.a!==id&&a.b!==id); state.sel=null; state.bline=null; state.bnodes=[]; state.chartLine=null;
 }
-const VFCOL=['#d9e7e8','#a6c6c9','#73a6a9','#40858a','#005c63'], VFLAB=['<1','1–17','18–34','35–50','>50'];
 function wsClear(){state.base0=null;state.cov=null;state.mineSet=false;state.edl=null;state.nat=null;state.natown=null;state.natmsg='';state.stamnat=null;state.ow=null;state.kn={};state.ke=null;state.stamnatmsg='';state.gst=[];state.rst=[];state.ext=[];state.add=[];state.placed=[];state.tool='g';state.wsmsg='';state.sel=null;state.bline=null;state.bnodes=[];state.chartLine=null}
 function nearestSeg(p){
   if(!state.stamnat||!state.stamnat.segs) return null;
