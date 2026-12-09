@@ -273,7 +273,7 @@ dialog#help[open]{display:flex;flex-direction:column}
 .hpips{display:flex;gap:3px;max-width:230px;flex-wrap:wrap;justify-content:center}
 .hpips i{width:13px;height:13px;border-radius:50%;border:2px solid var(--cl);background:#fff}
 .hpips i.done{background:#43b86b}.hpips i.now{background:#ffcc2e;transform:scale(1.25);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--cl)}
-.hmeters{display:grid;grid-template-columns:repeat(4,minmax(110px,1fr));gap:10px}
+.hmeters{display:grid;grid-template-columns:repeat(3,minmax(110px,1fr));gap:10px}
 .hmet{display:flex;align-items:center;gap:8px;background:#fff;border:3px solid var(--cl);border-radius:16px;padding:6px 10px 6px 6px;box-shadow:0 3px 0 var(--cl)}
 .hmet .hic{flex:none;width:40px;height:40px;border-radius:50%;border:3px solid var(--cl);display:grid;place-items:center}
 .hmet .hic svg{width:26px;height:26px}
@@ -556,9 +556,9 @@ body.pal #gamecard .gend{margin-top:auto;padding-top:14px}
     <p>Siffran för ledig kapacitet och ledningsbelastningen är ett DC-lastflöde: effekten delar sig efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. <i>Simulera nu</i> räknar i stället AC-flöde med Newton-Raphson. Förfrågningar, konkurser och namn slumpas, och väntetiderna 3 och 8 år är påhittade. Kostnader, tillstånd och markintrång ingår inte. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät.</p>
   </div>
 </dialog>
-<script src="map.js?v=20270155"></script>
-<script src="sim.js?v=20270155"></script>
-<script src="shp.js?v=20270155"></script>
+<script src="map.js?v=20270156"></script>
+<script src="sim.js?v=20270156"></script>
+<script src="shp.js?v=20270156"></script>
 <script>
 
 const ART = {kommun:'En kommunlast',dc:'Ett datacenter',batt:'En batterifabrik',h2:'En elektrolysör',ladd:'En laddhubb',vind:'En vindpark',sol:'En solpark',kv:'Ett kraftvärmeverk'};
@@ -1316,16 +1316,16 @@ const GAME_TOTAL=14, GAME_MAX=24;   /* antal år (steg): 2027–2040, och efter 
 const gTot=()=>(state.game&&state.game.total)||GAME_TOTAL;
 const GAME_OPTS=[['dc',[40,60,80]],['batt',[30,50,70]],['h2',[40,60]],['ladd',[15,25,35]],['vind',[40,60,90]]];
 /* samhällsnytta av en etablering, 0–5 per dimension (negativt = förlust): arbetstillfällen, tillväxt och bostäder, klimat. Fast tabell per typ och storlek, ingen slump. */
-const NYTTA_DIM=[{k:'j',nm:'Arbetstillfällen',c:'#2955d9'},{k:'t',nm:'Tillväxt och bostäder',c:'#d9822b'},{k:'k',nm:'Klimat',c:'#2e8b57'},{k:'n',nm:'Närmiljö',c:'#1d8fa3'}];
-/* nytta per etablering och storlek (MW): [arbetstillfällen, tillväxt och bostäder, klimat, närmiljö], −5 till +5 */
-const NYTTA_TAB={dc:{40:[1,1,-1,-1],60:[1,1,-1,-1],80:[1,1,-1,-1]},batt:{30:[3,3,2,-2],50:[4,4,3,-2],70:[5,5,4,-3]},h2:{40:[2,2,3,-1],60:[3,3,5,-1]},ladd:{15:[1,2,2,-1],25:[1,2,3,-1],35:[1,2,4,-1]},vind:{40:[1,1,4,-2],60:[1,1,5,-3],90:[1,1,5,-4]}};
-const NYTTA_SWAP=[-2,-2,0,0];   /* datacenter som tar över en fabrik */
+const NYTTA_DIM=[{k:'j',nm:'Arbetstillfällen och tillväxt',c:'#2955d9'},{k:'k',nm:'Klimat',c:'#2e8b57'},{k:'n',nm:'Närmiljö',c:'#1d8fa3'}];
+/* nytta per etablering och storlek (MW): [arbetstillfällen och tillväxt, klimat, närmiljö], −5 till +5 */
+const NYTTA_TAB={dc:{40:[1,-1,-1],60:[1,-1,-1],80:[1,-1,-1]},batt:{30:[3,2,-2],50:[4,3,-2],70:[5,4,-3]},h2:{40:[2,3,-1],60:[3,5,-1]},ladd:{15:[2,2,-1],25:[2,3,-1],35:[2,4,-1]},vind:{40:[1,4,-2],60:[1,5,-3],90:[1,5,-4]}};
+const NYTTA_SWAP=[-2,0,0];   /* datacenter som tar över en fabrik */
 /* nätåtgärder: närmiljön påverkas mycket av en ny ledning och lite av en spänningshöjning */
-const NYTTA_ATG={line:[1,1,0,-5],up:[0,1,0,-1],ht:[0,0,0,0]};
+const NYTTA_ATG={line:[1,0,-5],up:[1,0,-1],ht:[0,0,0]};
 const ATG_NM={line:'Ny ledning',up:'Spänningshöjning',ht:'Högtemperaturlinor'};
 function gameNytta(kind,mw,swap){
   if(swap) return NYTTA_SWAP.slice();
-  const t=NYTTA_TAB[kind]; if(!t) return [0,0,0,0];
+  const t=NYTTA_TAB[kind]; if(!t) return [0,0,0];
   if(t[mw]) return t[mw].slice();
   const ks=Object.keys(t).map(Number).sort((a,b)=>a-b), near=ks.reduce((a,b)=>Math.abs(b-mw)<Math.abs(a-mw)?b:a); return t[near].slice();   /* okänd storlek: närmaste */
 }
@@ -1342,7 +1342,7 @@ function nyttaBars(v){
 /* sammanfattning: realiserad nytta (godkänt) mot missad nytta (avslaget) per dimension */
 function nyttaSummary(log,proj){
   const n=NYTTA_DIM.length, vec=x=>(x.nyt&&x.nyt.length===n)?x.nyt:gameNytta(x.kind,x.mw,!!x.fab);
-  const tot=NYTTA_DIM.map((d,i)=>{let a=0,m=0; for(const x of log){const val=vec(x)[i]; if(x.ok){a+=val; if(x.measure&&NYTTA_ATG[x.measure]) a+=NYTTA_ATG[x.measure][i]} else if(val>0) m+=val}
+  const tot=NYTTA_DIM.map((d,i)=>{let a=0,m=0; for(const x of log){const val=vec(x)[i]; if(x.ok){a+=val; if(x.measure&&NYTTA_ATG[x.measure]) a+=NYTTA_ATG[x.measure][i]} else if(x.wd===2){if(x.measure&&NYTTA_ATG[x.measure]) a+=NYTTA_ATG[x.measure][i]} else if(!x.wd&&val>0) m+=val}
     for(const q of (proj||[])) if(NYTTA_ATG[q.kind]) a+=NYTTA_ATG[q.kind][i];
     return {a,m}});
   const mx=Math.max(1,...tot.map(t=>Math.max(t.a,0)+t.m)), mn=Math.max(1,...tot.map(t=>Math.max(0,-t.a)));
@@ -1889,14 +1889,13 @@ const ACT_ICON={
 };
 const NYTTA_IC={
   j:IK('<circle cx="16" cy="14" r="6" fill="#fff"/><circle cx="33" cy="16" r="5" fill="#fff"/><path d="M5 40c0-9 6-13 11-13s11 4 11 13zM29 40c0-6 3-9 6-9s8 3 8 9z" fill="#fff"/>'),
-  t:IK('<path d="M6 24L24 8l18 16" fill="#fff"/><path d="M11 22v20h26V22L24 12z" fill="#fff"/><rect x="20" y="30" width="8" height="12" fill="#1f2a3a" stroke="none"/>'),
   k:IK('<path d="M10 38C8 20 20 8 40 8c0 20-10 32-26 30z" fill="#fff"/><path d="M10 40C18 28 26 20 34 14"/>'),
   n:IK('<path d="M24 5l12 16h-7l8 12H11l8-12h-7z" fill="#fff"/><path d="M24 33v11"/>'),
 };
 /* index: realiserad nytta per dimension (godkänt + åtgärder), samma räkning som sammanfattningen */
 function nyttaTot(log,proj){
   const n=NYTTA_DIM.length, vec=x=>(x.nyt&&x.nyt.length===n)?x.nyt:gameNytta(x.kind,x.mw,!!x.fab);
-  return NYTTA_DIM.map((d,i)=>{let a=0; for(const x of log){ if(x.ok){a+=vec(x)[i]; if(x.measure&&NYTTA_ATG[x.measure]) a+=NYTTA_ATG[x.measure][i]} }
+  return NYTTA_DIM.map((d,i)=>{let a=0; for(const x of log){ if(x.ok){a+=vec(x)[i]; if(x.measure&&NYTTA_ATG[x.measure]) a+=NYTTA_ATG[x.measure][i]} else if(x.wd===2&&x.measure&&NYTTA_ATG[x.measure]) a+=NYTTA_ATG[x.measure][i] }
     for(const q of (proj||[])) if(NYTTA_ATG[q.kind]) a+=NYTTA_ATG[q.kind][i]; return a});
 }
 const HUD_SCALE=10;   /* mätarens fulla stapel */
