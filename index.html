@@ -557,9 +557,9 @@ body.pal #gamecard .gend{margin-top:auto;padding-top:14px}
     <p>Siffran för ledig kapacitet och ledningsbelastningen är ett DC-lastflöde: effekten delar sig efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. <i>Simulera nu</i> räknar i stället AC-flöde med Newton-Raphson. Förfrågningar, konkurser och namn slumpas, och väntetiderna 3 och 8 år är påhittade. Kostnader, tillstånd och markintrång ingår inte. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät.</p>
   </div>
 </dialog>
-<script src="map.js?v=20270164"></script>
-<script src="sim.js?v=20270164"></script>
-<script src="shp.js?v=20270164"></script>
+<script src="map.js?v=20270165"></script>
+<script src="sim.js?v=20270165"></script>
+<script src="shp.js?v=20270165"></script>
 <script>
 
 /* namn på en förfrågan/etablering: fabriker har en undertyp (r.sub), t.ex. Läkemedelsindustri */
@@ -1650,7 +1650,7 @@ const GAME_WITHDRAW=0.12, GAME_WITHDRAW2=0.06;
 function gameWithdraw(){
   const g=state.game; g.wdl=[]; RNG=gameRng(g,8);
   for(const rec of g.log){
-    if(!rec.ok||!rec.mid||rec.wd||!rec.until||!gPend(rec.until)) continue;
+    if(!rec.ok||!rec.mid||rec.wd||rec.conn||!rec.until||!gPend(rec.until)) continue;
     const first=!rec.chk; rec.chk=true;
     if(RNG()>=(first?GAME_WITHDRAW:GAME_WITHDRAW2)) continue;
     const mid=rec.mid, nm=`${KN(rec)} ${rec.mw} MW i ${rec.kommun||rec.host}`;
@@ -1669,6 +1669,17 @@ function gameWithdraw(){
     }
     rec.ok=false; rec.fit=true; rec.hit=[];
     g.wdl.push(txt); g.events=g.events||[]; g.events.push({round:g.round,text:txt}); fcMemo=null;
+  }
+}
+/* kö: varje år provas de etableringar som väntar på anslutning i den ordning de godkänts (först godkänd först). Den som ryms i nätet som det faktiskt är då, med redan anslutna etableringar och färdiga åtgärder, ansluts direkt, även före sitt planerade år. */
+function gameConnectQueue(){
+  const g=state.game; g.qdl=[];
+  for(const p of state.placed){
+    if(!p.until||!gPend(p.until)||!gameFitsNow(p.node,p.kind,p.mw)) continue;
+    const rec=g.log.find(x=>x.pid===p.id); if(rec&&rec.wd) continue;
+    p.until=0; if(rec) rec.conn=g.round;
+    const txt=`${KN(p)} ${p.mw} MW i ${sname(p.node)} ansluts nu: nätet klarar den med de nätåtgärder som hunnit bli klara.`;
+    g.qdl.push(txt); g.events=g.events||[]; g.events.push({round:g.round,text:txt}); fcMemo=null;
   }
 }
 function gameDelays(){
@@ -1796,6 +1807,7 @@ function gameDecide0(ok,measure){
     for(const n of VL()){const k=n.desc||'Utanför länet'; byK[k]=Math.min(byK[k]??0,val(af,n.id)-val(bf,n.id))}
     state.fut=false;
     rec.hit=Object.keys(byK).filter(k=>k!==rec.kommun&&byK[k]<=-10);
+    rec.pid=state.uid;
     state.placed.push({id:state.uid++,kind:r.kind,sub:r.sub,mw:r.mw,flex:false,node,mid:rec.mid,until:rec.years?g.round+rec.years:0});   /* kapaciteten är reserverad redan nu */
     rec.left=gameAfter();
   }
@@ -1819,7 +1831,7 @@ function gameLastText(rec){
   if(!rec) return '';
   if(!rec.ok) return `Förra beslutet: avslog ${KN(rec).toLowerCase()} ${rec.mw} MW i ${rec.host}${rec.fab?' (som skulle ersätta fabrik '+rec.fab+')':''}.`;
   const nm=id=>sname(id), ln=c=>`${nm(c.a)}–${nm(c.b)}`;
-  let t=`Förra beslutet: godkände ${KN(rec).toLowerCase()} ${rec.mw} MW i ${nm(rec.node)}${rec.swap?', som ersatte fabrik '+rec.swap+' (nedlagd)':''}.`;
+  let t=`Förra beslutet: godkände ${KN(rec).toLowerCase()} ${rec.mw} MW i ${nm(rec.node)}${rec.swap?', som ersatte fabrik '+rec.swap+' (nedlagd)':''}.${rec.queue?` Nätet klarar den inte idag, så den läggs på kö och ansluts så snart nätet klarar den (senast ${2026+rec.until}).`:''}`;
   if(rec.measure==='up') t+=` Elnätet var överbelastat, så ni spänningshöjde ${rec.changes.length?rec.changes.map(c=>`${ln(c)} från ${c.kvFrom} till ${c.kvTo} kV (${c.from} till ${c.to} MW)`).join(', '):'inget, eftersom den begränsande ledningen inte går att spänningshöja'} (${rec.years} år att bygga, klart ${2026+rec.until}).${rec.solved?'':' Det räckte inte helt, nätet är fortfarande begränsat.'}`;
   else if(rec.measure==='ht') t+=` Elnätet var överbelastat, så ni bytte till högtemperaturlinor på ${rec.changes.length?rec.changes.map(c=>`${ln(c)} (${c.from} till ${c.to} MW)`).join(', '):'inget, eftersom den begränsande ledningen redan har det'} (${rec.years} år att bygga, klart ${2026+rec.until}).${rec.solved?'':' Det räckte inte helt, nätet är fortfarande begränsat.'}`;
   else if(rec.measure==='line') t+=` Elnätet var överbelastat, så ni byggde en ny ledning ${rec.newLine?ln(rec.newLine)+' ('+rec.newLine.cap+' MW, 130 kV)':''} (${rec.years} år att bygga, klart ${2026+rec.until}).${rec.solved?'':' Det räckte inte helt, nätet är fortfarande begränsat.'}`;
@@ -1888,7 +1900,7 @@ function gameSummaryHtml(g){
   ${nyttaSummary(g.log,g.proj)}
   <div class="bact"><button class="primary" type="button" data-gact="resume">Fortsätt spelet</button><button type="button" data-gact="stop">Stäng spelet</button></div>`;
 }
-function dlyHtml(g){return ((g.wdl||[]).map(t=>`<div class="alert" role="status"><b>Förfrågan återkallad:</b> ${t}</div>`).join(''))+((g.dly&&g.dly.length)?g.dly.map(t=>`<div class="alert" role="status"><b>Tidplanen ändras:</b> ${t}</div>`).join(''):'')}
+function dlyHtml(g){return ((g.qdl||[]).map(t=>`<div class="alert" role="status"><b>Kön:</b> ${t}</div>`).join(''))+((g.wdl||[]).map(t=>`<div class="alert" role="status"><b>Förfrågan återkallad:</b> ${t}</div>`).join(''))+((g.dly&&g.dly.length)?g.dly.map(t=>`<div class="alert" role="status"><b>Tidplanen ändras:</b> ${t}</div>`).join(''):'')}
 
 /* ===== Tecknad grafik: ikoner, statusrad och infopanel ===== */
 const IK=(body,bg)=>`<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#1f2a3a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
@@ -2060,7 +2072,7 @@ function renderGame0(v){
     for(const n of VL()){const kn=n.desc||'Utanför länet'; (g2[kn]=g2[kn]||[]).push(val(after,n.id)-val(ref,n.id))}
     const own=(byId[sel].desc)||'Utanför länet', fit=avl(ref[MET[rm].key][sel])>=r.mw, queued=fit&&gamePendUntil()>g.round&&!gameFitsNow(sel,r.kind,r.mw);
     const rows=Object.keys(g2).map(kn=>({kn,d:Math.min(...g2[kn])})).sort((a,b)=>a.d-b.d);
-    h+=`<div class="gres"><b>Om den placeras i ${sname(sel)} (${own}):</b> <span class="lst ${fit?'ok':'no'}">${fit?(queued?'Klarar den när pågående åtgärder är klara':'Nätet klarar den'):'Kräver åtgärd'}</span>${fit?(queued?`<small class="help" style="display:block">Nätet är idag för svagt, men klarar ${KN(r).toLowerCase()} ${r.mw} MW när pågående nätåtgärder är klara (${2026+gamePendUntil()}). Den läggs i kö och ansluts då. Kapaciteten reserveras åt den.</small>`:''):`<small class="help" style="display:block"><b>Kräver nätåtgärd.</b> Nätet blir överbelastat om ${KN(r).toLowerCase()} ${r.mw} MW ansluts nu, och det får aldrig ske. Ni kan avslå, eller godkänna under förutsättning att en nätåtgärd som avhjälper problemet genomförs. Etableringen läggs då i kö, kapaciteten reserveras åt den och den ansluts när åtgärden är klar. När ni går vidare kan företaget avveckla sin ansökan.</small>`}<small class="help" style="display:block">Ändring i lediga MW per kommun (åt vänster förlorar, åt höger vinner)</small>${dbars(rows)}</div>`;
+    h+=`<div class="gres"><b>Om den placeras i ${sname(sel)} (${own}):</b> <span class="lst ${fit?'ok':'no'}">${fit?(queued?'Läggs på kö':'Nätet klarar den'):'Kräver åtgärd'}</span>${fit?(queued?`<small class="help" style="display:block"><b>Läggs på kö.</b> Nätet klarar inte ${KN(r).toLowerCase()} ${r.mw} MW idag, men den ryms när pågående nätåtgärder är klara (senast ${2026+gamePendUntil()}). Den läggs på kö och ansluts så snart nätet klarar den, i den ordning förfrågningarna godkänts. Kapaciteten reserveras åt den.</small>`:''):`<small class="help" style="display:block"><b>Kräver nätåtgärd.</b> Nätet blir överbelastat om ${KN(r).toLowerCase()} ${r.mw} MW ansluts nu, och det får aldrig ske. Ni kan avslå, eller godkänna under förutsättning att en nätåtgärd som avhjälper problemet genomförs. Etableringen läggs då i kö, kapaciteten reserveras åt den och den ansluts när åtgärden är klar. När ni går vidare kan företaget avveckla sin ansökan.</small>`}<small class="help" style="display:block">Ändring i lediga MW per kommun (åt vänster förlorar, åt höger vinner)</small>${dbars(rows)}</div>`;
   }
   if(g.pend){
     state.metric=rm;   /* överbelastningen gäller förfrågans eget mått */
@@ -2097,7 +2109,7 @@ $('#gamecard').addEventListener('click',e=>{
   const pj=e.target.closest('[data-gproj]'); if(pj){const [k,n]=pj.dataset.gproj.split(':'); gameProject(k,n); render(); return}
   const a=e.target.closest('[data-gact]'); if(!a) return;
   const act=a.dataset.gact;
-  if(act==='undo') gameUndo(); else if(act==='save') gameSave(); else if(act==='load') $('#gamefile').click(); else if(act==='start') gameStart(); else if(act==='end'){const g=state.game; if(g&&g.round<=gTot()){g.summ=true; render()} else gameEnd()} else if(act==='stop') gameEnd(); else if(act==='resume'){state.game.summ=false; render()} else if(act==='defer') gameDefer(); else if(act==='ok') gameDecide(true); else if(act==='no') gameDecide(false); else if(act==='up') gameDecide(true,'up'); else if(act==='ht') gameDecide(true,'ht'); else if(act==='line') gameDecide(true,'line'); else if(act==='more'){const g=state.game; g.total=GAME_MAX; g.last=null; gameWithdraw(); gameDelays(); gameNext(); render()} else if(act==='next'){const g=state.game; g.quiet+=g.cur==='none'?1:0; if(g.cur!=='after') g.last=null; g.round++; g.dly=[]; g.undo=[]; gameActivate(g); gameGrow(g); if(g.round<=gTot()){gameWithdraw(); gameDelays(); gameNext()} else state.sel=null; render()} else if(act==='back'){state.game.pend=null;render()}
+  if(act==='undo') gameUndo(); else if(act==='save') gameSave(); else if(act==='load') $('#gamefile').click(); else if(act==='start') gameStart(); else if(act==='end'){const g=state.game; if(g&&g.round<=gTot()){g.summ=true; render()} else gameEnd()} else if(act==='stop') gameEnd(); else if(act==='resume'){state.game.summ=false; render()} else if(act==='defer') gameDefer(); else if(act==='ok') gameDecide(true); else if(act==='no') gameDecide(false); else if(act==='up') gameDecide(true,'up'); else if(act==='ht') gameDecide(true,'ht'); else if(act==='line') gameDecide(true,'line'); else if(act==='more'){const g=state.game; g.total=GAME_MAX; g.last=null; gameWithdraw(); gameConnectQueue(); gameDelays(); gameNext(); render()} else if(act==='next'){const g=state.game; g.quiet+=g.cur==='none'?1:0; if(g.cur!=='after') g.last=null; g.round++; g.dly=[]; g.undo=[]; gameActivate(g); gameGrow(g); if(g.round<=gTot()){gameWithdraw(); gameDelays(); gameNext()} else state.sel=null; render()} else if(act==='back'){state.game.pend=null;render()}
 });
 
 /* ---------- action bar ---------- */
