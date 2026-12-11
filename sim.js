@@ -179,7 +179,7 @@ function compute(placed,mode,hour,crit,net){
   }
   for(const id of net.iso0){availU[id]=0;availI[id]=0;bindU[id]=bindI[id]=null}
   const lres=lines.map((l,i)=>({flow:worst[i].abs,signed:worst[i].signed,out:worst[i].out,h:worst[i].h,util:worst[i].abs/l.cap,cap:l.cap,series:series[i]}));
-  return {lines:lres,availU,availI,bindU,bindI,load,gen,iso:net.iso0,present:net.present};
+  return {lines:lres,availU,availI,bindU,bindI,load,gen,iso:net.iso0,present:net.present,net};
 }
 const avl = v=>Math.max(0,Math.floor(v+1e-6));
 function metrics(res){
