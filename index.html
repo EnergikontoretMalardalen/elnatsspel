@@ -508,7 +508,7 @@ body.pal #gamecard .gend{margin-top:auto;padding-top:14px}
       <li><b>Färger:</b> <span class="sw ok"></span>20 MW eller mer, <span class="sw warn"></span>1–19 MW, <span class="sw bad"></span>0 MW. En station som inte når stamnätet visas som <i>Ej ansluten</i> med 0 MW.</li>
       <li><b>Röd eller grön siffra</b> bredvid: förändring jämfört med utan era laster och produktioner.</li>
       <li><b>MW-rutor på ledningar</b> (till exempel 86/110): flöde i värsta fall / ledningens kapacitet. Grön är lugnt, gul över 80 %, röd överbelastad.</li>
-      <li><b>Blå linjer</b> visar vägarna den senast tillkomna effekten tar. Tjockare linje betyder större andel.</li>
+      <li><b>Blå linjer</b> visar vägarna den senast tillkomna effekten tar (i spelet: den förfrågan ni prövar). Tjockare linje betyder större andel.</li>
       <li><b>Små symboler vid en station</b> är last (orange) eller produktion (grön), med effekten i MW under. <b>Grå och svaga</b> symboler och ledningar är under byggnad och blir färdiga efter 3 eller 8 år.</li>
     </ul>
 
@@ -927,7 +927,8 @@ function renderDiagram(v){
   if(PALON()) s+=flowArrowsSvg(cur);
   if(ws()&&state.game&&state.game.pend&&state.game.req){const pn=state.game.pend.node, t=gameStrongNode(pn); if(t) s+=`<path class="wire gprev" d="${wirePath({a:pn,b:t.id})}"><title>Föreslagen ny ledning till ${sname(t.id)}</title></path>`}
   if(ws()&&state.game) state.add.filter(a=>gPend(a.until)).forEach(a=>{s+=`<path class="wire gpend" d="${wirePath(a)}"><title>Ny ledning under byggnad, klar ${2026+a.until}</title></path>`});
-  const lastC=v.consumers[v.consumers.length-1];
+  let lastC=v.consumers[v.consumers.length-1];
+  if(state.game&&lastC&&lastC.id!==0) lastC=null;   /* i spelet visas blå linjer bara för förfrågan som prövas, inte för en etablering som redan är godkänd */
   let anyShare=false;
   if(lastC){
     const pt=ptdfOf(lastC.node,-1);
