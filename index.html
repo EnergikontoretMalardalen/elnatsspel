@@ -557,9 +557,9 @@ body.pal #gamecard .gend{margin-top:auto;padding-top:14px}
     <p>Siffran för ledig kapacitet och ledningsbelastningen är ett DC-lastflöde: effekten delar sig efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. <i>Simulera nu</i> räknar i stället AC-flöde med Newton-Raphson. Förfrågningar, konkurser och namn slumpas, och väntetiderna 3 och 8 år är påhittade. Kostnader, tillstånd och markintrång ingår inte. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät.</p>
   </div>
 </dialog>
-<script src="map.js?v=20270169"></script>
-<script src="sim.js?v=20270169"></script>
-<script src="shp.js?v=20270169"></script>
+<script src="map.js?v=20270170"></script>
+<script src="sim.js?v=20270170"></script>
+<script src="shp.js?v=20270170"></script>
 <script>
 
 /* namn på en förfrågan/etablering: fabriker har en undertyp (r.sub), t.ex. Läkemedelsindustri */
@@ -1350,7 +1350,7 @@ function gameRandReq(host){
 /* samhällsnytta av en etablering, 0–5 per dimension (negativt = förlust): arbetstillfällen, tillväxt och bostäder, klimat. Fast tabell per typ och storlek, ingen slump. */
 const NYTTA_DIM=[{k:'j',nm:'Arbetstillfällen och tillväxt',c:'#2955d9'},{k:'k',nm:'Klimat',c:'#2e8b57'},{k:'n',nm:'Närmiljö',c:'#1d8fa3'}];
 /* nytta per etablering och storlek (MW): [arbetstillfällen och tillväxt, klimat, närmiljö], −5 till +5 */
-const NYTTA_TAB={dc:{40:[1,-1,-1],60:[1,-1,-1],80:[1,-1,-1]},batt:{30:[3,2,-2],50:[4,3,-2],70:[5,4,-3]},h2:{40:[2,3,-1],60:[3,5,-1]},ladd:{15:[2,2,-1],25:[2,3,-1],35:[2,4,-1]},vind:{40:[1,4,-2],60:[1,5,-3],90:[1,5,-4]}};
+const NYTTA_TAB={dc:{40:[1,-1,-1],60:[1,-1,-1],80:[1,-1,-1],100:[1,-1,-1]},batt:{30:[3,2,-2],50:[4,3,-2],70:[5,4,-3]},h2:{40:[2,3,-1],60:[3,5,-1]},ladd:{15:[2,2,-1],25:[2,3,-1],35:[2,4,-1]},vind:{40:[1,4,-2],60:[1,5,-3],90:[1,5,-4]}};
 const NYTTA_SWAP=[-2,0,0];   /* datacenter som tar över en fabrik */
 /* nätåtgärder: närmiljön påverkas mycket av en ny ledning och lite av en spänningshöjning */
 const NYTTA_ATG={line:[1,0,-5],up:[1,0,-1],ht:[0,0,0]};
@@ -1599,6 +1599,7 @@ const gameFixed=r=>!!(r&&!r.swap&&KINDS[r.kind].fixed);
 const gameHostSts=r=>{const k=gameKommuner(); return k[r.host]||[]};
 function gameSetReq(i){const g=state.game, r=g.reqs[i]; g.req=r; g.pend=null; state.sel=gameFixed(r)&&gameHostSts(r).length===1?gameHostSts(r)[0]:null;   /* vid byte styrs stationen av fabriken */ state.kind=r.kind; state.mw=r.mw; state.flex=false; state.metric='U'}
 const GAME_REQYRS=4;
+const GAME_DC_ROUND=2, GAME_DC_MW=100;   /* år 2028: verkligt case, datacenter på 100 MW */
 function gameNext(){
   const g=state.game, km=Object.keys(gameKommuner()).sort((a,b)=>a.localeCompare(b)); if(!km.length) return;
   g.req=null; g.evt=null; state.sel=null;
@@ -1616,6 +1617,8 @@ function gameNext(){
     if(g.round>=2&&km.length>1&&RNG()<GAME_COMP){
       const h2=rnd(km.filter(k=>k!==host)); {const q2=gameRandReq(h2); g.reqs.push({...q2,from:gameSrc(q2)})}
     }
+    /* 2028 (omgång 2) är alltid ett verkligt case: ett datacenter på 100 MW (ersätter den slumpade förfrågan, även ett byte) */
+    if(g.round===GAME_DC_ROUND){const q0={kind:'dc',mw:GAME_DC_MW,host}; g.reqs[0]={...q0,from:gameSrc(q0)}}
     if(g.reqs.length>1) g.reqs.forEach(q=>q.comp=true);
     gameSetReq(0);
   } else g.reqs=[];
