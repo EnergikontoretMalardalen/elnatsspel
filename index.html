@@ -557,9 +557,9 @@ body.pal #gamecard .gend{margin-top:auto;padding-top:14px}
     <p>Siffran för ledig kapacitet och ledningsbelastningen är ett DC-lastflöde: effekten delar sig efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. <i>Simulera nu</i> räknar i stället AC-flöde med Newton-Raphson. Förfrågningar, konkurser och namn slumpas, och väntetiderna 3 och 8 år är påhittade. Kostnader, tillstånd och markintrång ingår inte. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät.</p>
   </div>
 </dialog>
-<script src="map.js?v=20270165"></script>
-<script src="sim.js?v=20270165"></script>
-<script src="shp.js?v=20270165"></script>
+<script src="map.js?v=20270166"></script>
+<script src="sim.js?v=20270166"></script>
+<script src="shp.js?v=20270166"></script>
 <script>
 
 /* namn på en förfrågan/etablering: fabriker har en undertyp (r.sub), t.ex. Läkemedelsindustri */
@@ -1553,7 +1553,15 @@ function capChart(g){
   const xt=a.map((x,i)=>i%2===0||a.length<9?`<text x="${X(i)}" y="${H-6}" text-anchor="middle" font-size="9" fill="#555">${String(2026+x.round).slice(2)}</text>`:'').join('');
   return `<div class="nsum"><b>Ledig kapacitet per kommun</b> <small class="help">(MW för förbrukning, bästa station i kommunen, vid årets början)</small><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ledig kapacitet per kommun och år" style="width:100%;max-width:600px;display:block">${yt}${lines}${xt}</svg><small class="help">Streckad orange linje: 20 MW. Röd linje: 0 MW, ingen ledig kapacitet kvar.</small></div>`;
 }
-const GAME_SRC=['Ett utländskt bolag','Ett lokalt industriföretag','En energikoncern','Ett logistikföretag','Ett nystartat teknikbolag','Ett kommunalt bolag'];
+/* vem som skickar förfrågan beror på typen, så att avsändare och etablering stämmer ihop */
+const GAME_SRC={
+  dc:['Ett utländskt bolag','Ett nystartat teknikbolag','Ett molntjänstbolag','Ett kommunalt bolag'],
+  batt:['Ett utländskt bolag','Ett lokalt industriföretag','En industrikoncern','Ett nystartat teknikbolag'],
+  h2:['Ett nystartat teknikbolag','En energikoncern','Ett utländskt bolag','Ett kommunalt bolag'],
+  ladd:['Ett logistikföretag','Ett utländskt bolag','Ett lokalt handelsföretag','En transportkoncern'],
+  vind:['En energikoncern','Ett utländskt bolag','Ett kommunalt bolag','Ett nystartat energibolag']
+};
+const gameSrc=q=>rnd(GAME_SRC[q.kind]||GAME_SRC.batt);
 /* Fördefinierad ordning: allt slumpat i spelet dras ur en slumpgenerator som seedas per år (seed + årtal + del).
    Alla grupper och alla omgångar får därför samma förfrågningar i samma ordning, oavsett vad som beslutats tidigare.
    Annan ordning: lägg till ?ordning=N i adressen. */
@@ -1600,11 +1608,11 @@ function gameNext(){
     const last=g.lastHost||null;
     const host=rnd(km.length>1?km.filter(k=>k!==last):km), rq=gameRandReq(host);
     const sw=RNG()<GAME_SWAP?withRng(gameRng(g,5),()=>gameSwapReq(host)):null; g.lastHost=host;
-    g.reqs=[sw||{...rq,from:rnd(GAME_SRC)}];
+    g.reqs=[sw||{...rq,from:gameSrc(rq)}];
     /* ibland kommer en andra förfrågan samma år (från ett steg 2): då konkurrerar de om samma kapacitet */
     RNG=gameRng(g,4);
     if(g.round>=2&&km.length>1&&RNG()<GAME_COMP){
-      const h2=rnd(km.filter(k=>k!==host)); g.reqs.push({...gameRandReq(h2),from:rnd(GAME_SRC)});
+      const h2=rnd(km.filter(k=>k!==host)); {const q2=gameRandReq(h2); g.reqs.push({...q2,from:gameSrc(q2)})}
     }
     if(g.reqs.length>1) g.reqs.forEach(q=>q.comp=true);
     gameSetReq(0);
