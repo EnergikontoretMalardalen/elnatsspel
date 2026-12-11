@@ -290,6 +290,7 @@ dialog#help[open]{display:flex;flex-direction:column}
 .hacts small{font-family:var(--f-head);font-weight:700;font-size:12px;color:var(--cl)}
 .hacts .yr{padding:1px 8px;border-radius:10px;border:2px solid var(--cl);background:#fff}.hacts .yr.used{background:#ffcc2e}
 .rbadge{display:flex;align-items:center;gap:12px;margin:6px 0 8px;padding:8px 12px;border:3px solid var(--cl);border-radius:18px;box-shadow:0 3px 0 var(--cl);background:var(--kbg,#e8f0ff)}
+.rbadge.drg{cursor:grab;touch-action:none;user-select:none}.rbadge.drg:active{cursor:grabbing}
 .rbadge .kic{flex:none;width:58px;height:58px;border-radius:50%;border:3px solid var(--cl);background:#fff;display:grid;place-items:center}
 .rbadge .kic svg{width:42px;height:42px}
 .rbadge b{display:block;font-family:var(--f-head);font-weight:800;font-size:30px;line-height:1;color:var(--cl)}
@@ -560,9 +561,9 @@ body.pal #gamecard .gend{margin-top:auto;padding-top:14px}
     <p>Siffran för ledig kapacitet och ledningsbelastningen är ett DC-lastflöde: effekten delar sig efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. <i>Simulera nu</i> räknar i stället AC-flöde med Newton-Raphson. Förfrågningar, konkurser och namn slumpas, och väntetiderna 3 och 8 år är påhittade. Kostnader, tillstånd och markintrång ingår inte. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät.</p>
   </div>
 </dialog>
-<script src="map.js?v=20270176"></script>
-<script src="sim.js?v=20270176"></script>
-<script src="shp.js?v=20270176"></script>
+<script src="map.js?v=20270178"></script>
+<script src="sim.js?v=20270178"></script>
+<script src="shp.js?v=20270178"></script>
 <script>
 
 /* namn på en förfrågan/etablering: fabriker har en undertyp (r.sub), t.ex. Läkemedelsindustri */
@@ -760,6 +761,14 @@ function bindTxt(b){
   if(b.out>=0&&b.line===b.out) return `${LINES[b.out].label}: det finns ingen reservväg när den är ur drift`;
   return `${LINES[b.line].label}${b.out>=0?` när ${LINES[b.out].label} är ur drift`:''}, klockan ${hh(b.h)}`;
 }
+/* en station "klarar inte belastningen" om extra last (eller produktion) där skulle öka en överbelastad ledning med minst 10 % av tillskottet; övriga stationer med 0 MW ledigt har bara en försumbar andel på ledningen */
+function stnBlocked(cur,id){
+  const sc=cur.net&&cur.net.scen, ix=IDX[id]; if(!sc||ix==null) return true;
+  const dir=state.metric==='I'?-1:1;
+  for(let l=0;l<cur.lines.length;l++){const r=cur.lines[l]; if(r.flow<=r.cap+0.05) continue;
+    const s=sc.find(q=>q.out===r.out)||sc[0], p=((s.PT[ix]||[])[l]||0)*dir*(r.signed<0?-1:1); if(p>=0.1) return true}
+  return false;
+}
 const thr = v=>v>=20?'ok':(v>=1?'warn':'bad');
 const val = (res,id)=>avl(res[MET[state.metric].key][id]);
 const gname = id=>byId[id]?byId[id].name:stName(id);
@@ -946,7 +955,7 @@ function renderDiagram(v){
     for(const g of []){const gb=L[g.id]; s+=`<g class="station rst" data-station="${g.id}" tabindex="0" role="button" aria-label="${sname(g.id)}"><title>${sname(g.id)} (knutpunkt utan last)</title><rect class="box" x="${gb.x}" y="${gb.y}" width="${gb.w}" height="${gb.h}" rx="3"/></g>`}
   }else s+=`<g><rect class="box" x="${L.G.x}" y="${L.G.y}" width="${L.G.w}" height="${L.G.h}" rx="4"/><text x="${L.G.x+L.G.w/2}" y="${L.G.y+22}" text-anchor="middle" font-size="13" font-weight="600">Stamnätet</text></g>`;
   for(const n of VL()){
-    const b=L[n.id], vv=val(cur,n.id), bv=val(base,n.id), d=vv-bv, tcls=thr(vv), iso=ws()&&cur.iso.includes(n.id), ovl=ws()&&!!state.game&&cur.lines.some(q=>q.flow>q.cap+0.05);
+    const b=L[n.id], vv=val(cur,n.id), bv=val(base,n.id), d=vv-bv, tcls0=thr(vv), iso=ws()&&cur.iso.includes(n.id), ovl=ws()&&!!state.game&&cur.lines.some(q=>q.flow>q.cap+0.05), blk=ovl&&vv===0&&stnBlocked(cur,n.id), tcls=(ovl&&vv===0&&!blk)?'warn':tcls0;
     if(n.r){
       const g=stObj(n.id), bl=LBL[n.id]||{x:b.x-24,y:b.y-30,w:118,h:46}, lx=Math.max(bl.x,Math.min(g.x,bl.x+bl.w)), ly=Math.max(bl.y,Math.min(g.y,bl.y+bl.h)), nr=n.id.slice(1), kn=n.desc||'', tg=[...new Set(((state.kn[n.id]&&state.kn[n.id].gen)||[]).map(x=>KINDS[x.kind].short))];
       const list2=kids[n.id]||[], sum2=list2.reduce((x,p)=>x+p.mw,0), newT=(list2.length&&!PALON())?(list2.length===1?`+${sum2} ${KINDS[list2[0].kind].short}`:`+${sum2} MW`):'', tw2=Math.max(56,newT.length*8.4+16);
@@ -956,7 +965,7 @@ function renderDiagram(v){
         <line class="lead" x1="${g.x}" y1="${g.y}" x2="${lx}" y2="${ly}"/><rect class="box" x="${bl.x}" y="${bl.y}" width="${bl.w}" height="${bl.h}" rx="4"/><circle class="box dot" cx="${g.x}" cy="${g.y}" r="8"/>
         <text x="${bl.x+7}" y="${bl.y+15}" font-size="13" font-weight="700">${(byId[n.id].sh||'Stn '+nr).replace(/&/g,'&amp;')}</text>
         ${(!iso&&ws()&&state.game&&matchMedia('(min-width:900px)').matches)?`<rect class="mbt" x="${bl.x+bl.w-46}" y="${bl.y+bl.h-17}" width="40" height="9" rx="3"/><rect class="mb-${tcls}" x="${bl.x+bl.w-46}" y="${bl.y+bl.h-17}" width="${Math.max(1,40*Math.max(0,Math.min(1,vv/100)))}" height="9" rx="3"/>`:''}
-        ${iso?`<text class="mono avail-num n-bad" x="${bl.x+7}" y="${bl.y+35}" style="font-size:13px">Ej ansluten</text>`:`<text class="mono avail-num n-${tcls}" x="${bl.x+7}" y="${bl.y+38}" style="font-size:${ovl&&vv===0?15:23}px">${ovl&&vv===0?'Åtgärd krävs':vv}</text>${d!==0?`<text class="mono ${d<0?'lost':'gain'}" x="${bl.x+bl.w-6}" y="${bl.y+15}" text-anchor="end" font-size="13" font-weight="700">${sg(d)}</text>`:''}`}
+        ${iso?`<text class="mono avail-num n-bad" x="${bl.x+7}" y="${bl.y+35}" style="font-size:13px">Ej ansluten</text>`:`<text class="mono avail-num n-${tcls}" x="${bl.x+7}" y="${bl.y+38}" style="font-size:${blk?15:23}px">${blk?'Åtgärd krävs':vv}</text>${d!==0?`<text class="mono ${d<0?'lost':'gain'}" x="${bl.x+bl.w-6}" y="${bl.y+15}" text-anchor="end" font-size="13" font-weight="700">${sg(d)}</text>`:''}`}
         ${newT?`<g class="tag new"><rect x="${bl.x}" y="${bl.y-19}" width="${tw2}" height="22" rx="4"/><text x="${bl.x+tw2/2}" y="${bl.y-3}" text-anchor="middle" font-size="14" font-weight="700">${newT}</text></g>`:''}
         ${mine2?`<g class="tag"><rect x="${bl.x+bl.w-40}" y="${bl.y-19}" width="40" height="22" rx="4"/><text x="${bl.x+bl.w-20}" y="${bl.y-3}" text-anchor="middle" font-size="14" font-weight="700">Er</text></g>`:''}
       </g>`;
@@ -1611,8 +1620,8 @@ function gameNext(){
   g.req=null; g.evt=null; state.sel=null;
   RNG=gameRng(g,1);
   /* varje år: slumpa inget / ny förfrågan / konkurs (de första åren, 2027–2030, alltid förfrågan så att det finns tid för ledningsåtgärder) */
-  const r=RNG(); let type=g.round<=GAME_REQYRS?'req':r<0.3?'none':r<0.8?'req':'bk';
-  if(type==='bk'&&!withRng(gameRng(g,2),gameBankrupt)) type='req';
+  const r=RNG(); let type='req';   /* varje år kommer minst en förfrågan; en konkurs (efter 2030) kommer utöver den */
+  if(g.round>GAME_REQYRS&&r>=0.8) withRng(gameRng(g,2),gameBankrupt);
   if(type==='req'){
     const last=g.lastHost||null;
     const host=rnd(km.length>1?km.filter(k=>k!==last):km), rq=gameRandReq(host);
@@ -2086,7 +2095,7 @@ function renderGame0(v){
     return;
   }
   const r=g.req, k=KINDS[r.kind], ref=gameRef(), sel=state.sel, rm=isGen(r.kind)?'I':'U', vm=state.metric;
-  let h=undoHtml(g)+dlyHtml(g)+growHtml(g)+warnHtml(g)+(g.evt?`<div class="alert" role="status"><b>Händelse:</b> ${g.evt.text}</div>`:'')+`<div class="greq"><small>År ${2026+g.round} · steg ${g.round} av ${gTot()} · ny förfrågan${(g.reqs||[]).length>1?' (1 av 2)':g.reqs&&g.reqs.length===1&&r.comp?' (2 av 2)':''}</small><div class="rbadge" style="--kbg:${KIND_COL[r.kind]||'#e8f0ff'}"><span class="kic">${kindIcon(r.kind)}</span><span><b>${r.mw} MW</b><span>${KN(r)}${r.swap?' (tar över en fabrik)':''}</span></span></div><div class="headline" style="font-size:17px;margin:2px 0">${r.host}: ${r.from} ${r.swap?`vill köpa ${r.mw} MW genom att lägga ned fabrik ${r.swap.fab} och ta över deras abonnemang`:`vill ${isGen(r.kind)?'ansluta':'etablera'} ${artOf(r)} på ${r.mw} MW`}</div>${nyttaBars(gameNytta(r.kind,r.mw,!!r.swap))}<small>${r.swap?`Fabriken är en del av kommunlasten i ${sname(r.swap.node)}. Datacentret får samma anslutningspunkt, så stationen väljs inte. Datacentret har jämn last dygnet runt, fabriken följer vanlig kommunlast.`:`${k.desc}.`} ${r.swap?'':`Det är ${isGen(r.kind)?'produktion, så det som räknas är hur mycket produktion nätet tar emot':'förbrukning, så det som räknas är hur mycket last nätet klarar'}.`}</small></div>${score}
+  let h=undoHtml(g)+dlyHtml(g)+growHtml(g)+warnHtml(g)+(g.evt?`<div class="alert" role="status"><b>Händelse:</b> ${g.evt.text}</div>`:'')+`<div class="greq"><small>År ${2026+g.round} · steg ${g.round} av ${gTot()} · ny förfrågan${(g.reqs||[]).length>1?' (1 av 2)':g.reqs&&g.reqs.length===1&&r.comp?' (2 av 2)':''}</small><div class="rbadge drg" title="Dra ikonen till en station på kartan" style="--kbg:${KIND_COL[r.kind]||'#e8f0ff'}"><span class="kic">${kindIcon(r.kind)}</span><span><b>${r.mw} MW</b><span>${KN(r)}${r.swap?' (tar över en fabrik)':''}</span></span></div><div class="headline" style="font-size:17px;margin:2px 0">${r.host}: ${r.from} ${r.swap?`vill köpa ${r.mw} MW genom att lägga ned fabrik ${r.swap.fab} och ta över deras abonnemang`:`vill ${isGen(r.kind)?'ansluta':'etablera'} ${artOf(r)} på ${r.mw} MW`}</div>${nyttaBars(gameNytta(r.kind,r.mw,!!r.swap))}<small>${r.swap?`Fabriken är en del av kommunlasten i ${sname(r.swap.node)}. Datacentret får samma anslutningspunkt, så stationen väljs inte. Datacentret har jämn last dygnet runt, fabriken följer vanlig kommunlast.`:`${k.desc}.`} ${r.swap?'':`Det är ${isGen(r.kind)?'produktion, så det som räknas är hur mycket produktion nätet tar emot':'förbrukning, så det som räknas är hur mycket last nätet klarar'}.`}</small></div>${score}
     ${gamePendHtml()}${(g.reqs||[]).length>1?`<div class="alert" role="status"><b>Två förfrågningar kom samma år.</b> Kapaciteten kanske inte räcker till båda, så den ni godkänner först tar plats från den andra. Prata med varandra och välj vilken ni behandlar först:</div><div class="bact">${g.reqs.map((q,i)=>`<button type="button" data-gpick="${i}" aria-pressed="${g.req===q}" class="${g.req===q?'primary':''}">${q.host}: ${KN(q).toLowerCase()} ${q.mw} MW</button>`).join('')}</div>`:r.comp?`<p class="help">Den andra förfrågningen samma år. Kapaciteten räknas efter ert förra beslut.</p>`:''}<p class="help">${gameFixed(r)?`${KN(r)} går inte att flytta till en annan kommun. Välj station i ${r.host} eller avslå. Siffran är lediga MW i stationen just nu.`:`Prata med grannkommunerna och välj sedan station. Ni kan godkänna den i ${r.host}, föreslå en annan kommun (${KN(r).toLowerCase()} går att flytta) eller avslå. Siffran är lediga MW i stationen just nu. I den valda stationen visas också vad som är ledigt efter att förfrågan godkänts, och kartan visar samma läge efter godkännande.`}</p><div class="gst">`;
   if(vm!==rm) h+=`<div class="gmet"><small>Förfrågan gäller ${rm==='I'?'produktion':'förbrukning'}, men siffrorna visar ${vm==='I'?'produktion':'förbrukning'} (byt med knappen uppe till höger på kartan). Beslutet och färgerna räknas på förfrågans mått.</small></div>`;
   if(!r.swap) h+=Object.keys(kk).sort((a,b)=>a.localeCompare(b)).map(km=>`<div class="gk"><b>${km}${km===r.host?' (förfrågan kom hit)':''}</b>${kk[km].map(id=>{const a=val(ref,id); return `<button type="button" data-gsel="${id}" ${gameFixed(r)&&km!==r.host?'disabled title="Går inte att flytta till en annan kommun"':''} aria-pressed="${sel===id}" class="${gameFixed(r)&&km!==r.host?'off':''} ${(()=>{const q=avl(ref[MET[rm].key][id]); return q>=r.mw?'ok':q>0?'warn':'bad'})()}">${sname(id)}<small>${a} MW ledigt${sel===id&&!r.swap?` → ${(()=>{const af=compute([...state.placed,{kind:r.kind,mw:r.mw,flex:false,node:id,id:0}],state.mode,state.hour,state.crit,gameNet()); return val(af,id)})()} efter`:''}</small></button>`}).join('')}</div>`).join('')+`</div>`; else h+='</div>';
@@ -2135,6 +2144,25 @@ function gameLoad(text){
 }
 function alert_(m){const b=$('#gamebody'); if(b) b.insertAdjacentHTML('afterbegin',`<p class="alert" role="alert">${m}</p>`)}
 $('#gamefile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>gameLoad(String(r.result)); r.readAsText(f); e.target.value=''});
+/* dra förfrågans ikon till en station på kartan (samma som att klicka på stationen) */
+let icoDrag=null;
+$('#gamecard').addEventListener('pointerdown',e=>{
+  const b=e.target.closest('.rbadge.drg'); if(!b||(e.button!==undefined&&e.button>0)||!state.game||!state.game.req) return;
+  icoDrag={b,sx:e.clientX,sy:e.clientY,moved:false,gh:null}; e.preventDefault();
+});
+window.addEventListener('pointermove',e=>{
+  const d=icoDrag; if(!d) return;
+  if(!d.moved){if(Math.abs(e.clientX-d.sx)+Math.abs(e.clientY-d.sy)<=6) return; d.moved=true; const k=d.b.querySelector('.kic'); d.gh=k.cloneNode(true); d.gh.style.cssText='position:fixed;z-index:99;pointer-events:none;opacity:.85;transform:translate(-50%,-50%)'; document.body.appendChild(d.gh)}
+  d.gh.style.left=e.clientX+'px'; d.gh.style.top=e.clientY+'px'; const to=nodeAt(e); setHot(to&&to[0]==='R'?to:null);
+});
+function icoUp(e,cancel){
+  const d=icoDrag; if(!d) return; icoDrag=null; if(d.gh) d.gh.remove(); setHot(null); if(!d.moved||cancel) return;
+  justDragged=true; setTimeout(()=>{justDragged=false},0);
+  const g=state.game, r=g&&g.req, id=nodeAt(e); if(!r||!id||id[0]!=='R'||!stObj(id)||!isLoadR(stObj(id))||NET.iso0.includes(id)) return;
+  if(gameFixed(r)&&!(gameHostSts(r)||[]).includes(id)) return;   /* fabriken går inte att flytta till en annan kommun */
+  g.pend=null; state.sel=id; render();
+}
+window.addEventListener('pointerup',e=>icoUp(e,false)); window.addEventListener('pointercancel',e=>icoUp(e,true));
 $('#gamecard').addEventListener('click',e=>{
   const s=e.target.closest('[data-gsel]'); if(s&&s.disabled) return; if(s){if(state.game)state.game.pend=null; state.sel=state.sel===s.dataset.gsel?null:s.dataset.gsel; render(); return}
   const pk=e.target.closest('[data-gpick]'); if(pk){const g=state.game; if(g&&g.reqs&&g.reqs.length>1){gameSetReq(+pk.dataset.gpick); render()} return}
