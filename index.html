@@ -557,9 +557,9 @@ body.pal #gamecard .gend{margin-top:auto;padding-top:14px}
     <p>Siffran för ledig kapacitet och ledningsbelastningen är ett DC-lastflöde: effekten delar sig efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. <i>Simulera nu</i> räknar i stället AC-flöde med Newton-Raphson. Förfrågningar, konkurser och namn slumpas, och väntetiderna 3 och 8 år är påhittade. Kostnader, tillstånd och markintrång ingår inte. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät.</p>
   </div>
 </dialog>
-<script src="map.js?v=20270170"></script>
-<script src="sim.js?v=20270170"></script>
-<script src="shp.js?v=20270170"></script>
+<script src="map.js?v=20270171"></script>
+<script src="sim.js?v=20270171"></script>
+<script src="shp.js?v=20270171"></script>
 <script>
 
 /* namn på en förfrågan/etablering: fabriker har en undertyp (r.sub), t.ex. Läkemedelsindustri */
@@ -1599,7 +1599,7 @@ const gameFixed=r=>!!(r&&!r.swap&&KINDS[r.kind].fixed);
 const gameHostSts=r=>{const k=gameKommuner(); return k[r.host]||[]};
 function gameSetReq(i){const g=state.game, r=g.reqs[i]; g.req=r; g.pend=null; state.sel=gameFixed(r)&&gameHostSts(r).length===1?gameHostSts(r)[0]:null;   /* vid byte styrs stationen av fabriken */ state.kind=r.kind; state.mw=r.mw; state.flex=false; state.metric='U'}
 const GAME_REQYRS=4;
-const GAME_DC_ROUND=2, GAME_DC_MW=100;   /* år 2028: verkligt case, datacenter på 100 MW */
+const GAME_DC_ROUND=2, GAME_DC_MW=100, GAME_DC_HOST='Enköping';   /* år 2028: verkligt case, datacenter på 100 MW */
 function gameNext(){
   const g=state.game, km=Object.keys(gameKommuner()).sort((a,b)=>a.localeCompare(b)); if(!km.length) return;
   g.req=null; g.evt=null; state.sel=null;
@@ -1618,7 +1618,7 @@ function gameNext(){
       const h2=rnd(km.filter(k=>k!==host)); {const q2=gameRandReq(h2); g.reqs.push({...q2,from:gameSrc(q2)})}
     }
     /* 2028 (omgång 2) är alltid ett verkligt case: ett datacenter på 100 MW (ersätter den slumpade förfrågan, även ett byte) */
-    if(g.round===GAME_DC_ROUND){const q0={kind:'dc',mw:GAME_DC_MW,host}; g.reqs[0]={...q0,from:gameSrc(q0)}}
+    if(g.round===GAME_DC_ROUND){const q0={kind:'dc',mw:GAME_DC_MW,host:GAME_DC_HOST}; g.reqs[0]={...q0,from:gameSrc(q0)}}
     if(g.reqs.length>1) g.reqs.forEach(q=>q.comp=true);
     gameSetReq(0);
   } else g.reqs=[];
