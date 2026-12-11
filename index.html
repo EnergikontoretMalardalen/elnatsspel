@@ -267,6 +267,8 @@ dialog#help[open]{display:flex;flex-direction:column}
 :root{--cl:#1f2a3a}
 .hud{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;margin:0 0 14px;padding:12px 16px;background:linear-gradient(180deg,#fff8dc,#ffeeb0);border:3px solid var(--cl);border-radius:20px;box-shadow:0 5px 0 var(--cl)}
 .hud[hidden]{display:none}
+.cases{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 2px}.cases>span{font-family:var(--f-head);font-weight:700;font-size:13px;color:var(--cl)}
+.cases button{font-family:var(--f-head);font-weight:700;font-size:14px;padding:5px 14px;border-radius:12px;border:3px solid var(--cl);background:#fff;color:var(--cl);box-shadow:0 2px 0 var(--cl);cursor:pointer}.cases button.on{background:#ffcc2e}.cases button:disabled{opacity:.55;cursor:default}
 .hyear{display:flex;flex-direction:column;align-items:center;gap:6px}
 .hsign{font-family:var(--f-head);font-weight:800;font-size:30px;letter-spacing:.5px;line-height:1;color:#fff;background:#e8602c;border:3px solid var(--cl);border-radius:14px;padding:6px 14px;box-shadow:0 3px 0 var(--cl);text-shadow:0 2px 0 rgba(0,0,0,.25)}
 .hsign small{display:block;font-size:11px;letter-spacing:2px;font-weight:700;opacity:.9}
@@ -349,6 +351,7 @@ body.pal #gamecard .gend{margin-top:auto;padding-top:14px}
   </header>
 
   <div class="hud" id="gamehud" hidden></div>
+  <div class="cases" id="gamecases" hidden></div>
 
   <section class="card" aria-label="Uppdrag">
     <div class="seg" id="missionseg"></div>
@@ -557,9 +560,9 @@ body.pal #gamecard .gend{margin-top:auto;padding-top:14px}
     <p>Siffran för ledig kapacitet och ledningsbelastningen är ett DC-lastflöde: effekten delar sig efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. <i>Simulera nu</i> räknar i stället AC-flöde med Newton-Raphson. Förfrågningar, konkurser och namn slumpas, och väntetiderna 3 och 8 år är påhittade. Kostnader, tillstånd och markintrång ingår inte. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät.</p>
   </div>
 </dialog>
-<script src="map.js?v=20270171"></script>
-<script src="sim.js?v=20270171"></script>
-<script src="shp.js?v=20270171"></script>
+<script src="map.js?v=20270173"></script>
+<script src="sim.js?v=20270173"></script>
+<script src="shp.js?v=20270173"></script>
 <script>
 
 /* namn på en förfrågan/etablering: fabriker har en undertyp (r.sub), t.ex. Läkemedelsindustri */
@@ -1600,6 +1603,9 @@ const gameHostSts=r=>{const k=gameKommuner(); return k[r.host]||[]};
 function gameSetReq(i){const g=state.game, r=g.reqs[i]; g.req=r; g.pend=null; state.sel=gameFixed(r)&&gameHostSts(r).length===1?gameHostSts(r)[0]:null;   /* vid byte styrs stationen av fabriken */ state.kind=r.kind; state.mw=r.mw; state.flex=false; state.metric='U'}
 const GAME_REQYRS=4;
 const GAME_DC_ROUND=2, GAME_DC_MW=100, GAME_DC_HOST='Enköping';   /* år 2028: verkligt case, datacenter på 100 MW */
+/* fem valbara case: varje case har en egen, fast serie av förfrågningar (fast frö), så att alla på en workshop kan köra samma och jämföra. Case 1 har dessutom det verkliga datacentret i Enköping 2028. */
+const GAME_CASES=[{nm:'Case 1',seed:GAME_SEED,dc:true,t:'Datacenter på 100 MW i Enköping 2028 (verkligt case), därefter slumpade förfrågningar'},{nm:'Case 2',seed:101},{nm:'Case 3',seed:202},{nm:'Case 4',seed:303},{nm:'Case 5',seed:404}];
+const gameCase=g=>GAME_CASES[Math.max(0,Math.min(GAME_CASES.length-1,((g&&g.cs)||state.caseNo||1)-1))];
 function gameNext(){
   const g=state.game, km=Object.keys(gameKommuner()).sort((a,b)=>a.localeCompare(b)); if(!km.length) return;
   g.req=null; g.evt=null; state.sel=null;
@@ -1618,7 +1624,7 @@ function gameNext(){
       const h2=rnd(km.filter(k=>k!==host)); {const q2=gameRandReq(h2); g.reqs.push({...q2,from:gameSrc(q2)})}
     }
     /* 2028 (omgång 2) är alltid ett verkligt case: ett datacenter på 100 MW (ersätter den slumpade förfrågan, även ett byte) */
-    if(g.round===GAME_DC_ROUND){const q0={kind:'dc',mw:GAME_DC_MW,host:GAME_DC_HOST}; g.reqs[0]={...q0,from:gameSrc(q0)}}
+    if(g.round===GAME_DC_ROUND&&gameCase(g).dc){const q0={kind:'dc',mw:GAME_DC_MW,host:GAME_DC_HOST}; g.reqs[0]={...q0,from:gameSrc(q0)}; if(g.reqs[1]){const q1={kind:'vind',mw:30,host:g.reqs[1].host}; g.reqs[1]={...q1,from:gameSrc(q1)}}}   /* en vindpark på 90 MW gjorde 6 av 8 stationer röda: 30 MW */
     if(g.reqs.length>1) g.reqs.forEach(q=>q.comp=true);
     gameSetReq(0);
   } else g.reqs=[];
@@ -1712,7 +1718,7 @@ function gameDelays(){
     g.dly.push(txt); g.events=g.events||[]; g.events.push({round:g.round,text:txt});
   }
 }
-function gameStart(){state.base0=state.placed.map(p=>({...p})); state.add.forEach(a=>{delete a.until;delete a.rf;delete a.ht}); state.placed.forEach(p=>{delete p.until}); state.game={seed:GAME_SEED,round:1,log:[],req:null,last:null,pend:null,evt:null,events:[],cur:null,quiet:0,grow:[]}; gameGrowRec(state.game); gameNext(); render()}
+function gameStart(){state.base0=state.placed.map(p=>({...p})); state.add.forEach(a=>{delete a.until;delete a.rf;delete a.ht}); state.placed.forEach(p=>{delete p.until}); state.game={seed:gameCase().seed,cs:state.caseNo||1,round:1,log:[],req:null,last:null,pend:null,evt:null,events:[],cur:null,quiet:0,grow:[]}; gameGrowRec(state.game); gameNext(); render()}
 function gameEnd(){state.game=null; state.sel=null; render()}
 const gPend=u=>!!(state.game&&u&&state.game.round<u);   /* åtgärd som ännu inte är byggd: visas grå och 20 % */
 const GAME_YEARS={up:5,line:8,ht:2}, UPV={from:70,to:130,k:1.8}, HT_K=1.5;   /* högtemperaturlinor: +50 % kapacitet, 2 år, en gång per ledning */   /* tidsåtgång i år: förstärkning respektive ny ledning (förstärkningens 3 år är en gissning) */
@@ -1972,7 +1978,14 @@ function nyttaTot(log,proj){
     for(const q of (proj||[])) if(NYTTA_ATG[q.kind]) a+=NYTTA_ATG[q.kind][i]; return a});
 }
 const HUD_SCALE=10;   /* mätarens fulla stapel */
+function renderCases(){
+  const el=$('#gamecases'); if(!el) return; const g=state.game, cur=(g&&g.cs)||state.caseNo||1;
+  if(!ws()){el.hidden=true; el.innerHTML=''; return}
+  el.hidden=false;
+  el.innerHTML='<span>Välj case:</span>'+GAME_CASES.map((c,i)=>`<button type="button" data-case="${i+1}" class="${cur===i+1?'on':''}" ${g?'disabled':''} title="${g?'Avsluta spelet för att byta case':(c.t||'Fast serie av förfrågningar 2027–2040')}">${c.nm}</button>`).join('')+(g?`<span>Spelar ${gameCase(g).nm}</span>`:'');
+}
 function renderHud(){
+  renderCases();
   const el=$('#gamehud'); if(!el) return; const g=state.game;
   document.body.classList.toggle('gskin',!!ws());
   if(!ws()){el.hidden=true; el.innerHTML=''; return}
@@ -2028,6 +2041,7 @@ function renderInfo(v){
   if(!h){el.hidden=true; return}
   el.innerHTML=h; el.hidden=false;
 }
+$('#gamecases').addEventListener('click',e=>{const b=e.target.closest('[data-case]'); if(!b||b.disabled||state.game) return; state.caseNo=+b.dataset.case; renderCases()});
 $('#mapcard').addEventListener('click',e=>{
   if(!ws()) return; const t=e.target;
   if(t.closest&&t.closest('#infopanel')){
