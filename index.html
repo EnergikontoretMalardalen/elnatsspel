@@ -557,9 +557,9 @@ body.pal #gamecard .gend{margin-top:auto;padding-top:14px}
     <p>Siffran för ledig kapacitet och ledningsbelastningen är ett DC-lastflöde: effekten delar sig efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. <i>Simulera nu</i> räknar i stället AC-flöde med Newton-Raphson. Förfrågningar, konkurser och namn slumpas, och väntetiderna 3 och 8 år är påhittade. Kostnader, tillstånd och markintrång ingår inte. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät.</p>
   </div>
 </dialog>
-<script src="map.js?v=20270167"></script>
-<script src="sim.js?v=20270167"></script>
-<script src="shp.js?v=20270167"></script>
+<script src="map.js?v=20270168"></script>
+<script src="sim.js?v=20270168"></script>
+<script src="shp.js?v=20270168"></script>
 <script>
 
 /* namn på en förfrågan/etablering: fabriker har en undertyp (r.sub), t.ex. Läkemedelsindustri */
@@ -937,7 +937,7 @@ function renderDiagram(v){
   }
   if(ws()){
     for(const n of KOM){const c=MAP.stations[n.id]; s+=`<text class="klabel" x="${c.x}" y="${c.y+4}">${n.name}</text>`}
-    if(ws()&&state.game) for(const b of (state.game.gbuild||[])){const nm=GST_NM[b.kind], tt=`Ny ${nm} under byggnad, klar ${2026+b.until}`; s+=b.kind==='g'?`<g><title>${tt}</title><rect class="gbs" x="${b.x-26}" y="${b.y-10}" width="52" height="20" rx="4"/><text class="gbt" x="${b.x}" y="${b.y+4}" text-anchor="middle">klar ${2026+b.until}</text></g>`:b.kind==='x'?`<g><title>${tt}</title><rect class="gbs" x="${b.x-51}" y="${b.y-19}" width="102" height="38" rx="19"/><text class="gbt" x="${b.x}" y="${b.y+4}" text-anchor="middle">klar ${2026+b.until}</text></g>`:`<g><title>${tt}</title><circle class="gbs" cx="${b.x}" cy="${b.y}" r="8"/><text class="gbt" x="${b.x+11}" y="${b.y+4}">klar ${2026+b.until}</text></g>`}
+    if(ws()&&state.game) for(const b of (state.game.gbuild||[])){const nm=GST_NM[b.kind], tt=`Ny ${nm} under byggnad, klar ${2026+b.until}`; s+=b.kind==='g'?`<g data-pend="${b.id}"><title>${tt}</title><rect class="gbs" x="${b.x-26}" y="${b.y-10}" width="52" height="20" rx="4"/><text class="gbt" x="${b.x}" y="${b.y+4}" text-anchor="middle">klar ${2026+b.until}</text></g>`:b.kind==='x'?`<g data-pend="${b.id}"><title>${tt}</title><rect class="gbs" x="${b.x-51}" y="${b.y-19}" width="102" height="38" rx="19"/><text class="gbt" x="${b.x}" y="${b.y+4}" text-anchor="middle">klar ${2026+b.until}</text></g>`:`<g data-pend="${b.id}"><title>${tt}</title><circle class="gbs" cx="${b.x}" cy="${b.y}" r="8"/><text class="gbt" x="${b.x+11}" y="${b.y+4}">klar ${2026+b.until}</text></g>`}
     for(const g of state.ext){const gb=L[g.id]; s+=`<g class="station ext" data-station="${g.id}" tabindex="0" role="button" aria-label="Anslutning utanför länet"><title>Anslutning till grannlänets nät (antas vara ett starkt nät)</title><rect class="box" x="${gb.x}" y="${gb.y}" width="${gb.w}" height="${gb.h}" rx="13" stroke-dasharray="5 3"/><text x="${gb.x+gb.w/2}" y="${gb.y+17}" text-anchor="middle" font-size="14" font-weight="700">Utanför länet</text></g>`}
     for(const g of state.gst){const q=gstLab(g); s+=`<g class="station" data-station="${g.id}" tabindex="0" role="button" aria-label="${sname(g.id)}"><title>${sname(g.id)} (stamnätsstation)</title><rect class="box lab" x="${q.x.toFixed(1)}" y="${q.y}" width="${q.w.toFixed(1)}" height="24" rx="5" stroke-width="2.4"/><text x="${g.x}" y="${q.y+17}" text-anchor="middle" font-size="15" font-weight="800">${q.nm}</text><circle class="box dot" cx="${g.x}" cy="${g.y}" r="8" fill="#fff" stroke-width="2.6"/></g>`}
     for(const g of []){const gb=L[g.id]; s+=`<g class="station rst" data-station="${g.id}" tabindex="0" role="button" aria-label="${sname(g.id)}"><title>${sname(g.id)} (knutpunkt utan last)</title><rect class="box" x="${gb.x}" y="${gb.y}" width="${gb.w}" height="${gb.h}" rx="3"/></g>`}
@@ -1201,10 +1201,12 @@ function palLine(a,b){
   if(a===b) return false;
   if(isSl(a)&&isSl(b)){pal.msg='Stamnätet och anslutningar utanför länet kopplas inte ihop med varandra. Dra ledningen till en regionnätsstation.';return false}
   if(state.add.some(l=>(l.a===a&&l.b===b)||(l.a===b&&l.b===a))){pal.msg='Det finns redan en ledning mellan de stationerna. Välj den med Flytta/ändra för att ändra den.';return false}
-  const gm=state.game; let snap=null;
-  if(gm){ if(gameBuildLock()){pal.msg=BUILD_LOCK; return false} snap=gameSnap(gm) }
+  const gm=state.game; let snap=null, pkg=null;
+  /* en station som påbörjats i år och dess första ledning är ett gemensamt projekt: ledningen kräver inget eget årsprojekt */
+  if(gm) pkg=[a,b].map(i=>(gm.gbuild||[]).find(x=>x.id===i)).find(x=>x&&!x.linked&&(gm.proj||[]).some(p=>p.kind==='stn'&&p.node===x.id&&p.round===gm.round));
+  if(gm){ if(pkg?gameActiveN()>=GAME_MAXACT:gameBuildLock()){pal.msg=pkg?gameFullWhy(gm):BUILD_LOCK; return false} snap=gameSnap(gm) }
   const nl={id:'N'+state.nid++,a,b,cap:Math.max(1,Math.round(+pal.cap)||100),kv:Math.max(1,Math.round(+pal.kv)||70)};
-  if(gm){gm.mid=(gm.mid||0)+1; gameProjStart(gm); nl.until=gm.round+GAME_YEARS.line; nl.mid=gm.mid; (gm.proj=gm.proj||[]).push({round:gm.round,node:a,kind:'line',years:GAME_YEARS.line,mid:gm.mid,ok:true,own:true}); gamePushUndo(gm,snap,`startade ny ledning ${sname(a)}–${sname(b)}`)}
+  if(gm){gm.mid=(gm.mid||0)+1; if(pkg) pkg.linked=true; else gameProjStart(gm); nl.until=gm.round+GAME_YEARS.line; for(const i of [a,b]){const pb=(gm.gbuild||[]).find(x=>x.id===i); if(pb&&pb.until>nl.until) nl.until=pb.until} nl.mid=gm.mid; (gm.proj=gm.proj||[]).push({round:gm.round,node:a,kind:'line',years:nl.until-gm.round,mid:gm.mid,ok:true,own:true}); gamePushUndo(gm,snap,`startade ny ledning ${sname(a)}–${sname(b)}`)}
   state.add.push(nl);
   pal.msg='';return true;
 }
@@ -1226,9 +1228,9 @@ function palClick(e){
   if(state.game&&!['g','r','x','line'].includes(tool)) return;
   const u=state.game?null:t.closest('[data-unit]');
   if(u){const id=+u.dataset.unit; if(tool==='del'){state.placed=state.placed.filter(p=>p.id!==id); if(pal.sel&&pal.sel.id===id) pal.sel=null} else {pal.tool='move'; pal.sel={t:'u',id}} render(); return}
-  const st=t.closest('[data-station],[data-leaf]');
+  const st=t.closest('[data-station],[data-leaf],[data-pend]');
   if(st){
-    const id=st.dataset.station||st.dataset.leaf; if(!L[id]) return;
+    const id=st.dataset.station||st.dataset.leaf||st.dataset.pend; if(!L[id]&&!st.dataset.pend) return;
     if(tool==='del') palRemoveSt(id);
     else if(tool==='unit'){ if(id[0]==='R'&&isLoadR(stObj(id))) palAddUnit(id); else pal.msg='Last och produktion ansluts till regionnätsstationer.' }
     else if(tool==='line'){ if(!pal.from) pal.from=id; else if(pal.from===id) pal.from=null; else {palLine(pal.from,id); pal.from=null} }
@@ -1252,9 +1254,9 @@ function palClick(e){
 let palDrag=null;
 $('#diagram').addEventListener('pointerdown',e=>{
   if(!PALON()||(e.button!==undefined&&e.button>0)) return;
-  const un=e.target.closest('[data-unit]'), st=un?null:e.target.closest('[data-station],[data-leaf]');
+  const un=e.target.closest('[data-unit]'), st=un?null:e.target.closest('[data-station],[data-leaf],[data-pend]');
   if(!un&&!st) return;
-  const id=un?+un.dataset.unit:(st.dataset.station||st.dataset.leaf); if(!un&&!L[id]) return;
+  const id=un?+un.dataset.unit:(st.dataset.station||st.dataset.leaf||st.dataset.pend); if(!un&&!L[id]&&!st.dataset.pend) return;
   if(pal.tool==='del'||(state.game&&pal.tool!=='line')) return;
   const svg=$('#diagram svg'), d={u:!!un,id,svg,sx:e.clientX,sy:e.clientY,moved:false,p0:svgPt(svg,e),mode:(!un&&pal.tool==='line')?'line':'move'};
   if(d.mode==='line'){
@@ -2692,8 +2694,8 @@ window.addEventListener('pointerup',endPtr); window.addEventListener('pointercan
 function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const m=svg.getScreenCTM();return m?p.matrixTransform(m.inverse()):{x:0,y:0}}
 function nodeAt(e){
   const el=document.elementFromPoint(e.clientX,e.clientY);
-  const t=el&&el.closest?el.closest('[data-port],[data-leaf],[data-station]'):null;
-  if(t) return t.dataset.port||t.dataset.leaf||t.dataset.station;
+  const t=el&&el.closest?el.closest('[data-port],[data-leaf],[data-station],[data-pend]'):null;
+  if(t) return t.dataset.port||t.dataset.leaf||t.dataset.station||t.dataset.pend;
   /* något ovanpå stationen (till exempel en MW-ruta på en ledning) skymmer den: sök närmaste station på kartan */
   const svg=$('#diagram svg'); if(!svg) return null;
   const p=svgPt(svg,e); let best=null,bd=1e9;
@@ -2702,6 +2704,7 @@ function nodeAt(e){
     const b=L[id], cx=b.x+b.w/2, cy=b.y+b.h/2, d=Math.hypot(p.x-cx,p.y-cy), lim=id[0]==='R'?14:Math.max(b.w,b.h)/2+4;
     if(d<=lim&&d<bd){bd=d;best=id}
   }
+  if(!best&&state.game) for(const b of (state.game.gbuild||[])){ const d=Math.hypot(p.x-b.x,p.y-b.y), lim=b.kind==='x'?55:b.kind==='g'?30:14; if(d<=lim&&d<bd){bd=d;best=b.id} }   /* station under byggnad kan väljas som mål för en ledning */
   return best;
 }
 function setHot(id){
