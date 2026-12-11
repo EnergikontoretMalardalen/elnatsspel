@@ -560,9 +560,9 @@ body.pal #gamecard .gend{margin-top:auto;padding-top:14px}
     <p>Siffran för ledig kapacitet och ledningsbelastningen är ett DC-lastflöde: effekten delar sig efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. <i>Simulera nu</i> räknar i stället AC-flöde med Newton-Raphson. Förfrågningar, konkurser och namn slumpas, och väntetiderna 3 och 8 år är påhittade. Kostnader, tillstånd och markintrång ingår inte. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät.</p>
   </div>
 </dialog>
-<script src="map.js?v=20270173"></script>
-<script src="sim.js?v=20270173"></script>
-<script src="shp.js?v=20270173"></script>
+<script src="map.js?v=20270175"></script>
+<script src="sim.js?v=20270175"></script>
+<script src="shp.js?v=20270175"></script>
 <script>
 
 /* namn på en förfrågan/etablering: fabriker har en undertyp (r.sub), t.ex. Läkemedelsindustri */
@@ -1718,8 +1718,13 @@ function gameDelays(){
     g.dly.push(txt); g.events=g.events||[]; g.events.push({round:g.round,text:txt});
   }
 }
-function gameStart(){state.base0=state.placed.map(p=>({...p})); state.add.forEach(a=>{delete a.until;delete a.rf;delete a.ht}); state.placed.forEach(p=>{delete p.until}); state.game={seed:gameCase().seed,cs:state.caseNo||1,round:1,log:[],req:null,last:null,pend:null,evt:null,events:[],cur:null,quiet:0,grow:[]}; gameGrowRec(state.game); gameNext(); render()}
-function gameEnd(){state.game=null; state.sel=null; render()}
+function gameStart(){state.base0=state.placed.map(p=>({...p})); state.add.forEach(a=>{delete a.until;delete a.rf;delete a.ht}); state.placed.forEach(p=>{delete p.until}); const snap0=JSON.stringify(SAVE_KEYS.reduce((o,k)=>(o[k]=state[k],o),{}));   /* nätet som det var vid start, så att spelet kan rensas helt vid omstart */
+  state.game={snap0,seed:gameCase().seed,cs:state.caseNo||1,round:1,log:[],req:null,last:null,pend:null,evt:null,events:[],cur:null,quiet:0,grow:[]}; gameGrowRec(state.game); gameNext(); render()}
+function gameEnd(){
+  const g=state.game; let o=null; try{o=g&&g.snap0?JSON.parse(g.snap0):null}catch(e){}
+  if(o) SAVE_KEYS.forEach(k=>{if(o[k]!==undefined) state[k]=o[k]});   /* återställ allt som byggts, placerats och beslutats under spelet */
+  state.game=null; state.sel=null; state.nr=null; state.bline=null; state.bnodes=[]; state.chartLine=null; state.mineSet=false; pal.sel=null; pal.tool='move'; pal.from=null; pal.msg=''; ZOOM.k=1; ZOOM.x=0; ZOOM.y=0; render();
+}
 const gPend=u=>!!(state.game&&u&&state.game.round<u);   /* åtgärd som ännu inte är byggd: visas grå och 20 % */
 const GAME_YEARS={up:5,line:8,ht:2}, UPV={from:70,to:130,k:1.8}, HT_K=1.5;   /* högtemperaturlinor: +50 % kapacitet, 2 år, en gång per ledning */   /* tidsåtgång i år: förstärkning respektive ny ledning (förstärkningens 3 år är en gissning) */
 const gameNet=()=>makeNet(cfgOf(false));
