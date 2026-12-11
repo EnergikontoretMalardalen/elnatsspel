@@ -488,12 +488,13 @@ body.pal #gamecard .gend{margin-top:auto;padding-top:14px}
 
   <p class="foot">Ledig kapacitet är den största jämna extra last (eller produktion) som kan anslutas i en kommun utan att någon ledning överbelastas, räknat på värsta timmen. Med N-1 prövas att en ledning åt gången är ur drift. Den siffran räknas som ett DC-lastflöde: effekten delar sig mellan parallella vägar efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. Knappen Simulera nu räknar i stället AC-flöde med Newton-Raphson (stamnätet 1,0 p.u., last med effektfaktor 0,95, produktion 1,0) på schablonvärden för ledningarna per spänningsnivå. Nätet bygger spelarna själva av stationer, ledningar, laster (kommunlast, datacenter, fabrik, elektrolysör, logistikcenter) och produktion (vind, sol). Förfrågningar, konkurser och fabriksnamn slumpas, och väntetiderna för spänningshöjning (5 år) och ny ledning (8 år) är påhittade. Kostnader och tillstånd ingår inte. Det befintliga nätet från Lantmäteriet kan visas som ett bakgrundslager men ingår inte i beräkningarna. Kommunnamn används bara som kartunderlag: stationerna, nätet och alla siffror är påhittade och beskriver inget verkligt nät. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät. Karta: förenklade kommungränser från Valmyndigheten via Opendatasoft (okfse/sweden-geojson). Bakgrundslagret: Lantmäteriet Topografi 50 (CC0).</p>
   <p class="foot">Spelet är utvecklat inom ramen för projektet <a href="https://www.lansstyrelsen.se/uppsala/miljo-och-vatten/energi--och-klimatomstallning/kapacitetskarta-for-uppsala-lan.html" target="_blank" rel="noopener">Kapacitetskarta för Uppsala län</a>.</p>
+  <p class="foot">Har du hittat fel i spelet eller har tips på förbättringar? Kontakta <a href="mailto:rasmus.luthander@energikontor.se">Energikontoret i Mälardalen</a>.</p>
 </div>
 
 <input type="file" id="stfile" accept=".zip,.shp,.dbf,.json,.geojson,application/json" multiple hidden>
 <input type="file" id="nfile" accept=".zip,.shp,.dbf,.json,.geojson,application/json" multiple hidden>
 <dialog id="notice" aria-labelledby="noticetitle">
-  <div class="noticebox"><h2 id="noticetitle">Det här är ett spel</h2><p>Kapacitet, last, produktion och etableringar är påhittade och speglar inte det verkliga elnätet eller någon kommuns eller nätägares verksamhet. Stationer och ledningar är sådana ni själva placerar. Bakgrundslagret med det befintliga nätet (Lantmäteriet) är bara ett stöd, ligger på ungefärliga lägen och kan vara ofullständigt eller felaktigt.</p><div class="bact"><button type="button" class="primary" id="noticeok">Jag förstår, börja spela</button><p class="projnote">Spelet är utvecklat inom ramen för projektet <a href="https://www.lansstyrelsen.se/uppsala/miljo-och-vatten/energi--och-klimatomstallning/kapacitetskarta-for-uppsala-lan.html" target="_blank" rel="noopener">Kapacitetskarta för Uppsala län</a>.</p></div></div>
+  <div class="noticebox"><h2 id="noticetitle">Det här är ett spel</h2><p>Kapacitet, last, produktion och etableringar är påhittade och speglar inte det verkliga elnätet eller någon kommuns eller nätägares verksamhet. Stationer och ledningar är sådana ni själva placerar. Bakgrundslagret med det befintliga nätet (Lantmäteriet) är bara ett stöd, ligger på ungefärliga lägen och kan vara ofullständigt eller felaktigt.</p><p><b>Spelet är under utveckling och uppdateras löpande.</b></p><div class="bact"><button type="button" class="primary" id="noticeok">Jag förstår, börja spela</button><p class="projnote">Spelet är utvecklat inom ramen för projektet <a href="https://www.lansstyrelsen.se/uppsala/miljo-och-vatten/energi--och-klimatomstallning/kapacitetskarta-for-uppsala-lan.html" target="_blank" rel="noopener">Kapacitetskarta för Uppsala län</a>.</p></div></div>
 </dialog>
 <dialog id="help" aria-labelledby="helptitle">
   <div class="hhead"><h2 id="helptitle">Så fungerar det</h2><button type="button" id="helpclose">Stäng</button></div>
@@ -561,9 +562,9 @@ body.pal #gamecard .gend{margin-top:auto;padding-top:14px}
     <p>Siffran för ledig kapacitet och ledningsbelastningen är ett DC-lastflöde: effekten delar sig efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. <i>Simulera nu</i> räknar i stället AC-flöde med Newton-Raphson. Förfrågningar, konkurser och namn slumpas, och väntetiderna 3 och 8 år är påhittade. Kostnader, tillstånd och markintrång ingår inte. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät.</p>
   </div>
 </dialog>
-<script src="map.js?v=20270178"></script>
-<script src="sim.js?v=20270178"></script>
-<script src="shp.js?v=20270178"></script>
+<script src="map.js?v=20270180"></script>
+<script src="sim.js?v=20270180"></script>
+<script src="shp.js?v=20270180"></script>
 <script>
 
 /* namn på en förfrågan/etablering: fabriker har en undertyp (r.sub), t.ex. Läkemedelsindustri */
