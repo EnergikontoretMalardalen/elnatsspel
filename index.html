@@ -560,9 +560,9 @@ body.pal #gamecard .gend{margin-top:auto;padding-top:14px}
     <p>Siffran för ledig kapacitet och ledningsbelastningen är ett DC-lastflöde: effekten delar sig efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. <i>Simulera nu</i> räknar i stället AC-flöde med Newton-Raphson. Förfrågningar, konkurser och namn slumpas, och väntetiderna 3 och 8 år är påhittade. Kostnader, tillstånd och markintrång ingår inte. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät.</p>
   </div>
 </dialog>
-<script src="map.js?v=20270175"></script>
-<script src="sim.js?v=20270175"></script>
-<script src="shp.js?v=20270175"></script>
+<script src="map.js?v=20270176"></script>
+<script src="sim.js?v=20270176"></script>
+<script src="shp.js?v=20270176"></script>
 <script>
 
 /* namn på en förfrågan/etablering: fabriker har en undertyp (r.sub), t.ex. Läkemedelsindustri */
@@ -2024,7 +2024,7 @@ function infoStation(id,cur){
     const us=state.placed.filter(p=>p.node===id&&KINDS[p.kind]);
     if(us.length) h+=`<ul class="iunits">${us.map(p=>`<li class="${p.until!=null&&gPend(p.until)?'pend':''}">${kindIcon(p.kind)}<span>${KN(p)}${p.until!=null&&gPend(p.until)?' (klar '+(2026+p.until)+')':''}</span><b>${isGen(p.kind)?'−':''}${p.mw} MW</b></li>`).join('')}</ul>`;
     h+=infoActs(id);
-  } else h+=`<p class="iwhy" style="margin-top:0">Stamnätet antas ha god marginal. Åtgärder görs i regionnätsstationerna och på ledningarna.</p>`;
+  } else h+=`<p class="iwhy" style="margin-top:0">Elnätet utanför länet antas ha god marginal. Åtgärder görs i regionnätsstationerna och på ledningarna.</p>`;
   return h;
 }
 function infoLine(i,cur){
