@@ -571,9 +571,9 @@ body.pal #gamecard .gend{margin-top:auto;padding-top:14px}
     <p>Siffran för ledig kapacitet och ledningsbelastningen är ett DC-lastflöde: effekten delar sig efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. <i>Simulera nu</i> räknar i stället AC-flöde med Newton-Raphson. Förfrågningar, konkurser och namn slumpas, och väntetiderna 3 och 8 år är påhittade. Kostnader, tillstånd och markintrång ingår inte. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät.</p>
   </div>
 </dialog>
-<script src="map.js?v=20270186"></script>
-<script src="sim.js?v=20270186"></script>
-<script src="shp.js?v=20270186"></script>
+<script src="map.js?v=20270187"></script>
+<script src="sim.js?v=20270187"></script>
+<script src="shp.js?v=20270187"></script>
 <script>
 
 /* namn på en förfrågan/etablering: fabriker har en undertyp (r.sub), t.ex. Läkemedelsindustri */
@@ -1203,7 +1203,8 @@ function palUnitsSvg(){
     by[id].forEach((p,i)=>{
       /* ikonen läggs på första lediga vinkel där den (med text under) inte hamnar på en etikett, en station eller en annan ikon */
       let pick=null;
-      search: for(const dr of [0,14,28]) for(const ad of ANG){
+      if(p.ux!=null&&p.uy!=null) pick={a:Math.atan2(p.uy-c.y,p.ux-c.x),rr:Math.hypot(p.ux-c.x,p.uy-c.y),x:p.ux,y:p.uy,r:{x:p.ux-15,y:p.uy-15,w:30,h:46}};   /* ikonen har flyttats för hand */
+      if(!pick) search: for(const dr of [0,14,28]) for(const ad of ANG){
         const a0=ad*Math.PI/180, rr0=R+dr, x0=c.x+rr0*Math.cos(a0), y0=c.y+rr0*Math.sin(a0), r={x:x0-15,y:y0-15,w:30,h:46};
         if(r.x<2||r.y<2||r.x+r.w>MAP.w-2||r.y+r.h>MAP.h-2) continue;
         if(blocks.some(q=>hit(r,q))||taken.some(q=>hit(r,q))) continue;
@@ -1213,7 +1214,7 @@ function palUnitsSvg(){
       if(pick.r) taken.push(pick.r);
       const a=pick.a, rr=pick.rr, x=pick.x, y=pick.y, gen=isGen(p.kind), isel=sel&&sel.t==='u'&&sel.id===p.id;
       const sym=ws()?`<circle class="uc" r="15" fill="${KIND_COL[p.kind]||'#fff'}" stroke="#1f2a3a" stroke-width="2.6"/>${kindIconIn(p.kind,15)}`:`<circle class="uc" r="8.5" fill="#fff" stroke="${gen?'#1f6f3d':'#7a4310'}" stroke-width="1.6"/><g class="gl" transform="scale(.58) translate(-12 -12)">${glyph(p.kind)}</g>`;
-      s+=`<g class="unit ${gen?'gen':'load'}${isel?' sel':''}${gPend(p.until)?' gpend':''}" data-unit="${p.id}" data-at="${id}" tabindex="0"><line class="stub" x1="${(c.x+R0*Math.cos(a)).toFixed(1)}" y1="${(c.y+R0*Math.sin(a)).toFixed(1)}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/><g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${sym}</g><text x="${x.toFixed(1)}" y="${(y+(ws()?29:19)).toFixed(1)}" text-anchor="middle">${p.mw}</text><title>${KN(p)} ${p.mw} MW${p.flex?' (flexibel)':''}, ansluten till ${gname(id)}${gPend(p.until)?'. Under byggnad, klar '+(2026+p.until):''}</title></g>`;
+      s+=`<g class="unit ${gen?'gen':'load'}${isel?' sel':''}${gPend(p.until)?' gpend':''}" data-unit="${p.id}" data-at="${id}" tabindex="0"><line class="stub" x1="${(c.x+R0*Math.cos(a)).toFixed(1)}" y1="${(c.y+R0*Math.sin(a)).toFixed(1)}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/><g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${sym}</g><text x="${x.toFixed(1)}" y="${(y+(ws()?29:19)).toFixed(1)}" text-anchor="middle">${p.mw}</text><title>${KN(p)} ${p.mw} MW${p.flex?' (flexibel)':''} (dra för att flytta ikonen, dubbelklicka för att återställa), ansluten till ${gname(id)}${gPend(p.until)?'. Under byggnad, klar '+(2026+p.until):''}</title></g>`;
       if(gPend(p.until)) s+=`<g class="uwait" aria-hidden="true"><g transform="translate(${(x+12).toFixed(1)} ${(y-12).toFixed(1)})"><circle r="7.5"/><path d="M0 -4V0.5l3 2"/></g><text x="${x.toFixed(1)}" y="${(y+(ws()?42:32)).toFixed(1)}" text-anchor="middle">Väntar till ${2026+p.until}</text></g>`;
     });
   }
@@ -2751,7 +2752,7 @@ $('#diagram').addEventListener('pointerdown',e=>{
   if(e.pointerType==='touch'&&e.target.closest&&e.target.closest('#diagram svg')){ touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(touches.size===2){ const [a,b]=[...touches.values()]; pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:ZOOM.k}; panInfo=null; return } }
   const tchNode=e.pointerType==='touch'&&(state.game?!(PALON()&&pal.tool==='line'):(!PALON()&&state.tab!=='build'&&state.tab!=='stations'));   /* med ett finger får man börja panorera på en station om stationer inte kan dras */
-  if(ZOOM.k<=1||(e.button!==undefined&&e.button>0)||!e.target.closest||e.target.closest(tchNode?'[data-port],[data-zoom]':'[data-port],[data-leaf],[data-station],[data-zoom]'))return;
+  if(ZOOM.k<=1||(e.button!==undefined&&e.button>0)||!e.target.closest||e.target.closest(tchNode?'[data-port],[data-zoom]':'[data-port],[data-leaf],[data-station],[data-zoom],[data-unit]'))return;
   const svg=$('#diagram svg'); if(!svg)return; const m=svg.getScreenCTM(); if(!m)return;
   panInfo={sx:e.clientX,sy:e.clientY,x:ZOOM.x,y:ZOOM.y,u:1/m.a,moved:false};
 });
@@ -2768,6 +2769,26 @@ const endPtr=e=>{ touches.delete(e.pointerId); if(touches.size<2&&pinch){pinch=n
   if(panInfo&&panInfo.moved){justDragged=true;setTimeout(()=>{justDragged=false},0)} if(!touches.size||e.pointerType!=='touch')panInfo=null};
 window.addEventListener('pointerup',endPtr); window.addEventListener('pointercancel',endPtr);
 
+/* dra en etableringsikon för att flytta den runt sin station (bara visning); dubbelklick återställer */
+let uDrag=null, uRaf=0;
+$('#diagram').addEventListener('pointerdown',e=>{
+  const u=e.target.closest&&e.target.closest('g.unit[data-unit]'); if(!u||(e.button!==undefined&&e.button>0)||e.pointerType==='touch') return;
+  const p=state.placed.find(q=>q.id===+u.dataset.unit); if(!p||!L[p.node]) return;
+  uDrag={p,sx:e.clientX,sy:e.clientY,moved:false};
+});
+window.addEventListener('pointermove',e=>{
+  const d=uDrag; if(!d) return;
+  if(!d.moved){if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<5) return; d.moved=true}
+  const svg=$('#diagram svg'); if(!svg) return; const P=svgPt(svg,e), c=ctr(d.p.node), k=ZOOM.k;
+  let x=c.x+(P.x-c.x)*k, y=c.y+(P.y-c.y)*k;   /* ikonerna skalas kring stationen när kartan är inzoomad */
+  const dist=Math.hypot(x-c.x,y-c.y), mx=Math.max(24,Math.min(dist,110)); if(dist>0){x=c.x+(x-c.x)*mx/dist; y=c.y+(y-c.y)*mx/dist}
+  x=Math.max(16,Math.min(MAP.w-16,x)); y=Math.max(16,Math.min(MAP.h-30,y));
+  d.p.ux=Math.round(x); d.p.uy=Math.round(y);
+  if(!uRaf) uRaf=requestAnimationFrame(()=>{uRaf=0; render()});
+});
+const uEnd=()=>{const d=uDrag; uDrag=null; if(d&&d.moved){justDragged=true; setTimeout(()=>{justDragged=false},0)}};
+window.addEventListener('pointerup',uEnd); window.addEventListener('pointercancel',uEnd);
+$('#diagram').addEventListener('dblclick',e=>{const u=e.target.closest&&e.target.closest('g.unit[data-unit]'); if(!u) return; const p=state.placed.find(q=>q.id===+u.dataset.unit); if(p&&p.ux!=null){delete p.ux; delete p.uy; render()}});
 function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const m=svg.getScreenCTM();return m?p.matrixTransform(m.inverse()):{x:0,y:0}}
 function nodeAt(e){
   const el=document.elementFromPoint(e.clientX,e.clientY);
