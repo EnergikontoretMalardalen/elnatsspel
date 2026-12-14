@@ -246,7 +246,7 @@ details.card[open]>summary{margin-bottom:10px}
 .helpbtn{margin-top:10px}
 .linkbtn{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit}
 dialog#help{width:min(720px,calc(100vw - 24px));max-height:calc(100vh - 32px);padding:0;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);overflow:hidden}
-dialog#notice{width:min(520px,calc(100vw - 24px));padding:0;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}dialog#notice::backdrop{background:rgba(10,20,30,.55)}.noticebox{padding:18px 20px;border-top:4px solid var(--warn)}.noticebox h2{margin:0 0 8px;font-size:18px}.noticebox p{margin:0 0 14px;font-size:14px;line-height:1.5}
+dialog#notice,dialog#zeroinfo{width:min(520px,calc(100vw - 24px));padding:0;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}dialog#notice::backdrop,dialog#zeroinfo::backdrop{background:rgba(10,20,30,.55)}.noticebox{padding:18px 20px;border-top:4px solid var(--warn)}.noticebox h2{margin:0 0 8px;font-size:18px}.noticebox p{margin:0 0 14px;font-size:14px;line-height:1.5}
 dialog#help::backdrop{background:rgba(10,20,30,.55)}
 dialog#help[open]{display:flex;flex-direction:column}
 .hhead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--rule)}
@@ -497,6 +497,13 @@ body.pal #gamecard .gend{margin-top:auto;padding-top:14px}
 <dialog id="notice" aria-labelledby="noticetitle">
   <div class="noticebox"><h2 id="noticetitle">Det här är ett spel</h2><p>Kapacitet, last, produktion och etableringar är påhittade och speglar inte det verkliga elnätet eller någon kommuns eller nätägares verksamhet. Stationer och ledningar är fiktiva. Bakgrundslagret med det befintliga nätet (Lantmäteriet) är bara ett stöd, ligger på ungefärliga lägen och kan vara ofullständigt eller felaktigt.</p><p><b>Spelet är under utveckling och uppdateras löpande.</b></p><div class="bact"><button type="button" class="primary" id="noticeok">Jag förstår, börja spela</button><p class="projnote">Spelet är utvecklat inom ramen för projektet <a href="https://www.lansstyrelsen.se/uppsala/miljo-och-vatten/energi--och-klimatomstallning/kapacitetskarta-for-uppsala-lan.html" target="_blank" rel="noopener">Kapacitetskarta för Uppsala län</a>.</p></div></div>
 </dialog>
+<dialog id="zeroinfo" aria-labelledby="zerotitle">
+  <div class="noticebox"><h2 id="zerotitle">Varför visar stationer 0 MW?</h2>
+    <p>Nätet är överbelastat på minst en ledning. Spelets regel är att inget får anslutas som gör att en ledning blir överbelastad, och det räknas i värsta fall, som om en ledning har fallit bort.</p>
+    <p>När en ledning redan är överbelastad får ingen station ta ny last som ökar belastningen på den, hur litet tillskottet än är. Ett MW skulle gå en liten andel via den ledningen och göra överbelastningen lite värre. Därför blir ledig effekt 0 även i stationer som ligger långt från problemet, och även i stationer vars egna ledningar bara är halvfulla.</p>
+    <p><b>Orange 0</b> betyder att stationen belastar den överbelastade ledningen bara lite. <b>Rött "Åtgärd krävs"</b> betyder att den belastar den mycket. Förstärk eller bygg ut nätet vid den överbelastade ledningen för att få ledig effekt tillbaka.</p>
+    <div class="bact"><button type="button" class="primary" id="zeroinfook">Jag förstår</button></div></div>
+</dialog>
 <dialog id="help" aria-labelledby="helptitle">
   <div class="hhead"><h2 id="helptitle">Så fungerar det</h2><button type="button" id="helpclose">Stäng</button></div>
   <div class="hbody">
@@ -563,9 +570,9 @@ body.pal #gamecard .gend{margin-top:auto;padding-top:14px}
     <p>Siffran för ledig kapacitet och ledningsbelastningen är ett DC-lastflöde: effekten delar sig efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. <i>Simulera nu</i> räknar i stället AC-flöde med Newton-Raphson. Förfrågningar, konkurser och namn slumpas, och väntetiderna 3 och 8 år är påhittade. Kostnader, tillstånd och markintrång ingår inte. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät.</p>
   </div>
 </dialog>
-<script src="map.js?v=20270184"></script>
-<script src="sim.js?v=20270184"></script>
-<script src="shp.js?v=20270184"></script>
+<script src="map.js?v=20270185"></script>
+<script src="sim.js?v=20270185"></script>
+<script src="shp.js?v=20270185"></script>
 <script>
 
 /* namn på en förfrågan/etablering: fabriker har en undertyp (r.sub), t.ex. Läkemedelsindustri */
@@ -2660,7 +2667,14 @@ function renderControls(v){
   $('#undo').disabled=!state.placed.length; $('#reset').disabled=!state.placed.length;
 }
 
-function render(){const v=getView();renderNR();renderPal();renderGame(v);renderMission(v);renderControls(v);renderResult(v);renderDiagram(v);renderBuild(v);renderAction(v);renderSens(v);renderKommun(v);renderWhy(v);renderChart(v)}
+/* första gången en station får 0 MW på grund av en överbelastad ledning visas en förklaring (en gång per spel) */
+function zeroCheck(v){
+  const g=state.game; if(!g||g.zinfo||!ws()||!v||!v.cur) return;
+  const cur=v.cur; if(!cur.lines.some(q=>q.flow>q.cap+0.05)) return;
+  if(!VL().some(n=>val(cur,n.id)<=0)) return;
+  g.zinfo=1; const d=$('#zeroinfo'); if(d&&!d.open) setTimeout(()=>{try{d.showModal()}catch(e){}},0);
+}
+function render(){const v=getView();renderNR();renderPal();renderGame(v);renderMission(v);renderControls(v);renderResult(v);renderDiagram(v);zeroCheck(v);renderBuild(v);renderAction(v);renderSens(v);renderKommun(v);renderWhy(v);renderChart(v)}
 
 /* ---------- events ---------- */
 function openHelp(id){
@@ -2671,7 +2685,7 @@ $('#helpbtn').addEventListener('click',()=>openHelp());
 /* spelförbehållet visas som pop-up första gången sidan öppnas (kommer ihåg valet i webbläsaren) */
 {const nd=$('#notice'), KEY='rns_notice_seen';
  const closeN=()=>{try{localStorage.setItem(KEY,'1')}catch(e){} nd.close()};
- $('#noticeok').addEventListener('click',closeN); nd.addEventListener('cancel',()=>{try{localStorage.setItem(KEY,'1')}catch(e){}});
+ $('#noticeok').addEventListener('click',closeN); $('#zeroinfook').addEventListener('click',()=>$('#zeroinfo').close()); nd.addEventListener('cancel',()=>{try{localStorage.setItem(KEY,'1')}catch(e){}});
  $('#noticebtn').addEventListener('click',()=>nd.showModal());
  let seen=false; try{seen=localStorage.getItem(KEY)==='1'}catch(e){}
  if(!seen&&nd.showModal) nd.showModal();}
