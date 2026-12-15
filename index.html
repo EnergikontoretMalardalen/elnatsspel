@@ -661,13 +661,16 @@ function syncLayout(){
   state.ext.forEach(g=>{L[g.id]={x:g.x-45,y:g.y-13,w:90,h:26}});
   state.rst.forEach(g=>{L[g.id]={x:g.x-8,y:g.y-8,w:16,h:16}});
   for(const k of Object.keys(LBL)) delete LBL[k];
-  placeLabels();
+  placeLabels(); applyLo();
   state.rst.forEach(g=>{const o=byId[g.id]; o.desc=kommunAt(g.x,g.y); o.sh=g.nm||(o.desc?'Stn '+o.desc:'Stn '+g.id.slice(1)); o.der=!g.nm&&!!o.desc});
   {const cnt={}; state.rst.forEach(g=>{const o=byId[g.id]; if(o.der){cnt[o.desc]=(cnt[o.desc]||0)+1; if(cnt[o.desc]>1) o.sh='Stn '+o.desc+' '+cnt[o.desc]}});
    state.rst.forEach(g=>{const o=byId[g.id]; const ex=[o.der?'':o.desc,g.kv?g.kv+' kV':''].filter(Boolean); o.name=o.sh+(ex.length?' ('+ex.join(', ')+')':'')})}
 }
 const LBL={};
-function gstLab(g){const nm='Stamnät '+g.id.slice(1), w=nm.length*9.6+16, up=g.y>=40; return {nm,x:g.x-w/2,y:up?g.y-36:g.y+12,w,h:24}}
+/* egna lägen för rutor som spelaren dragit: 'l:R1' stationsruta (övre vänstra hörnet), 'g:G1' stamnätsruta, 'c:N3' ledningsruta (mitten) */
+const LO=()=>state.lo||(state.lo={});
+function applyLo(){const o=LO(); for(const k in o){if(k[0]==='l'&&LBL[k.slice(2)]) LBL[k.slice(2)]={...LBL[k.slice(2)],x:o[k].x,y:o[k].y}}}
+function gstLab(g){const nm='Stamnät '+g.id.slice(1), w=nm.length*9.6+16, up=g.y>=40, o=LO()['g:'+g.id]; if(o) return {nm,x:o.x,y:o.y,w,h:24}; return {nm,x:g.x-w/2,y:up?g.y-36:g.y+12,w,h:24}}
 /* lägger etiketterna utanför stationspunkterna så att de inte hamnar ovanpå varandra */
 function placeLabels(){
   const W=118,H=46, taken=[...Object.values(L),...state.gst.map(gstLab)].map(b=>({x:b.x-2,y:b.y-2,w:b.w+4,h:b.h+4})), out=[];
@@ -1018,7 +1021,7 @@ function renderDiagram(v){
     </g>`;
   }
   const sel=state.chartLine==null?mostUtil(cur):state.chartLine;
-  const CP=chipLayout(LINES);
+  const CP=chipLayout(LINES); LINES.forEach((ln,i)=>{const o=LO()['c:'+ln.id]; if(o) CP[i]={x:o.x,y:o.y}});
   LINES.forEach((ln,i)=>{
     const r=cur.lines[i], cls=r.flow>ln.cap+0.05?'bad':(r.util>0.8?'warn':'ok');
     if(!(state.showLoads||bld||(cls!=='ok'&&(!ws()||state.sel||state.placed.length)))) return;
@@ -2189,7 +2192,7 @@ function renderGame0(v){
   body.innerHTML=h;
 }
 /* spara och öppna: nätet (stationer, ledningar, laster) och spelets gång som en JSON-fil */
-const SAVE_KEYS=['base0','gst','rst','ext','add','placed','nid','uid','mode','hour','crit','kn','ke'];
+const SAVE_KEYS=['lo','base0','gst','rst','ext','add','placed','nid','uid','mode','hour','crit','kn','ke'];
 function gameSave(){
   const o={app:'regionnatsspelet',version:1,saved:new Date().toISOString(),game:state.game?{...state.game,undo:[]}:null};
   SAVE_KEYS.forEach(k=>{o[k]=state[k]});
@@ -2811,6 +2814,34 @@ const endPtr=e=>{ touches.delete(e.pointerId); if(touches.size<2&&pinch){pinch=n
   if(panInfo&&panInfo.moved){justDragged=true;setTimeout(()=>{justDragged=false},0)} if(!touches.size||e.pointerType!=='touch')panInfo=null};
 window.addEventListener('pointerup',endPtr); window.addEventListener('pointercancel',endPtr);
 
+/* dra rutor (stationsrutor, stamnätsrutor, ledningsrutor) för att flytta dem; dubbelklick återställer. Bara visning, ändrar inte nätet. */
+let bDrag=null, bRaf=0;
+function boxTarget(t){
+  if(!t||!t.closest||t.closest('[data-port]')||t.closest('circle')) return null;
+  const c=t.closest('g.chip[data-line]'); if(c){const ln=LINES[+c.dataset.line]; return ln?{k:'c:'+ln.id,kind:'c',id:ln.id}:null}
+  if(state.game&&PALON()&&pal.tool==='line') return null;   /* med ledningsverktyget börjar man dra en ledning från stationen */
+  const lf=t.closest('g.rleaf[data-leaf]'); if(lf) return {k:'l:'+lf.dataset.leaf,kind:'l',id:lf.dataset.leaf};
+  const st=t.closest('g.station[data-station]'); if(st&&st.dataset.station[0]==='G') return {k:'g:'+st.dataset.station,kind:'g',id:st.dataset.station};
+  return null;
+}
+$('#diagram').addEventListener('pointerdown',e=>{
+  if(!state.game||!ws()||e.pointerType==='touch'||(e.button!==undefined&&e.button>0)) return;
+  const bt=boxTarget(e.target); if(!bt) return; const svg=$('#diagram svg'); if(!svg) return;
+  let x0,y0; if(bt.kind==='c'){const i=LINES.findIndex(l=>l.id===bt.id), r=e.target.closest('g.chip').querySelector('rect.cb'); x0=+r.getAttribute('x')+(+r.getAttribute('width'))/2; y0=+r.getAttribute('y')+(+r.getAttribute('height'))/2}
+  else if(bt.kind==='l'){const b=LBL[bt.id]; if(!b) return; x0=b.x; y0=b.y} else {const g=state.gst.find(q=>q.id===bt.id); if(!g) return; const q=gstLab(g); x0=q.x; y0=q.y}
+  bDrag={...bt,x0,y0,p0:svgPt(svg,e),sx:e.clientX,sy:e.clientY,moved:false};
+});
+window.addEventListener('pointermove',e=>{
+  const d=bDrag; if(!d) return;
+  if(!d.moved){if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<5) return; d.moved=true}
+  const svg=$('#diagram svg'); if(!svg) return; const P=svgPt(svg,e);
+  const x=Math.round(Math.max(2,Math.min(MAP.w-30,d.x0+P.x-d.p0.x))), y=Math.round(Math.max(2,Math.min(MAP.h-20,d.y0+P.y-d.p0.y)));
+  LO()[d.k]={x,y}; if(d.kind==='l'&&LBL[d.id]) LBL[d.id]={...LBL[d.id],x,y};
+  if(!bRaf) bRaf=requestAnimationFrame(()=>{bRaf=0; render()});
+});
+const bEnd=()=>{const d=bDrag; bDrag=null; if(d&&d.moved){justDragged=true; setTimeout(()=>{justDragged=false},0)}};
+window.addEventListener('pointerup',bEnd); window.addEventListener('pointercancel',bEnd);
+$('#diagram').addEventListener('dblclick',e=>{const bt=state.game&&boxTarget(e.target); if(!bt||!LO()[bt.k]) return; delete LO()[bt.k]; if(bt.kind==='l'){layoutKey='x'; syncLayout()} render()});
 /* dra en etableringsikon för att flytta den runt sin station (bara visning); dubbelklick återställer */
 let uDrag=null, uRaf=0;
 $('#diagram').addEventListener('pointerdown',e=>{
