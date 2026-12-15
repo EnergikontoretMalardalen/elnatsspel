@@ -21,6 +21,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      # Cache-busting: ?v= på skripten sätts automatiskt vid varje publicering (datum och tid),
+      # så att pull requests inte behöver ändra versionsnumret och inte krockar om det.
+      - name: Sätt ?v= på skript och bilder
+        run: |
+          V=$(date -u +%Y%m%d%H%M)
+          sed -i -E "s/\?v=[0-9]+/?v=${V}/g" index.html
+          grep -o '?v=[0-9]*' index.html | sort | uniq -c
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
