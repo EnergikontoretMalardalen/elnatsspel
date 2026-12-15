@@ -345,6 +345,7 @@ body.pal #gamecard .gend{margin-top:auto;padding-top:14px}
 #gamecard button[data-gact=next]{font-size:22px;padding:18px 34px;min-width:min(100%,320px);border-radius:18px;line-height:1.1}
 #gamecard .bact:has(button[data-gact=next]){margin-top:14px}
 
+.poltab{border-collapse:collapse;width:100%;margin:6px 0 8px;font-size:13px}.poltab th,.poltab td{padding:4px 6px;text-align:center;border-bottom:1px solid var(--line,#ddd)}.poltab th[scope=row],.poltab thead th:first-child{text-align:left}.poltab thead th{font-size:11.5px;line-height:1.2}.poltab input{width:18px;height:18px}.polexp{margin:0 0 8px 18px;padding:0;font-size:13px;line-height:1.45}
 </style>
 
 <div class="wrap">
@@ -507,6 +508,12 @@ body.pal #gamecard .gend{margin-top:auto;padding-top:14px}
       <li><b>Gå vidare.</b> Tryck på knappen för nästa år. Du kan starta högst ett nätbygge per år, till exempel en ledning eller en förstärkning. Målet är att få med så mycket nytta som möjligt för arbetstillfällen, klimat och närmiljö.</li>
     </ol>
     <div class="bact"><button type="button" class="primary" id="quickok">Stäng</button></div></div>
+</dialog>
+<dialog id="poldlg" aria-labelledby="poltitle">
+  <div class="noticebox" style="max-width:760px"><h2 id="poltitle">Kommunernas inriktning</h2>
+    <p>Välj inriktning för varje kommun innan ni startar. Den ändrar vilka förfrågningar som är mest sannolika i kommunen, ovanpå vald case. Samma case och samma val ger samma förfrågningar. Valen går inte att ändra medan spelet pågår.</p>
+    <div id="polbody"></div>
+    <div class="bact"><button type="button" id="polreset">Rensa alla val</button><button type="button" class="primary" id="polok">Stäng</button></div></div>
 </dialog>
 <dialog id="zeroinfo" aria-labelledby="zerotitle">
   <div class="noticebox"><h2 id="zerotitle">Varför visar stationer 0 MW?</h2>
@@ -1387,8 +1394,25 @@ const GAME_OPTS=[['dc',[40,60,80]],['batt',[30,50,70]],['h2',[40,60]],['ladd',[1
 const GAME_FABS=[['Batterifabrik',['Uppsala']],['Läkemedelsindustri',['Uppsala']],['Betongfabrik',['Älvkarleby','Tierp','Östhammar','Håbo']],['Trävaruindustri',['Heby','Älvkarleby','Tierp']],['Gruvindustri',['Östhammar','Tierp','Heby']],['Försvarsindustri',['Enköping','Håbo','Uppsala']],['Mekanisk industri',null],['Kemiindustri',['Östhammar','Uppsala','Enköping','Håbo']],['Livsmedelsindustri',null],['Kärnteknisk industri',['Östhammar']],['Pappers- och massaindustri',['Älvkarleby']],['Stål- och gjuteriindustri',['Heby','Östhammar']],['Bioteknik- och medicinteknikindustri',['Uppsala']],['Växthusodling',['Enköping','Håbo']]];
 const GAME_LOGI=['Enköping','Uppsala','Håbo','Tierp','Heby'];   /* logistikcenter */
 /* slumpa typ, storlek och undertyp för en förfrågan i kommunen host */
+/* kommunernas inriktning: ett lager ovanpå case 1–5. Påverkar vilken kommun och vilken typ av etablering som lottas (vikter), aldrig nätberäkningen. */
+const GAME_POL={
+  verks:{nm:'Verkar för nya verksamhetsetableringar',sh:'Verksamheter',txt:'Fler förfrågningar, särskilt batterifabriker, vätgas, logistik och datacenter.',host:2,k:{batt:2.5,h2:2,ladd:2,dc:1.5}},
+  omr:{nm:'Planerar nya verksamhetsområden',sh:'Verksamhetsområden',txt:'Fler datacenter och logistikcenter, något fler fabriker.',host:1.5,k:{dc:2.5,ladd:2.5,batt:1.5}},
+  vind:{nm:'Tar fram en vindbruksplan',sh:'Vindbruksplan',txt:'Fler vindparker.',host:1.3,k:{vind:3}},
+  sma:{nm:'Verkar för småskalig utveckling',sh:'Småskalig',txt:'Färre förfrågningar och inga stora etableringar (högst 40 MW). Kan inte kombineras med de tre första.',host:0.5,k:{dc:0.3,batt:0.5,h2:0.3,vind:0.4,ladd:1.5},cap:40,excl:['verks','omr','vind']},
+  natur:{nm:'Bevarar jordbruksmark och natur',sh:'Natur och jordbruksmark',txt:'Färre vindparker och färre industrietableringar.',host:0.8,k:{vind:0.3,batt:0.4,h2:0.5,dc:0.6}}
+};
+const polOf=host=>((state.game&&state.game.pol)||state.pol||{})[host]||[];
+const polHostW=h=>polOf(h).reduce((a,k)=>a*GAME_POL[k].host,1);
+const polKindW=(h,kind)=>polOf(h).reduce((a,k)=>a*(GAME_POL[k].k[kind]||1),1);
+const polCap=h=>polOf(h).reduce((a,k)=>Math.min(a,GAME_POL[k].cap||Infinity),Infinity);
+/* viktat urval; utan inriktning (lika vikter) används exakt samma dragning som förut, så att case 1–5 är oförändrade */
+function polPick(items,wf){
+  const w=items.map(wf); if(w.every(x=>x===w[0])) return rnd(items);
+  let r=RNG()*w.reduce((a,b)=>a+b,0); for(let i=0;i<items.length;i++){r-=w[i]; if(r<0) return items[i]} return items[items.length-1];
+}
 function gameRandReq(host){
-  const opts=GAME_OPTS.filter(([k])=>k!=='ladd'||GAME_LOGI.includes(host)), [kind,mws]=rnd(opts), q={kind,mw:rnd(mws),host};
+  const opts=GAME_OPTS.filter(([k])=>k!=='ladd'||GAME_LOGI.includes(host)), [kind,mws0]=polPick(opts,([k])=>polKindW(host,k)), cap=polCap(host), mws=mws0.filter(m=>m<=cap), q={kind,mw:rnd(mws.length?mws:[mws0[0]]),host};
   if(kind==='batt') q.sub=rnd(GAME_FABS.filter(([n,h])=>!h||h.includes(host)))[0];
   return q;
 }
@@ -1663,13 +1687,13 @@ function gameNext(){
   if(g.round>GAME_REQYRS&&r>=0.8) withRng(gameRng(g,2),gameBankrupt);
   if(type==='req'){
     const last=g.lastHost||null;
-    const host=rnd(km.length>1?km.filter(k=>k!==last):km), rq=gameRandReq(host);
+    const host=polPick(km.length>1?km.filter(k=>k!==last):km,polHostW), rq=gameRandReq(host);
     const sw=RNG()<GAME_SWAP?withRng(gameRng(g,5),()=>gameSwapReq(host)):null; g.lastHost=host;
     g.reqs=[sw||{...rq,from:gameSrc(rq)}];
     /* ibland kommer en andra förfrågan samma år (från ett steg 2): då konkurrerar de om samma kapacitet */
     RNG=gameRng(g,4);
     if(g.round>=2&&km.length>1&&RNG()<GAME_COMP){
-      const h2=rnd(km.filter(k=>k!==host)); {const q2=gameRandReq(h2); g.reqs.push({...q2,from:gameSrc(q2)})}
+      const h2=polPick(km.filter(k=>k!==host),polHostW); {const q2=gameRandReq(h2); g.reqs.push({...q2,from:gameSrc(q2)})}
     }
     /* 2028 (omgång 2) är alltid ett verkligt case: ett datacenter på 100 MW (ersätter den slumpade förfrågan, även ett byte) */
     if(g.round===GAME_DC_ROUND&&gameCase(g).dc){const q0={kind:'dc',mw:GAME_DC_MW,host:GAME_DC_HOST}; g.reqs[0]={...q0,from:gameSrc(q0)}; if(g.reqs[1]){const q1={kind:'vind',mw:30,host:g.reqs[1].host}; g.reqs[1]={...q1,from:gameSrc(q1)}}}   /* en vindpark på 90 MW gjorde 6 av 8 stationer röda: 30 MW */
@@ -1770,7 +1794,7 @@ function gameDelays(){
   }
 }
 function gameStart(){state.base0=state.placed.map(p=>({...p})); state.add.forEach(a=>{delete a.until;delete a.rf;delete a.ht}); state.placed.forEach(p=>{delete p.until}); const snap0=JSON.stringify(SAVE_KEYS.reduce((o,k)=>(o[k]=state[k],o),{}));   /* nätet som det var vid start, så att spelet kan rensas helt vid omstart */
-  state.game={snap0,seed:gameCase().seed,cs:state.caseNo||1,round:1,log:[],req:null,last:null,pend:null,evt:null,events:[],cur:null,quiet:0,grow:[]}; gameGrowRec(state.game); gameNext(); render()}
+  state.game={snap0,pol:JSON.parse(JSON.stringify(state.pol||{})),seed:gameCase().seed,cs:state.caseNo||1,round:1,log:[],req:null,last:null,pend:null,evt:null,events:[],cur:null,quiet:0,grow:[]}; gameGrowRec(state.game); gameNext(); render()}
 function gameEnd(){
   const g=state.game; let o=null; try{o=g&&g.snap0?JSON.parse(g.snap0):null}catch(e){}
   if(o) SAVE_KEYS.forEach(k=>{if(o[k]!==undefined) state[k]=o[k]});   /* återställ allt som byggts, placerats och beslutats under spelet */
@@ -2043,7 +2067,7 @@ function renderCases(){
   const el=$('#gamecases'); if(!el) return; const g=state.game, cur=(g&&g.cs)||state.caseNo||1;
   if(!ws()){el.hidden=true; el.innerHTML=''; return}
   el.hidden=false;
-  el.innerHTML='<span>Välj case:</span>'+GAME_CASES.map((c,i)=>`<button type="button" data-case="${i+1}" class="${cur===i+1?'on':''}" ${g?'disabled':''} title="${g?'Avsluta spelet för att byta case':(c.t||'Fast serie av förfrågningar 2027–2040')}">${c.nm}</button>`).join('')+(g?`<span>Spelar ${gameCase(g).nm}</span>`:'');
+  el.innerHTML='<span>Välj case:</span>'+GAME_CASES.map((c,i)=>`<button type="button" data-case="${i+1}" class="${cur===i+1?'on':''}" ${g?'disabled':''} title="${g?'Avsluta spelet för att byta case':(c.t||'Fast serie av förfrågningar 2027–2040')}">${c.nm}</button>`).join('')+(g?`<span>Spelar ${gameCase(g).nm}</span>`:'')+`<button type="button" data-pol="1" title="Välj kommunernas inriktning, som påverkar vilka förfrågningar som är mest sannolika">Kommunernas inriktning${Object.values((g&&g.pol)||state.pol||{}).filter(a=>a.length).length?' ('+Object.values((g&&g.pol)||state.pol||{}).filter(a=>a.length).length+')':''}</button>`;
 }
 function renderHud(){
   renderCases();
@@ -2120,7 +2144,12 @@ function renderInfo(v){
   if(!h){el.hidden=true; return}
   el.innerHTML=h; el.hidden=false;
 }
-$('#gamecases').addEventListener('click',e=>{const b=e.target.closest('[data-case]'); if(!b||b.disabled||state.game) return; state.caseNo=+b.dataset.case; renderCases()});
+function polRender(){
+  const g=state.game, pol=(g&&g.pol)||state.pol||{}, km=Object.keys(gameKommuner()).filter(k=>k!=='Utanför länet').sort((a,b)=>a.localeCompare(b));
+  $('#polbody').innerHTML='<table class="poltab"><thead><tr><th>Kommun</th>'+Object.keys(GAME_POL).map(k=>`<th title="${GAME_POL[k].nm}">${GAME_POL[k].sh}</th>`).join('')+'</tr></thead><tbody>'+km.map(h=>`<tr><th scope="row">${h}</th>`+Object.keys(GAME_POL).map(k=>`<td><input type="checkbox" data-pk="${k}" data-ph="${h}" aria-label="${h}: ${GAME_POL[k].nm}" ${(pol[h]||[]).includes(k)?'checked':''} ${g?'disabled':''}></td>`).join('')+'</tr>').join('')+'</tbody></table><ul class="polexp">'+Object.values(GAME_POL).map(p=>`<li><b>${p.nm}.</b> ${p.txt}</li>`).join('')+'</ul>';
+}
+$('#gamecases').addEventListener('click',e=>{if(e.target.closest('[data-pol]')){polRender(); $('#poldlg').showModal(); return}
+  const b=e.target.closest('[data-case]'); if(!b||b.disabled||state.game) return; state.caseNo=+b.dataset.case; renderCases()});
 $('#mapcard').addEventListener('click',e=>{
   if(!ws()) return; const t=e.target;
   if(t.closest&&t.closest('#infopanel')){
@@ -2161,7 +2190,7 @@ function renderGame0(v){
     return;
   }
   const r=g.req, k=KINDS[r.kind], ref=gameRef(), sel=state.sel, rm=isGen(r.kind)?'I':'U', vm=state.metric;
-  let h=undoHtml(g)+dlyHtml(g)+growHtml(g)+warnHtml(g)+(g.evt?`<div class="alert" role="status"><b>Händelse:</b> ${g.evt.text}</div>`:'')+`<div class="greq"><small>År ${2026+g.round} · steg ${g.round} av ${gTot()} · ny förfrågan${(g.reqs||[]).length>1?' (1 av 2)':g.reqs&&g.reqs.length===1&&r.comp?' (2 av 2)':''}</small><div class="rbadge drg" title="Dra ikonen till en station på kartan" style="--kbg:${KIND_COL[r.kind]||'#e8f0ff'}"><span class="kic">${kindIcon(r.kind)}</span><span><b>${r.mw} MW</b><span>${gameExistingDc(r)>0?'Utökning av datacenter':KN(r)}${r.swap?' (tar över en fabrik)':''}</span></span></div><div class="headline" style="font-size:17px;margin:2px 0">${r.host}: ${r.from} ${r.swap?`vill köpa ${r.mw} MW genom att lägga ned fabrik ${r.swap.fab} och ta över deras abonnemang`:(()=>{const ex=gameExistingDc(r); return ex>0?`vill utöka sitt datacenter med ${r.mw} MW, från ${ex} till ${ex+r.mw} MW`:`vill ${isGen(r.kind)?'ansluta':'etablera'} ${artOf(r)} på ${r.mw} MW`})()}</div>${nyttaBars(gameNytta(r.kind,r.mw,!!r.swap))}<small>${r.swap?`Fabriken är en del av kommunlasten i ${sname(r.swap.node)}. Datacentret får samma anslutningspunkt, så stationen väljs inte. Datacentret har jämn last dygnet runt, fabriken följer vanlig kommunlast.`:`${k.desc}.`} ${r.swap?'':`Det är ${isGen(r.kind)?'produktion, så det som räknas är hur mycket produktion nätet tar emot':'förbrukning, så det som räknas är hur mycket last nätet klarar'}.`}</small></div>${score}
+  let h=undoHtml(g)+dlyHtml(g)+growHtml(g)+warnHtml(g)+(g.evt?`<div class="alert" role="status"><b>Händelse:</b> ${g.evt.text}</div>`:'')+`<div class="greq"><small>År ${2026+g.round} · steg ${g.round} av ${gTot()} · ny förfrågan${(g.reqs||[]).length>1?' (1 av 2)':g.reqs&&g.reqs.length===1&&r.comp?' (2 av 2)':''}</small><div class="rbadge drg" title="Dra ikonen till en station på kartan" style="--kbg:${KIND_COL[r.kind]||'#e8f0ff'}"><span class="kic">${kindIcon(r.kind)}</span><span><b>${r.mw} MW</b><span>${gameExistingDc(r)>0?'Utökning av datacenter':KN(r)}${r.swap?' (tar över en fabrik)':''}</span></span></div><div class="headline" style="font-size:17px;margin:2px 0">${r.host}: ${r.from} ${r.swap?`vill köpa ${r.mw} MW genom att lägga ned fabrik ${r.swap.fab} och ta över deras abonnemang`:(()=>{const ex=gameExistingDc(r); return ex>0?`vill utöka sitt datacenter med ${r.mw} MW, från ${ex} till ${ex+r.mw} MW`:`vill ${isGen(r.kind)?'ansluta':'etablera'} ${artOf(r)} på ${r.mw} MW`})()}</div>${nyttaBars(gameNytta(r.kind,r.mw,!!r.swap))}${polOf(r.host).length?`<small class="polnote"><b>Inriktning i ${r.host}:</b> ${polOf(r.host).map(k=>GAME_POL[k].nm.toLowerCase()).join(', ')}.</small> `:''}<small>${r.swap?`Fabriken är en del av kommunlasten i ${sname(r.swap.node)}. Datacentret får samma anslutningspunkt, så stationen väljs inte. Datacentret har jämn last dygnet runt, fabriken följer vanlig kommunlast.`:`${k.desc}.`} ${r.swap?'':`Det är ${isGen(r.kind)?'produktion, så det som räknas är hur mycket produktion nätet tar emot':'förbrukning, så det som räknas är hur mycket last nätet klarar'}.`}</small></div>${score}
     ${gamePendHtml()}${(g.reqs||[]).length>1?`<div class="alert" role="status"><b>Två förfrågningar kom samma år.</b> Kapaciteten kanske inte räcker till båda, så den ni godkänner först tar plats från den andra. Prata med varandra och välj vilken ni behandlar först:</div><div class="bact">${g.reqs.map((q,i)=>`<button type="button" data-gpick="${i}" aria-pressed="${g.req===q}" class="${g.req===q?'primary':''}">${q.host}: ${KN(q).toLowerCase()} ${q.mw} MW</button>`).join('')}</div>`:r.comp?`<p class="help">Den andra förfrågningen samma år. Kapaciteten räknas efter ert förra beslut.</p>`:''}<p class="help">${gameFixed(r)?`${KN(r)} går inte att flytta till en annan kommun. Välj station i ${r.host} eller avslå. Siffran är lediga MW i stationen just nu.`:`Prata med grannkommunerna och välj sedan station. Ni kan godkänna den i ${r.host}, föreslå en annan kommun (${KN(r).toLowerCase()} går att flytta) eller avslå. Siffran är lediga MW i stationen just nu. I den valda stationen visas också vad som är ledigt efter att förfrågan godkänts, och kartan visar samma läge efter godkännande.`}</p><div class="gst">`;
   if(vm!==rm) h+=`<div class="gmet"><small>Förfrågan gäller ${rm==='I'?'produktion':'förbrukning'}, men siffrorna visar ${vm==='I'?'produktion':'förbrukning'} (byt med knappen uppe till höger på kartan). Beslutet och färgerna räknas på förfrågans mått.</small></div>`;
   if(!r.swap) h+=Object.keys(kk).sort((a,b)=>a.localeCompare(b)).map(km=>`<div class="gk"><b>${km}${km===r.host?' (förfrågan kom hit)':''}</b>${kk[km].map(id=>{const a=val(ref,id); return `<button type="button" data-gsel="${id}" ${gameFixed(r)&&km!==r.host?'disabled title="Går inte att flytta till en annan kommun"':''} aria-pressed="${sel===id}" class="${gameFixed(r)&&km!==r.host?'off':''} ${(()=>{const q=avl(ref[MET[rm].key][id]); return q>=r.mw?'ok':q>0?'warn':'bad'})()}">${sname(id)}<small>${a} MW ledigt${a<=0&&limName(ref,id)?`<br>Begränsas av ledningen ${limName(ref,id)}`:''}${sel===id&&!r.swap?` → ${(()=>{const af=compute([...state.placed,{kind:r.kind,mw:r.mw,flex:false,node:id,id:0}],state.mode,state.hour,state.crit,gameNet()); return val(af,id)})()} efter`:''}</small></button>`}).join('')}</div>`).join('')+`</div>`; else h+='</div>';
@@ -2739,7 +2768,11 @@ $('#helpbtn').addEventListener('click',()=>openHelp());
 /* spelförbehållet visas som pop-up första gången sidan öppnas (kommer ihåg valet i webbläsaren) */
 {const nd=$('#notice'), KEY='rns_notice_seen';
  const closeN=()=>{try{localStorage.setItem(KEY,'1')}catch(e){} nd.close()};
- $('#noticeok').addEventListener('click',closeN); $('#zeroinfook').addEventListener('click',()=>$('#zeroinfo').close()); $('#quickok').addEventListener('click',()=>$('#quickhelp').close()); nd.addEventListener('cancel',()=>{try{localStorage.setItem(KEY,'1')}catch(e){}});
+ $('#noticeok').addEventListener('click',closeN); $('#zeroinfook').addEventListener('click',()=>$('#zeroinfo').close()); $('#quickok').addEventListener('click',()=>$('#quickhelp').close()); $('#polok').addEventListener('click',()=>{$('#poldlg').close(); renderCases()});
+  $('#polreset').addEventListener('click',()=>{if(!state.game){state.pol={}; polRender(); renderCases()}});
+  $('#polbody').addEventListener('change',e=>{const c=e.target.closest('[data-pk]'); if(!c||state.game) return; const h=c.dataset.ph, k=c.dataset.pk, p=state.pol=state.pol||{}; let a=(p[h]||[]).filter(x=>x!==k);
+    if(c.checked){a.push(k); const ex=GAME_POL[k].excl||[]; a=a.filter(x=>!ex.includes(x)&&!(GAME_POL[x].excl||[]).includes(k))}
+    p[h]=a; polRender(); renderCases()}); nd.addEventListener('cancel',()=>{try{localStorage.setItem(KEY,'1')}catch(e){}});
  $('#noticebtn').addEventListener('click',()=>nd.showModal());
  let seen=false; try{seen=localStorage.getItem(KEY)==='1'}catch(e){}
  if(!seen&&nd.showModal) nd.showModal();}
