@@ -301,6 +301,7 @@ dialog#help[open]{display:flex;flex-direction:column}
 .ihead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .ihead .kic{flex:none;width:40px;height:40px;border-radius:50%;border:3px solid var(--cl);background:#fff;display:grid;place-items:center}.ihead .kic svg{width:28px;height:28px}
 .ihead b{font-family:var(--f-head);font-size:17px;font-weight:800;color:var(--cl);display:block;line-height:1.1}.ihead small{color:var(--ink2)}
+.ilact{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.ilact button{font:inherit;font-size:12.5px;font-weight:700;padding:5px 9px;border-radius:8px;border:2px solid #1f2a3a;background:#fff;cursor:pointer}.ilact button:hover{background:#ffe9a8}
 .iclose{margin-left:auto;width:28px;height:28px;border-radius:50%;border:3px solid var(--cl);background:#fff;font-weight:800;line-height:1;cursor:pointer;padding:0}
 .igauge{height:20px;background:#e7e0cc;border:3px solid var(--cl);border-radius:12px;overflow:hidden;position:relative}
 .igauge i{display:block;height:100%}.igl{display:flex;justify-content:space-between;font-family:var(--f-head);font-weight:700;margin:2px 2px 8px;color:var(--cl)}
@@ -2078,7 +2079,25 @@ function infoLine(i,cur){
   const pend=a&&a.until!=null&&gPend(a.until), rf=a&&a.rf&&gPend(a.rf.until);
   return `<div class="ihead"><span class="kic">${kindIcon('lin')}</span><span><b>${cap1(ln.label)}</b><small>${a&&a.kv?a.kv+' kV':''}${a&&a.ht?' · högtemperaturlinor':''}</small></span><button type="button" class="iclose" data-iclose aria-label="Stäng">×</button></div>
   <div class="igauge" role="img" aria-label="Belastning ${f0(r.flow)} av ${ln.cap} MW"><i style="width:${util*100}%;background:${col}"></i></div><div class="igl"><span>Belastning</span><span>${f0(r.flow)} av ${ln.cap} MW</span></div>
-  ${pend?`<p class="iwhy">Byggs, klar ${2026+a.until}.</p>`:rf?`<p class="iwhy">${a.rf.ht?'Byte till högtemperaturlinor':'Spänningshöjning'} pågår, klar ${2026+a.rf.until}.</p>`:`<p class="iwhy">Välj en station vid ledningen för att förstärka nätet där.</p>`}`;
+  ${pend?`<p class="iwhy">Byggs, klar ${2026+a.until}.</p>`:rf?`<p class="iwhy">${a.rf.ht?'Byte till högtemperaturlinor':'Spänningshöjning'} pågår, klar ${2026+a.rf.until}.</p>`:`<p class="iwhy">${lineActs(a)}</p>`}`;
+}
+/* knappar i ledningsrutan: starta spänningshöjning eller högtemperaturlinor direkt på den här ledningen (om det går) */
+function lineActs(a){
+  const g=state.game; if(!ws()||!g||!a) return 'Välj en station vid ledningen för att förstärka nätet där.';
+  if(gameProjFull(g)) return 'Årets projekt är redan använt. Nästa åtgärd kan startas nästa år.';
+  const up=a.kv===UPV.from, ht=!a.ht, b=[];
+  if(up) b.push(`<button type="button" data-gline="up:${a.id}" title="Spänningshöj ${UPV.from} till ${UPV.to} kV: +80 %, ${GAME_YEARS.up} år">Spänningshöj (${GAME_YEARS.up} år, +80 %)</button>`);
+  if(ht) b.push(`<button type="button" data-gline="ht:${a.id}" title="Byt till högtemperaturlinor: +50 %, ${GAME_YEARS.ht} år, en gång per ledning">Högtemperaturlinor (${GAME_YEARS.ht} år, +50 %)</button>`);
+  return b.length?`<span class="ilact">${b.join('')}</span><br><small>Högst ett projekt kan startas per år.</small>`:'Ledningen går inte att förstärka mer (redan 130 kV och högtemperaturlinor).';
+}
+function gameLineUpgrade(kind,id){
+  const g=state.game, a=state.add.find(x=>x.id===id); if(!g||!a||gameProjFull(g)||(a.until!=null&&gPend(a.until))||(a.rf&&gPend(a.rf.until))) return;
+  const ht=kind==='ht'; if(ht?a.ht:a.kv!==UPV.from) return;
+  const snap=gameSnap(g); gameProjStart(g); g.mid=(g.mid||0)+1;
+  const years=GAME_YEARS[kind], to=Math.round(a.cap*(ht?HT_K:UPV.k)), node=realSt(a.b)&&a.b[0]==='R'?a.b:a.a;
+  a.rf={until:g.round+years,mid:g.mid,from:a.cap,kv0:a.kv,ht}; a.cap=to; if(ht) a.ht=true; else a.kv=UPV.to;
+  g.proj=g.proj||[]; g.proj.push({round:g.round,node,kind,years,mid:g.mid,ok:true}); fcMemo=null;
+  gamePushUndo(g,snap,`startade ${ht?'högtemperaturlinor':'spänningshöjning'} på ${cap1(LINES.find(l=>l.id===id)?.label||'ledningen')}`);
 }
 function renderInfo(v){
   let el=$('#infopanel'); const mc=document.querySelector('#mapcard .mapcol');
@@ -2096,6 +2115,7 @@ $('#mapcard').addEventListener('click',e=>{
   if(!ws()) return; const t=e.target;
   if(t.closest&&t.closest('#infopanel')){
     const ic=t.closest('[data-iclose]'); if(ic){state.info=null; renderInfo(); return}
+    const gl=t.closest('[data-gline]'); if(gl){const [k,n]=gl.dataset.gline.split(':'); gameLineUpgrade(k,n); render(); return}
     const ip=t.closest('[data-iproj]'); if(ip&&!ip.disabled){const [k,n]=ip.dataset.iproj.split(':'); gameProject(k,n); render(); return}
     return;
   }
