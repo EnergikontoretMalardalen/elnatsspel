@@ -571,9 +571,9 @@ body.pal #gamecard .gend{margin-top:auto;padding-top:14px}
     <p>Siffran för ledig kapacitet och ledningsbelastningen är ett DC-lastflöde: effekten delar sig efter ledningarnas reaktans, utan spänning, reaktiv effekt eller förluster. <i>Simulera nu</i> räknar i stället AC-flöde med Newton-Raphson. Förfrågningar, konkurser och namn slumpas, och väntetiderna 3 och 8 år är påhittade. Kostnader, tillstånd och markintrång ingår inte. Spelet illustrerar en princip och är inget beslutsunderlag; anslutningar beslutas av nätägaren och Svenska kraftnät.</p>
   </div>
 </dialog>
-<script src="map.js?v=20270189"></script>
-<script src="sim.js?v=20270189"></script>
-<script src="shp.js?v=20270189"></script>
+<script src="map.js?v=20270190"></script>
+<script src="sim.js?v=20270190"></script>
+<script src="shp.js?v=20270190"></script>
 <script>
 
 /* namn på en förfrågan/etablering: fabriker har en undertyp (r.sub), t.ex. Läkemedelsindustri */
@@ -1135,6 +1135,7 @@ function palScenario(key){
 function palPick(key){
   if(key.startsWith('scen:')){palScenario(key); return}
   pal.confirmScen=null;
+  if(state.game&&key===pal.tool&&['g','r','x','line'].includes(key)){pal.tool='move'; pal.from=null; pal.msg=''; return}   /* tryck på verktyget igen för att avmarkera det */
   pal.from=null; pal.msg='';
   if(key.startsWith('unit:')){const k=key.slice(5); pal.tool='unit'; pal.unit=k; pal.mw=KINDS[k].mw; pal.flex=false}
   else {pal.tool=key; if(key!=='move') pal.sel=null}
