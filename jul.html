@@ -629,7 +629,7 @@ const JUL_TXT={
   ladd:['Julklappsrushen kräver fler sorteringsmaskiner och laddning av hela lastbilsflottan.','Paketen ska ut före jul, och bilarna ska laddas samtidigt.'],
   vind:['Vintervindarna blåser, och vindparken vill blåsa in el i nätet.','Snöstormarna gör att det blåser som bäst just när det är kallt.']
 };
-const julNote=r=>{const a=r.swap?['Tomtarna har slutat tillverka, och datacentret tar över fabrikens abonnemang.']:(JUL_TXT[r.kind]||[]); if(!a.length) return ''; const g=state.game, i=((r.mw||0)+(r.host||'').length+(g?g.round:0))%a.length; return `<small class="julq">Klarar elnätet julruschen?</small> <small class="julnote">❄ ${a[i]}</small> `};
+const julNote=r=>{const a=r.swap?['Tomtarna har slutat tillverka, och datacentret tar över fabrikens abonnemang.']:r.sub==='Jultomtens verkstad'?['Tomtarna flyttar verkstaden från Nordpolen. Julklapparna tillverkas med ren, fossilfri el, och hela byn får jobb.']:(JUL_TXT[r.kind]||[]); if(!a.length) return ''; const g=state.game, i=((r.mw||0)+(r.host||'').length+(g?g.round:0))%a.length; return `<small class="julq">Klarar elnätet julruschen?</small> <small class="julnote">❄ ${a[i]}</small> `};
 const KN=x=>x.sub||JUL_KN[x.kind]||KINDS[x.kind].name;
 const artOf=x=>x.sub?'en '+x.sub.toLowerCase():ART[x.kind].toLowerCase();
 const ART = {kommun:'En kommunlast',dc:'Ett julklappsdatacenter',batt:'En batterifabrik',h2:'En elektrolysör för julgrön vätgas',ladd:'Ett paketlogistikcenter',vind:'En vindpark i snöyran',sol:'En solpark',kv:'Ett kraftvärmeverk'};
@@ -1466,6 +1466,7 @@ const NYTTA_SUB={'Halstablettfabrik':[1,0,1],'Bioteknik för pepparkaksjäst':[1
 function gameNytta(kind,mw,swap,sub){
   if(swap) return NYTTA_SWAP.slice();
   const t=NYTTA_TAB[kind]; if(!t) return [0,0,0];
+  if(kind==='batt'&&sub==='Jultomtens verkstad') return [5,5,5];
   const ad=(kind==='batt'&&sub&&NYTTA_SUB[sub])||[0,0,0], cl=v=>v.map((x,i)=>Math.max(-5,Math.min(5,x+ad[i])));
   if(t[mw]) return cl(t[mw]);
   const ks=Object.keys(t).map(Number).sort((a,b)=>a-b), near=ks.reduce((a,b)=>Math.abs(b-mw)<Math.abs(a-mw)?b:a); return cl(t[near]);   /* okänd storlek: närmaste */
@@ -1737,6 +1738,8 @@ function gameNext(){
     }
     /* 2028 (omgång 2) är alltid ett verkligt case: ett datacenter på 100 MW (ersätter den slumpade förfrågan, även ett byte) */
     if(g.round===GAME_DC_ROUND&&gameCase(g).dc){const q0={kind:'dc',mw:GAME_DC_MW,host:GAME_DC_HOST}; g.reqs[0]={...q0,from:gameSrc(q0)}; if(g.reqs[1]){const q1={kind:'vind',mw:30,host:g.reqs[1].host}; g.reqs[1]={...q1,from:gameSrc(q1)}}}   /* en vindpark på 90 MW gjorde 6 av 8 stationer röda: 30 MW */
+    /* julutgåvan, Case 1, 2027: Jultomtens verkstad (en gång per spel) */
+    if(g.round===1&&gameCase(g).dc){const qv={kind:'batt',mw:30,host:'Tierp',sub:'Jultomtens verkstad'}; g.reqs=[{...qv,from:'Tomtarna på Nordpolen'}]}
     /* Case 1, 2029: fabriken i Knivsta är en batterifabrik på 50 MW */
     if(g.round===3&&gameCase(g).dc) g.reqs.forEach(q=>{if(q.kind==='batt'&&q.host==='Knivsta'){q.sub='Batterifabrik för elrenslädar'; q.mw=50; q.from=gameSrc(q)}});
     if(g.reqs.length>1) g.reqs.forEach(q=>q.comp=true);
