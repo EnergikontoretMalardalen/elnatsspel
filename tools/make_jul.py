@@ -64,9 +64,9 @@ const julNote=r=>{const a=r.swap?['Tomtarna har slutat tillverka, och datacentre
 const KN=x=>""")
 
 
-# Jultomtens verkstad: särskild fabrik med högsta nytta, förekommer bara en gång (Case 1, första året)
+# Jultomtens verkstad: särskild fabrik med högsta nytta, förekommer bara en gång (slumpad kommun och år, en gång per spel)
 rep("const t=NYTTA_TAB[kind]; if(!t) return [0,0,0];", "const t=NYTTA_TAB[kind]; if(!t) return [0,0,0];\n  if(kind==='batt'&&sub==='Jultomtens verkstad') return [5,5,5];")
-rep("    /* Case 1, 2029: fabriken i Knivsta", "    /* julutgåvan, Case 1, 2027: Jultomtens verkstad (en gång per spel) */\n    if(g.round===1&&gameCase(g).dc){const qv={kind:'batt',mw:30,host:'Tierp',sub:'Jultomtens verkstad'}; g.reqs=[{...qv,from:'Tomtarna på Nordpolen'}]}\n    /* Case 1, 2029: fabriken i Knivsta")
+rep("    /* Case 1, 2029: fabriken i Knivsta", "    /* julutgåvan: Jultomtens verkstad kommer en gång per spel, år och kommun slumpas (men är fasta för ett givet case). Case 1:s fasta år 2028 och 2029 lämnas orörda. */\n    {const rv=mulberry(((g.seed||GAME_SEED)*6007+11)|0), yrs=[1,2,3,4,5,6,7].filter(y=>!(gameCase(g).dc&&(y===2||y===3))), vy=yrs[Math.floor(rv()*yrs.length)], vh=km[Math.floor(rv()*km.length)]; if(g.round===vy){const qv={kind:'batt',mw:30,host:vh,sub:'Jultomtens verkstad'}; g.reqs[0]={...qv,from:'Tomtarna på Nordpolen'}}}\n    /* Case 1, 2029: fabriken i Knivsta")
 
 # --- utseende: snötäckt karta, vinterfärger, fallande snö ---
 CSS = """
