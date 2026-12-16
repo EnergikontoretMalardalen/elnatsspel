@@ -1429,7 +1429,7 @@ function gameRandReq(host){
 /* samhällsnytta av en etablering, 0–5 per dimension (negativt = förlust): arbetstillfällen, tillväxt och bostäder, klimat. Fast tabell per typ och storlek, ingen slump. */
 const NYTTA_DIM=[{k:'j',nm:'Arbetstillfällen och tillväxt',c:'#2955d9'},{k:'k',nm:'Klimat',c:'#2e8b57'},{k:'n',nm:'Närmiljö',c:'#1d8fa3'}];
 /* nytta per etablering och storlek (MW): [arbetstillfällen och tillväxt, klimat, närmiljö], −5 till +5 */
-const NYTTA_TAB={dc:{40:[1,-1,-1],60:[1,-1,-1],80:[1,-1,-1],100:[1,-1,-1]},batt:{30:[3,2,-2],50:[4,3,-2],70:[5,4,-3]},h2:{40:[2,3,-1],60:[3,5,-1]},ladd:{15:[2,2,-1],25:[2,3,-1],35:[2,4,-1]},vind:{40:[1,4,-2],60:[1,5,-3],90:[1,5,-4]}};
+const NYTTA_TAB={dc:{40:[1,-1,-1],60:[1,-1,-1],80:[1,-1,-1],100:[1,-1,-1]},batt:{30:[3,2,-2],50:[4,3,-2],70:[5,4,-3]},h2:{40:[2,3,1],60:[3,5,1]},ladd:{15:[2,2,-1],25:[2,3,-1],35:[2,4,-1]},vind:{40:[1,4,-2],60:[1,5,-3],90:[1,5,-4]}};
 const NYTTA_SWAP=[-2,0,0];   /* datacenter som tar över en fabrik */
 /* nätåtgärder: närmiljön påverkas mycket av en ny ledning och lite av en spänningshöjning */
 const NYTTA_ATG={line:[1,0,-5],up:[1,0,-1],ht:[0,0,0]};
