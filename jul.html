@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Regionnätsspelet – julutgåvan</title>
 <meta name="description" content="Interaktivt spel om hur stora etableringar påverkar ledig kapacitet i ett förenklat, fiktivt regionnät.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Energikontoret i Mälardalen">
+<meta property="og:title" content="Regionnätsspelet – julutgåvan ❄">
+<meta property="og:description" content="Interaktivt spel om hur stora etableringar påverkar ledig kapacitet i ett förenklat, fiktivt regionnät.">
+<meta property="og:url" content="https://elnatsspel.energikontor.se/jul.html">
+<meta property="og:image" content="https://elnatsspel.energikontor.se/og_jul.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body class="jul">
 <style>
@@ -245,6 +254,7 @@ details.card[open]>summary{margin-bottom:10px}
 @media (prefers-reduced-motion:no-preference){.wire{transition:stroke .2s}.box{transition:fill .2s}.sbar b,.mfill{transition:width .25s}}
 
 .helpbtn{margin-top:10px}
+a.helpbtn{display:inline-block;text-decoration:none;color:inherit}.julbtn{background:#e8f3fb;border:1px solid #6f8396;border-radius:8px;padding:6px 12px;font-weight:600}
 .linkbtn{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit}
 dialog#help{width:min(720px,calc(100vw - 24px));max-height:calc(100vh - 32px);padding:0;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);overflow:hidden}
 dialog#notice,dialog#zeroinfo,dialog#quickhelp{width:min(520px,calc(100vw - 24px));padding:0;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}dialog#notice::backdrop,dialog#zeroinfo::backdrop,dialog#quickhelp::backdrop{background:rgba(10,20,30,.55)}.noticebox{padding:18px 20px;border-top:4px solid var(--warn)}.noticebox h2{margin:0 0 8px;font-size:18px}.noticebox p{margin:0 0 14px;font-size:14px;line-height:1.5}
@@ -366,7 +376,7 @@ body.jul .decor path[fill="#2f9e5a"]{fill:#2f7a52}
   <header>
     <h1>Regionnätsspelet <span class="julx">– julutgåvan ❄</span></h1>
     <p>Hur påverkar en stor etablering i en annan kommun er kommuns möjlighet att få ny förbrukning eller produktion ansluten? Pröva i ett förenklat, fiktivt regionnät över Uppsala län. I julutgåvan är spelet detsamma, men det är vinter, snö på marken och förfrågningarna kommer från tomtar, renar och pepparkaksbagare.</p>
-    <button type="button" class="helpbtn" id="helpbtn" aria-haspopup="dialog">Så fungerar det</button> <button type="button" class="helpbtn" id="noticebtn" aria-haspopup="dialog">Det här är ett spel</button>
+    <button type="button" class="helpbtn" id="helpbtn" aria-haspopup="dialog">Så fungerar det</button> <button type="button" class="helpbtn" id="noticebtn" aria-haspopup="dialog">Det här är ett spel</button> <a class="helpbtn julbtn" href="index.html">Till vanliga spelet</a>
   </header>
 
   <div class="hud" id="gamehud" hidden></div>

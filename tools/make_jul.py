@@ -19,6 +19,10 @@ def rx(pat, b, flags=re.S):
     if n[1] == 0: print('VARNING: hittade inte', pat[:60], file=sys.stderr)
     s = n[0]
 
+rep(' <a class="helpbtn julbtn" href="jul.html">❄ Testa vår vintriga julutgåva</a>', ' <a class="helpbtn julbtn" href="index.html">Till vanliga spelet</a>')
+rep('content="https://elnatsspel.energikontor.se/og.png"', 'content="https://elnatsspel.energikontor.se/og_jul.png"')
+rep('content="https://elnatsspel.energikontor.se/"', 'content="https://elnatsspel.energikontor.se/jul.html"')
+rep('<meta property="og:title" content="Regionnätsspelet">', '<meta property="og:title" content="Regionnätsspelet – julutgåvan ❄">')
 rep('<title>Regionnätsspelet</title>', '<title>Regionnätsspelet – julutgåvan</title>')
 rep('<h1>Regionnätsspelet</h1>', '<h1>Regionnätsspelet <span class="julx">– julutgåvan ❄</span></h1>')
 rep('<body', '<body class="jul"', 1) if '<body class=' not in s else rep('<body class="', '<body class="jul ', 1)
