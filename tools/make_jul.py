@@ -45,7 +45,7 @@ JUL_FABS = {'Batterifabrik':'Batterifabrik för elrenslädar','Läkemedelsindust
  'Kärnteknisk industri':'Kärnteknisk industri (vintervärme)','Pappers- och massaindustri':'Presentpappersbruk','Stål- och gjuteriindustri':'Gjuteri för julgransfötter',
  'Bioteknik- och medicinteknikindustri':'Bioteknik för pepparkaksjäst','Växthusodling':'Växthus för julstjärnor'}
 for a, b in JUL_FABS.items():
-    s = s.replace("['%s'," % a, "['%s'," % b).replace("q.sub='%s'" % a, "q.sub='%s'" % b)
+    s = s.replace("['%s'," % a, "['%s'," % b).replace("q.sub='%s'" % a, "q.sub='%s'" % b).replace("'%s':[" % a, "'%s':[" % b)
 rx(r"const GAME_FAB=\[.*?\];", "const GAME_FAB=['Pepparkaksbageriet','Julgransfot AB','Glittergruppen','Marsipanfabriken','Tomtebolaget','Julskinksverket','Lussebullen AB','Glöggbryggeriet','Snöskovelverket','Julkortstryckeriet','Nordic Ljusstake','Isbrytar Mekaniska','Kolbullefabriken','Knäckebolaget Jul','Adventsljus Syd','Kanelbullsfabriken','Tomtedräkter Nord','Renfoder AB','Skidvalls Verkstad','Mandelmassan','Julmust Bryggeri','Ullvantar & Lappar','Snöröjning Industri','Kakel & Kamin','Brasved Norr','Pulkaverket','Vinterkläder Mälar','Gran & Garn','Lingonsylt Fabriken','Isskulptur Verkstad'];")
 rep("const KN=x=>x.sub||KINDS[x.kind].name;", "const JUL_KN={dc:'Julklappsdatacenter',h2:'Elektrolysör för julgrön vätgas',ladd:'Paketlogistikcenter',vind:'Vindpark i snöyran'};\nconst KN=x=>x.sub||JUL_KN[x.kind]||KINDS[x.kind].name;")
 rep("const ART = {kommun:'En kommunlast',dc:'Ett datacenter',batt:'En batterifabrik',h2:'En elektrolysör',ladd:'Ett logistikcenter',vind:'En vindpark',",
