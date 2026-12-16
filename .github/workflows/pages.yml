@@ -26,7 +26,9 @@ jobs:
       - name: Sätt ?v= på skript och bilder
         run: |
           V=$(date -u +%Y%m%d%H%M)
-          sed -i -E "s/\?v=[0-9]+/?v=${V}/g" index.html
+          # julutgåvan genereras från index.html så att den alltid följer huvudspelet (misslyckas den behålls den incheckade jul.html)
+          python3 tools/make_jul.py || echo "make_jul.py misslyckades, använder incheckad jul.html"
+          sed -i -E "s/\?v=[0-9]+/?v=${V}/g" index.html jul.html
           grep -o '?v=[0-9]*' index.html | sort | uniq -c
       - uses: actions/upload-pages-artifact@v3
         with:
