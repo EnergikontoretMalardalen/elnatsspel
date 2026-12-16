@@ -23,8 +23,10 @@ rep(' <a class="helpbtn julbtn" href="jul.html">❄ Testa vår vintriga julutgå
 rep('content="https://elnatsspel.energikontor.se/og.png"', 'content="https://elnatsspel.energikontor.se/og_jul.png"')
 rep('content="https://elnatsspel.energikontor.se/"', 'content="https://elnatsspel.energikontor.se/jul.html"')
 rep('<meta property="og:title" content="Regionnätsspelet">', '<meta property="og:title" content="Regionnätsspelet – julutgåvan ❄">')
+rep('· ny förfrågan', '· 🎁 ny förfrågan')
+rep('<p class="foot">', '<p class="godjul">God jul!</p><p class="foot">')
 rep('<title>Regionnätsspelet</title>', '<title>Regionnätsspelet – julutgåvan</title>')
-rep('<h1>Regionnätsspelet</h1>', '<h1>Regionnätsspelet <span class="julx">– julutgåvan ❄</span></h1>')
+rep('<h1>Regionnätsspelet</h1>', '<h1>Regionnätsspelet <span class="julbadge">Julspecial</span></h1>')
 rep('<body', '<body class="jul"', 1) if '<body class=' not in s else rep('<body class="', '<body class="jul ', 1)
 rep("KEY='rns_notice_seen'", "KEY='rns_notice_seen_jul'")
 rep('Pröva i ett förenklat, fiktivt regionnät över Uppsala län.', 'Pröva i ett förenklat, fiktivt regionnät över Uppsala län. I julutgåvan är spelet detsamma, men det är vinter, snö på marken och förfrågningarna kommer från tomtar, renar och pepparkaksbagare.')
@@ -58,17 +60,20 @@ rep("const KN=x=>", """const JUL_TXT={
   ladd:['Julklappsrushen kräver fler sorteringsmaskiner och laddning av hela lastbilsflottan.','Paketen ska ut före jul, och bilarna ska laddas samtidigt.'],
   vind:['Vintervindarna blåser, och vindparken vill blåsa in el i nätet.','Snöstormarna gör att det blåser som bäst just när det är kallt.']
 };
-const julNote=r=>{const a=r.swap?['Tomtarna har slutat tillverka, och datacentret tar över fabrikens abonnemang.']:(JUL_TXT[r.kind]||[]); if(!a.length) return ''; const g=state.game, i=((r.mw||0)+(r.host||'').length+(g?g.round:0))%a.length; return `<small class="julnote">❄ ${a[i]}</small> `};
+const julNote=r=>{const a=r.swap?['Tomtarna har slutat tillverka, och datacentret tar över fabrikens abonnemang.']:(JUL_TXT[r.kind]||[]); if(!a.length) return ''; const g=state.game, i=((r.mw||0)+(r.host||'').length+(g?g.round:0))%a.length; return `<small class="julq">Klarar elnätet julruschen?</small> <small class="julnote">❄ ${a[i]}</small> `};
 const KN=x=>""")
 
 # --- utseende: snötäckt karta, vinterfärger, fallande snö ---
 CSS = """
 body.jul{--bg:#E4EEF6}
 .julx{font-weight:600;color:#c0392b}
-body.jul .sea,body.jul.gskin .sea{fill:#b9dcee}
-body.jul .land2,body.jul.gskin .land2{fill:#f4f8fb;stroke:#6f8396;stroke-width:1.1;opacity:1}
-body.jul .land,body.jul.gskin .land{fill:#ffffff;stroke:#6f8396;stroke-width:2.2}
-body.jul .land:hover,body.jul.gskin .land:hover{fill:#e8f3fb}
+body.jul .sea,body.jul.gskin .sea{fill:#6bbcf0}
+body.jul .land2,body.jul.gskin .land2{fill:#f6fafd;stroke:#6f8396;stroke-width:1.1;opacity:1}
+body.jul .land,body.jul.gskin .land{fill:#e3f0fa;stroke:#6f8396;stroke-width:2.2}
+body.jul .land:hover,body.jul.gskin .land:hover{fill:#d2e8f7}
+.julbadge{display:inline-block;vertical-align:middle;background:#d92d20;color:#fff;font:700 16px/1 inherit;border-radius:10px;padding:6px 12px;margin-left:8px}
+.julq{display:block;font-weight:700;font-size:15px;margin:6px 0 0;color:#13202c}
+.godjul{font:italic 800 30px/1.1 inherit;color:#d92d20;margin:14px 0 4px;text-align:center}
 body.jul .decor path[fill="#2f9e5a"]{fill:#2f7a52}
 .snowcap{fill:#fff;stroke:none}
 .julnote{display:block;color:#a8322a;margin:4px 0 2px;font-style:italic}
@@ -78,6 +83,11 @@ body.jul .decor path[fill="#2f9e5a"]{fill:#2f7a52}
 @media (prefers-reduced-motion:reduce){#snowfall{display:none}}
 </style>"""
 rep("</style>", CSS)
+# paket och små snöhus bland träden
+rx(r"return out\.map\(o=>`<g transform=", "return out.map((o,i)=>i%9===4?julGift(o):i%9===8?julHouse(o):`<g transform=")
+rep("let DECOR=null;", r'''let DECOR=null;
+const julGift=o=>`<g transform="translate(${o.x.toFixed(1)} ${o.y.toFixed(1)}) scale(${o.sc.toFixed(2)})" pointer-events="none"><ellipse cx="0" cy="5" rx="10" ry="3" fill="#fff"/><rect x="-6" y="-6" width="12" height="11" rx="1.5" fill="#d92d20" stroke="#1f2a3a" stroke-width="1.3"/><rect x="-1.4" y="-6" width="2.8" height="11" fill="#ffd23f"/><rect x="-6" y="-1.6" width="12" height="2.8" fill="#ffd23f"/><path d="M0 -6C-4 -12 -8 -7 0 -6C8 -7 4 -12 0 -6z" fill="#ffd23f" stroke="#1f2a3a" stroke-width="1"/></g>`;
+const julHouse=o=>`<g transform="translate(${o.x.toFixed(1)} ${o.y.toFixed(1)}) scale(${(o.sc*0.95).toFixed(2)})" pointer-events="none"><ellipse cx="0" cy="5" rx="11" ry="3" fill="#fff"/><rect x="4" y="-13" width="3.4" height="7" fill="#a33" stroke="#1f2a3a" stroke-width="1"/><circle cx="6" cy="-16" r="2.2" fill="#fff" opacity=".85"/><rect x="-8" y="-5" width="16" height="10" fill="#d92d20" stroke="#1f2a3a" stroke-width="1.3"/><path d="M-10 -4L0 -12L10 -4z" fill="#fff" stroke="#1f2a3a" stroke-width="1.3" stroke-linejoin="round"/><rect x="-2" y="0" width="4" height="5" fill="#ffd23f"/></g>`;''')
 # snö på träden: vit topp på granarna och trädkronorna
 rep("""'<path d="M0 -13L5.5 -4H-5.5z M0 -9L7 1H-7z" fill="#2f9e5a" stroke="#1f2a3a" stroke-width="1.3" stroke-linejoin="round"/>':'<circle cx="0" cy="-6" r="5.5" fill="#46b866" stroke="#1f2a3a" stroke-width="1.3"/>'""",
     """'<path d="M0 -13L5.5 -4H-5.5z M0 -9L7 1H-7z" fill="#2f9e5a" stroke="#1f2a3a" stroke-width="1.3" stroke-linejoin="round"/><path class="snowcap" d="M0 -13L2.9 -8.2L0 -9.4L-2.9 -8.2z M0 -9L3.4 -3.8L0 -5L-3.4 -3.8z"/>':'<circle cx="0" cy="-6" r="5.5" fill="#cfe3d8" stroke="#1f2a3a" stroke-width="1.3"/><path class="snowcap" d="M-4.6 -8.4A5.5 5.5 0 0 1 4.6 -8.4Q0 -6.6 -4.6 -8.4z"/>'""")
