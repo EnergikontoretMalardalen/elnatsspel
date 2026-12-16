@@ -60,8 +60,13 @@ rep("const KN=x=>", """const JUL_TXT={
   ladd:['Julklappsrushen kräver fler sorteringsmaskiner och laddning av hela lastbilsflottan.','Paketen ska ut före jul, och bilarna ska laddas samtidigt.'],
   vind:['Vintervindarna blåser, och vindparken vill blåsa in el i nätet.','Snöstormarna gör att det blåser som bäst just när det är kallt.']
 };
-const julNote=r=>{const a=r.swap?['Tomtarna har slutat tillverka, och datacentret tar över fabrikens abonnemang.']:(JUL_TXT[r.kind]||[]); if(!a.length) return ''; const g=state.game, i=((r.mw||0)+(r.host||'').length+(g?g.round:0))%a.length; return `<small class="julq">Klarar elnätet julruschen?</small> <small class="julnote">❄ ${a[i]}</small> `};
+const julNote=r=>{const a=r.swap?['Tomtarna har slutat tillverka, och datacentret tar över fabrikens abonnemang.']:r.sub==='Jultomtens verkstad'?['Tomtarna flyttar verkstaden från Nordpolen. Julklapparna tillverkas med ren, fossilfri el, och hela byn får jobb.']:(JUL_TXT[r.kind]||[]); if(!a.length) return ''; const g=state.game, i=((r.mw||0)+(r.host||'').length+(g?g.round:0))%a.length; return `<small class="julq">Klarar elnätet julruschen?</small> <small class="julnote">❄ ${a[i]}</small> `};
 const KN=x=>""")
+
+
+# Jultomtens verkstad: särskild fabrik med högsta nytta, förekommer bara en gång (Case 1, första året)
+rep("const t=NYTTA_TAB[kind]; if(!t) return [0,0,0];", "const t=NYTTA_TAB[kind]; if(!t) return [0,0,0];\n  if(kind==='batt'&&sub==='Jultomtens verkstad') return [5,5,5];")
+rep("    /* Case 1, 2029: fabriken i Knivsta", "    /* julutgåvan, Case 1, 2027: Jultomtens verkstad (en gång per spel) */\n    if(g.round===1&&gameCase(g).dc){const qv={kind:'batt',mw:30,host:'Tierp',sub:'Jultomtens verkstad'}; g.reqs=[{...qv,from:'Tomtarna på Nordpolen'}]}\n    /* Case 1, 2029: fabriken i Knivsta")
 
 # --- utseende: snötäckt karta, vinterfärger, fallande snö ---
 CSS = """
