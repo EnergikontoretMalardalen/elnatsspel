@@ -25,6 +25,8 @@ rep('content="https://elnatsspel.energikontor.se/"', 'content="https://elnatsspe
 rep('<meta property="og:title" content="Regionnätsspelet">', '<meta property="og:title" content="Regionnätsspelet – julutgåvan ❄">')
 rep('· ny förfrågan', '· 🎁 ny förfrågan')
 rep('<p class="foot">', '<p class="godjul">God jul!</p><p class="foot">')
+# julutgåvan har ljus bakgrund och ljus karta, så den tvingas till ljust tema (annars blir texten ljus på ljust i mörkt läge)
+rep('<html lang="sv">', '<html lang="sv" data-theme="light">')
 rep('<title>Regionnätsspelet</title>', '<title>Regionnätsspelet – julutgåvan</title>')
 rep('<h1>Regionnätsspelet</h1>', '<h1>Regionnätsspelet <span class="julbadge">Julspecial</span></h1>')
 rep('<body', '<body class="jul"', 1) if '<body class=' not in s else rep('<body class="', '<body class="jul ', 1)
@@ -76,9 +78,9 @@ body.jul .sea,body.jul.gskin .sea{fill:#6bbcf0}
 body.jul .land2,body.jul.gskin .land2{fill:#f6fafd;stroke:#6f8396;stroke-width:1.1;opacity:1}
 body.jul .land,body.jul.gskin .land{fill:#e3f0fa;stroke:#6f8396;stroke-width:2.2}
 body.jul .land:hover,body.jul.gskin .land:hover{fill:#d2e8f7}
-.julbadge{display:inline-block;vertical-align:middle;background:#d92d20;color:#fff;font:700 16px/1 inherit;border-radius:10px;padding:6px 12px;margin-left:8px}
+.julbadge{display:inline-block;vertical-align:middle;background:#d92d20;color:#fff;font-family:inherit;font-weight:700;font-size:16px;line-height:1;border-radius:10px;padding:6px 12px;margin-left:8px}
 .julq{display:block;font-weight:700;font-size:15px;margin:6px 0 0;color:#13202c}
-.godjul{font:italic 800 30px/1.1 inherit;color:#d92d20;margin:14px 0 4px;text-align:center}
+.godjul{font-family:inherit;font-style:italic;font-weight:800;font-size:30px;line-height:1.1;color:#d92d20;margin:14px 0 4px;text-align:center}
 body.jul .decor path[fill="#2f9e5a"]{fill:#2f7a52}
 .snowcap{fill:#fff;stroke:none}
 .julnote{display:block;color:#a8322a;margin:4px 0 2px;font-style:italic}
