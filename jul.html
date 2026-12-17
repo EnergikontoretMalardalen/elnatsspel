@@ -359,6 +359,7 @@ body.pal #gamecard .gend{margin-top:auto;padding-top:14px}
 #gamecard .bact:has(button[data-gact=next]){margin-top:14px}
 
 .poltab{border-collapse:collapse;width:100%;margin:6px 0 8px;font-size:13px}.poltab th,.poltab td{padding:4px 6px;text-align:center;border-bottom:1px solid var(--line,#ddd)}.poltab th[scope=row],.poltab thead th:first-child{text-align:left}.poltab thead th{font-size:11.5px;line-height:1.2}.poltab input{width:18px;height:18px}.polexp{margin:0 0 8px 18px;padding:0;font-size:13px;line-height:1.45}
+.rotico{color:var(--ink,#13202c);animation:rotsw 2.4s ease-in-out infinite;transform-origin:center}@keyframes rotsw{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}@media (prefers-reduced-motion:reduce){.rotico{animation:none}}
 
 body.jul{--bg:#E4EEF6}
 .julx{font-weight:600;color:#c0392b}
@@ -529,6 +530,11 @@ body.jul .decor path[fill="#2f9e5a"]{fill:#2f7a52}
 <input type="file" id="nfile" accept=".zip,.shp,.dbf,.json,.geojson,application/json" multiple hidden>
 <dialog id="notice" aria-labelledby="noticetitle">
   <div class="noticebox"><h2 id="noticetitle">Det här är ett spel</h2><p>Kapacitet, last, produktion och etableringar är påhittade och speglar inte det verkliga elnätet eller någon kommuns eller nätägares verksamhet. Stationer och ledningar är fiktiva. Bakgrundslagret med det befintliga nätet (Lantmäteriet) är bara ett stöd, ligger på ungefärliga lägen och kan vara ofullständigt eller felaktigt.</p><p><b>Spelet är under utveckling och uppdateras löpande.</b></p><p>Spelet passar bäst i webbläsaren på en dator. I en mobil är det lätt att förlora överblicken.</p><div class="bact"><button type="button" class="primary" id="noticeok">Jag förstår, börja spela</button><p class="projnote">Spelet är utvecklat av <a href="https://energikontor.se/" target="_blank" rel="noopener">Energikontoret i Mälardalen</a> inom ramen för projektet <a href="https://www.lansstyrelsen.se/uppsala/miljo-och-vatten/energi--och-klimatomstallning/kapacitetskarta-for-uppsala-lan.html" target="_blank" rel="noopener">Kapacitetskarta för Uppsala län</a>.</p></div></div>
+</dialog>
+<dialog id="rotdlg" aria-labelledby="rottitle">
+  <div class="noticebox" style="text-align:center"><svg class="rotico" viewBox="0 0 64 64" width="96" height="96" aria-hidden="true"><rect x="20" y="8" width="24" height="48" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="50" r="2" fill="currentColor"/></svg>
+    <h2 id="rottitle">Vänd surfplattan till liggande läge</h2><p>Spelet passar bäst när surfplattan ligger ner. Då syns förfrågningarna och kartan bredvid varandra.</p>
+    <div class="bact"><button type="button" class="primary" id="rotok">Fortsätt ändå</button></div></div>
 </dialog>
 <dialog id="quickhelp" aria-labelledby="quicktitle">
   <div class="noticebox"><h2 id="quicktitle">Så spelar du</h2>
@@ -2816,7 +2822,13 @@ $('#helpbtn').addEventListener('click',()=>openHelp());
 /* spelförbehållet visas som pop-up första gången sidan öppnas (kommer ihåg valet i webbläsaren) */
 {const nd=$('#notice'), KEY='rns_notice_seen_jul';
  const closeN=()=>{try{localStorage.setItem(KEY,'1')}catch(e){} nd.close()};
- $('#noticeok').addEventListener('click',closeN); $('#zeroinfook').addEventListener('click',()=>$('#zeroinfo').close()); $('#quickok').addEventListener('click',()=>$('#quickhelp').close()); $('#polok').addEventListener('click',()=>{$('#poldlg').close(); renderCases()});
+ $('#noticeok').addEventListener('click',closeN);
+ /* surfplatta stående: be användaren vända till liggande (stäng automatiskt när den vänds) */
+ {const rd=$('#rotdlg'); let off=false;
+  const want=()=>matchMedia('(orientation:portrait)').matches&&matchMedia('(pointer:coarse)').matches&&innerWidth>=700&&innerWidth<1100;
+  const chk=()=>{ if(!want()){ if(rd.open) rd.close(); off=false; return } if(!off&&!rd.open&&!nd.open) rd.showModal() };
+  $('#rotok').addEventListener('click',()=>{off=true; rd.close()});
+  addEventListener('resize',chk); addEventListener('orientationchange',()=>setTimeout(chk,200)); nd.addEventListener('close',chk); setTimeout(chk,400);} $('#zeroinfook').addEventListener('click',()=>$('#zeroinfo').close()); $('#quickok').addEventListener('click',()=>$('#quickhelp').close()); $('#polok').addEventListener('click',()=>{$('#poldlg').close(); renderCases()});
   $('#polreset').addEventListener('click',()=>{if(!state.game){state.pol={}; polRender(); renderCases()}});
   $('#polbody').addEventListener('change',e=>{const c=e.target.closest('[data-pk]'); if(!c||state.game) return; const h=c.dataset.ph, k=c.dataset.pk, p=state.pol=state.pol||{}; let a=(p[h]||[]).filter(x=>x!==k);
     if(c.checked){a.push(k); const ex=GAME_POL[k].excl||[]; a=a.filter(x=>!ex.includes(x)&&!(GAME_POL[x].excl||[]).includes(k))}
