@@ -638,7 +638,23 @@ const JUL_TXT={
   ladd:['Julklappsrushen kräver fler sorteringsmaskiner och laddning av hela lastbilsflottan.','Paketen ska ut före jul, och bilarna ska laddas samtidigt.'],
   vind:['Vintervindarna blåser, och vindparken vill blåsa in el i nätet.','Snöstormarna gör att det blåser som bäst just när det är kallt.']
 };
-const julNote=r=>{const a=r.swap?['Tomtarna har slutat tillverka, och datacentret tar över fabrikens abonnemang.']:r.sub==='Jultomtens verkstad'?['Tomtarna flyttar verkstaden från Nordpolen. Julklapparna tillverkas med ren, fossilfri el, och hela byn får jobb.']:(JUL_TXT[r.kind]||[]); if(!a.length) return ''; const g=state.game, i=((r.mw||0)+(r.host||'').length+(g?g.round:0))%a.length; return `<small class="julq">Klarar elnätet julruschen?</small> <small class="julnote">❄ ${a[i]}</small> `};
+const JUL_SUB={
+'Batterifabrik för elrenslädar':null,
+'Halstablettfabrik':['Efter all julsång och glögg är efterfrågan på halstabletter rekordhög.','Tomtarna hesa av alla ho-ho-ho vill ha fler halstabletter.'],
+'Halkbekämpningsfabrik':['Snö och is gör att efterfrågan på halkbekämpning ökar kraftigt.','Vägarna ska vara säkra för släden och julhandeln.'],
+'Julgransodling och trävaror':['Julgranarna ska sågas, torkas och paketeras innan december.','Granskogen räcker inte till alla julgranar, så verksamheten ska växa.'],
+'Glittergruva':['Glittret till årets julpynt bryts i gruvan.','Efterfrågan på glitter och julkulor har aldrig varit högre.'],
+'Snöbollsförsvarsindustri':['Inför årets stora snöbollskrig behövs mer utrustning.','Snöfortens försvar ska moderniseras innan nästa vinter.'],
+'Släde- och mekanikverkstad':['Släderna ska servas inför julaftons stora leveransrusch.','Verkstaden bygger nya medar och växlar åt tomtens släde.'],
+'Julfärgs- och kemiindustri':['Julpyntets färger och glasyr tillverkas med processkemi som kräver mycket el.','Efterfrågan på julfärg och glasyr har ökat.'],
+'Pepparkaks- och livsmedelsindustri':['Pepparkaksdegen ska kavlas, gräddas och packas i stor skala före jul.','Julbordet ska vara dukat, och bagerierna behöver mer ugnskapacitet.'],
+'Kärnteknisk industri (vintervärme)':['Vintervärmen till tomtestugorna ska vara stabil hela mörka månaden.','Tomtarna vill ha jämn och fossilfri värme under de kallaste veckorna.'],
+'Presentpappersbruk':['Efterfrågan på presentpapper och snören har ökat inför julklappsrushen.','Pappersbruket kör för fullt för att alla julklappar ska bli inslagna.'],
+'Gjuteri för julgransfötter':['Julgransfötterna gjuts av metall, och ugnarna behöver mycket el.','Fler julgranar kräver fler stabila julgransfötter.'],
+'Bioteknik för pepparkaksjäst':['Forskarna vill odla fram en ny, mer hållbar pepparkaksjäst.','Laboratorier och odlingsrum behöver jämn el hela dygnet.'],
+'Växthus för julstjärnor':['Julstjärnor och hyacinter ska blomma i tid till advent.','Växthusen behöver belysning och värme under de mörka månaderna.']
+};
+const julNote=r=>{const a=r.swap?['Tomtarna har slutat tillverka, och datacentret tar över fabrikens abonnemang.']:r.sub==='Jultomtens verkstad'?['Tomtarna flyttar verkstaden från Nordpolen. Julklapparna tillverkas med ren, fossilfri el, och hela byn får jobb.']:((r.sub&&JUL_SUB[r.sub])||JUL_TXT[r.kind]||[]); if(!a.length) return ''; const g=state.game, i=((r.mw||0)+(r.host||'').length+(g?g.round:0))%a.length; return `<small class="julq">Klarar elnätet julruschen?</small> <small class="julnote">❄ ${a[i]}</small> `};
 const KN=x=>x.sub||JUL_KN[x.kind]||KINDS[x.kind].name;
 const artOf=x=>x.sub?'en '+x.sub.toLowerCase():ART[x.kind].toLowerCase();
 const ART = {kommun:'En kommunlast',dc:'Ett julklappsdatacenter',batt:'En batterifabrik',h2:'En elektrolysör för julgrön vätgas',ladd:'Ett paketlogistikcenter',vind:'En vindpark i snöyran',sol:'En solpark',kv:'Ett kraftvärmeverk'};
