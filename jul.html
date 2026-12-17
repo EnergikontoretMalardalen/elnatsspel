@@ -277,6 +277,10 @@ dialog#help[open]{display:flex;flex-direction:column}
 #diagram svg.zoomed{touch-action:none}
 @media (max-width:700px){#diagram svg:not(.zoomed){touch-action:pan-x pan-y}
 @media (max-width:700px){body.pgame .scroll svg{min-width:0}}   /* mobil, utzoomat läge: hela kartan ryms i bredd (zooma in för att läsa) i stället för att kräva sidscroll i en liten ruta */}   /* utzoomad på mobil: låt fingret rulla kartan i sidled (och sidan) i stället för att blockeras */
+.touchhint{display:none}
+@media (pointer:coarse){#diagram svg.ts,#diagram svg.ts.zoomed{touch-action:pan-x pan-y}
+.touchhint{display:block;font-size:13px;color:var(--muted,#5a6570);padding:6px 2px 0}.touchhint b{color:var(--ink,#1f2a3a)}
+.touchtoast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;max-width:min(92vw,420px);background:#1f2a3a;color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;line-height:1.35;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.35);pointer-events:none;opacity:0;transition:opacity .25s}.touchtoast.on{opacity:.96}}
 .calcexp p{margin:.5em 0;line-height:1.5}
 /* ===== Tecknad spelstil (statusrad, förfrågningskort, infopanel) ===== */
 :root{--cl:#1f2a3a}
@@ -484,6 +488,7 @@ body.jul .decor path[fill="#2f9e5a"]{fill:#2f7a52}
         </div>
         <div class="maplegend" id="maplegend"></div>
         <div class="coordro" id="coordro">Håll muspekaren över kartan för att se koordinater.</div>
+        <div class="touchhint" id="touchhint"><b>Två fingrar</b> flyttar och zoomar kartan. <b>Ett finger</b> scrollar sidan.</div>
       </section>
 
       <section class="card" id="nrcard" aria-label="Newton-Raphson" hidden>
@@ -1112,7 +1117,7 @@ function renderDiagram(v){
   if(PALON()) s+=palUnitsSvg();
   s+=pendLabelsSvg();
   zoomClamp();
-  $('#diagram').innerHTML=`<svg class="${ZOOM.k>1?'zoomed':''}" viewBox="${ZOOM.x.toFixed(1)} ${ZOOM.y.toFixed(1)} ${(MAP.w/ZOOM.k).toFixed(1)} ${(MAP.h/ZOOM.k).toFixed(1)}" role="group" aria-label="Karta över Uppsala län med ${ws()?'stationer som deltagarna placerar':'åtta kommuner och ett fiktivt regionnät'}">${s}</svg><div class="zoomctl" role="group" aria-label="Zoom"><button type="button" data-zoom="in" aria-label="Zooma in" title="Zooma in">+</button><button type="button" data-zoom="out" aria-label="Zooma ut" title="Zooma ut">−</button><button type="button" data-zoom="reset" aria-label="Återställ zoom" title="Visa hela kartan"${ZOOM.k===1?' disabled':''}>⤢</button></div>`;
+  $('#diagram').innerHTML=`<svg class="${ZOOM.k>1?'zoomed':''}${mapOneFingerScroll()?' ts':''}" viewBox="${ZOOM.x.toFixed(1)} ${ZOOM.y.toFixed(1)} ${(MAP.w/ZOOM.k).toFixed(1)} ${(MAP.h/ZOOM.k).toFixed(1)}" role="group" aria-label="Karta över Uppsala län med ${ws()?'stationer som deltagarna placerar':'åtta kommuner och ett fiktivt regionnät'}">${s}</svg><div class="zoomctl" role="group" aria-label="Zoom"><button type="button" data-zoom="in" aria-label="Zooma in" title="Zooma in">+</button><button type="button" data-zoom="out" aria-label="Zooma ut" title="Zooma ut">−</button><button type="button" data-zoom="reset" aria-label="Återställ zoom" title="Visa hela kartan"${ZOOM.k===1?' disabled':''}>⤢</button></div>`;
   keepTextSize();
   const natLeg=(ws()&&state.nat)?`<label class="natchk"><input type="checkbox" data-natvis ${state.natvis?'checked':''}> Visa nätområden</label>`+(state.natvis?natOwners().list.map(o=>`<span><i class="nt" style="border-color:${o[1]};background:${o[1]}22"></i>${o[0]}</span>`).join(''):''):'';
   const bgLeg=ws()?`<label class="natchk"><input type="checkbox" data-bgvis="R" ${state.bgR?'checked':''}> Visa befintligt regionnät med stationer</label> <label class="natchk"><input type="checkbox" data-bgvis="S" ${state.bgS?'checked':''}> Visa befintligt stamnät med stationer</label> <span class="help">(bakgrund, ingår inte i beräkningen)</span>`+((state.bgR||state.bgS)?`<span><i class="stl"></i>Ledningar</span><span>Källa: ${[state.bgR?BG_KALLA_R:'',state.bgS?BG_KALLA_S:''].filter(Boolean).join('; ')}. Läge och spänningsklass är ungefärliga.</span>`:''):'';
@@ -2900,10 +2905,23 @@ $('#diagram').addEventListener('pointermove',e=>{
 });
 $('#diagram').addEventListener('pointerleave',()=>{const o=$('#coordro'); if(o)o.textContent='Håll muspekaren över kartan för att se koordinater.'});
 let panInfo=null; const touches=new Map(); let pinch=null;
+/* mobil/surfplatta: med ett finger scrollar sidan, två fingrar flyttar och zoomar kartan (utom när ett finger behövs för att rita eller flytta i kartan) */
+function mapOneFingerScroll(){return state.game?!(PALON()&&pal.tool==='line'):(!PALON()&&state.tab!=='build'&&state.tab!=='stations')}
+let toastT=0, toastShown=false;
+function touchToast(){ if(toastShown) return; toastShown=true;
+  let t=$('#touchtoast'); if(!t){t=document.createElement('div'); t.id='touchtoast'; t.className='touchtoast'; t.setAttribute('role','status'); t.textContent='Använd två fingrar för att flytta och zooma kartan. Ett finger scrollar sidan.'; document.body.appendChild(t)}
+  t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),3200)}
+let oneF=null;
+$('#diagram').addEventListener('touchstart',e=>{ if(e.touches.length===1&&e.target.closest&&e.target.closest('svg.ts')&&!e.target.closest('[data-zoom]')) oneF={x:e.touches[0].clientX,y:e.touches[0].clientY}; else oneF=null },{passive:true});
+$('#diagram').addEventListener('touchmove',e=>{
+  const sv=e.target.closest&&e.target.closest('svg.ts');
+  if(e.touches.length>=2&&sv){ if(e.cancelable) e.preventDefault(); oneF=null; return }
+  if(oneF&&e.touches.length===1&&Math.hypot(e.touches[0].clientX-oneF.x,e.touches[0].clientY-oneF.y)>14){oneF=null; touchToast()} },{passive:false});
 const setVB=()=>{const svg=$('#diagram svg'); if(svg)svg.setAttribute('viewBox',`${ZOOM.x.toFixed(1)} ${ZOOM.y.toFixed(1)} ${(MAP.w/ZOOM.k).toFixed(1)} ${(MAP.h/ZOOM.k).toFixed(1)}`)};
 $('#diagram').addEventListener('pointerdown',e=>{
   if(e.pointerType==='touch'&&e.target.closest&&e.target.closest('#diagram svg')){ touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(touches.size===2){ const [a,b]=[...touches.values()]; pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:ZOOM.k}; panInfo=null; return } }
+    if(touches.size===2){ const [a,b]=[...touches.values()]; pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:ZOOM.k,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2}; panInfo=null; return } }
+  if(e.pointerType==='touch'&&mapOneFingerScroll()) return;   /* ett finger panorerar inte kartan, det scrollar sidan */
   const tchNode=e.pointerType==='touch'&&(state.game?!(PALON()&&pal.tool==='line'):(!PALON()&&state.tab!=='build'&&state.tab!=='stations'));   /* med ett finger får man börja panorera på en station om stationer inte kan dras */
   if(ZOOM.k<=1||(e.button!==undefined&&e.button>0)||!e.target.closest||e.target.closest(tchNode?'[data-port],[data-zoom]':'[data-port],[data-leaf],[data-station],[data-zoom],[data-unit]'))return;
   const svg=$('#diagram svg'); if(!svg)return; const m=svg.getScreenCTM(); if(!m)return;
@@ -2913,8 +2931,9 @@ window.addEventListener('pointermove',e=>{
   if(touches.has(e.pointerId)) touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pinch&&touches.size>=2){ /* nyp med två fingrar: zooma kring mitten mellan fingrarna */
     const [a,b]=[...touches.values()], d=Math.hypot(a.x-b.x,a.y-b.y), svg=$('#diagram svg'); if(!svg||!pinch.d)return;
-    const c=svgPt(svg,{clientX:(a.x+b.x)/2,clientY:(a.y+b.y)/2}), o=ZOOM.k, k=Math.min(ZOOM.max,Math.max(1,pinch.k*d/pinch.d));
-    ZOOM.x=c.x-(c.x-ZOOM.x)*o/k; ZOOM.y=c.y-(c.y-ZOOM.y)*o/k; ZOOM.k=k; zoomClamp(); setVB(); keepTextSize(); svg.classList.toggle('zoomed',ZOOM.k>1); justDragged=true; return }
+    const mx=(a.x+b.x)/2, my=(a.y+b.y)/2, c=svgPt(svg,{clientX:mx,clientY:my}), o=ZOOM.k, k=Math.min(ZOOM.max,Math.max(1,pinch.k*d/pinch.d));
+    ZOOM.x=c.x-(c.x-ZOOM.x)*o/k; ZOOM.y=c.y-(c.y-ZOOM.y)*o/k; ZOOM.k=k;
+    {const m=svg.getScreenCTM(); if(m&&pinch.cx!=null){const u=1/m.a; ZOOM.x-=(mx-pinch.cx)*u; ZOOM.y-=(my-pinch.cy)*u}} pinch.cx=mx; pinch.cy=my; zoomClamp(); setVB(); keepTextSize(); svg.classList.toggle('zoomed',ZOOM.k>1); justDragged=true; return }
   if(!panInfo)return; const dx=e.clientX-panInfo.sx, dy=e.clientY-panInfo.sy;
   if(!panInfo.moved&&Math.hypot(dx,dy)<5)return; panInfo.moved=true;
   ZOOM.x=panInfo.x-dx*panInfo.u; ZOOM.y=panInfo.y-dy*panInfo.u; zoomClamp(); setVB()});
