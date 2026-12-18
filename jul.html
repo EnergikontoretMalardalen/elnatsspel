@@ -286,7 +286,7 @@ dialog#help[open]{display:flex;flex-direction:column}
 :root{--cl:#1f2a3a}
 .hud{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;margin:0 0 14px;padding:12px 16px;background:linear-gradient(180deg,#fff8dc,#ffeeb0);border:3px solid var(--cl);border-radius:20px;box-shadow:0 5px 0 var(--cl)}
 .hud[hidden]{display:none}
-.cases{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 2px}.cases>span{font-family:var(--f-head);font-weight:700;font-size:13px;color:var(--cl)}
+.cases{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 2px}.cases>span{font-family:var(--f-head);font-weight:700;font-size:13px;color:var(--ink)}
 .cases button{font-family:var(--f-head);font-weight:700;font-size:14px;padding:5px 14px;border-radius:12px;border:3px solid var(--cl);background:#fff;color:var(--cl);box-shadow:0 2px 0 var(--cl);cursor:pointer}.cases button.on{background:#ffcc2e}.cases button:disabled{opacity:.55;cursor:default}
 .hyear{display:flex;flex-direction:column;align-items:center;gap:6px}
 .hsign{font-family:var(--f-head);font-weight:800;font-size:30px;letter-spacing:.5px;line-height:1;color:#fff;background:#e8602c;border:3px solid var(--cl);border-radius:14px;padding:6px 14px;box-shadow:0 3px 0 var(--cl);text-shadow:0 2px 0 rgba(0,0,0,.25)}
@@ -333,6 +333,8 @@ dialog#help[open]{display:flex;flex-direction:column}
 .iact:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;background:#eee}
 .iwhy{margin:6px 0 0;color:var(--ink2);font-size:12px}
 .hud:not([hidden])~.grid #gamecard,.hud:not([hidden])~.grid #mapcard{background:#fffdf6;border:3px solid var(--cl);border-radius:20px;box-shadow:0 5px 0 var(--cl)}
+/* spelkorten har alltid ljus bakgrund: använd ljusa färger även när webbläsaren är i mörkt läge */
+.hud:not([hidden])~.grid #gamecard,.hud:not([hidden])~.grid #mapcard{--bg:#EBEFF3;--panel:#F8FAFC;--ink:#13202C;--ink2:#51616F;--rule:#C9D2DB;--line:#7D90A0;--accent:#1B4FD6;--accent-t:#DCE6FB;--on-accent:#FFFFFF;--ok:#16794F;--warn:#C4560A;--bad:#BE3434;--ok-t:#DDEFE6;--warn-t:#FFDDBE;--bad-t:#F6D9D9;--bar:#8FA3B5;--sea:#DCE7EF;--land:#EEF2EA;--land2:#E6EBEE;--landline:#9FB0A0;color:var(--ink);color-scheme:light}
 #gamecard .primary,.ipanel .primary{border:3px solid var(--cl);border-radius:14px;box-shadow:0 3px 0 var(--cl);font-family:var(--f-head);font-weight:800}
 @media (max-width:1099px){.hud{grid-template-columns:1fr}.hmeters{grid-template-columns:repeat(2,1fr)}}
 
