@@ -278,7 +278,7 @@ dialog#help[open]{display:flex;flex-direction:column}
 @media (max-width:700px){#diagram svg:not(.zoomed){touch-action:pan-x pan-y}
 @media (max-width:700px){body.pgame .scroll svg{min-width:0}}   /* mobil, utzoomat läge: hela kartan ryms i bredd (zooma in för att läsa) i stället för att kräva sidscroll i en liten ruta */}   /* utzoomad på mobil: låt fingret rulla kartan i sidled (och sidan) i stället för att blockeras */
 .touchhint{display:none}
-@media (pointer:coarse){#diagram svg.ts,#diagram svg.ts.zoomed{touch-action:pan-x pan-y}
+@media (pointer:coarse){#diagram svg.ts,#diagram svg.ts.zoomed{touch-action:none}
 .touchhint{display:block;font-size:13px;color:var(--muted,#5a6570);padding:6px 2px 0}.touchhint b{color:var(--ink,#1f2a3a)}
 .touchtoast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;max-width:min(92vw,420px);background:#1f2a3a;color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;line-height:1.35;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.35);pointer-events:none;opacity:0;transition:opacity .25s}.touchtoast.on{opacity:.96}}
 .calcexp p{margin:.5em 0;line-height:1.5}
@@ -2911,12 +2911,21 @@ let toastT=0, toastShown=false;
 function touchToast(){ if(toastShown) return; toastShown=true;
   let t=$('#touchtoast'); if(!t){t=document.createElement('div'); t.id='touchtoast'; t.className='touchtoast'; t.setAttribute('role','status'); t.textContent='Använd två fingrar för att flytta och zooma kartan. Ett finger scrollar sidan.'; document.body.appendChild(t)}
   t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),3200)}
-let oneF=null;
-$('#diagram').addEventListener('touchstart',e=>{ if(e.touches.length===1&&e.target.closest&&e.target.closest('svg.ts')&&!e.target.closest('[data-zoom]')) oneF={x:e.touches[0].clientX,y:e.touches[0].clientY}; else oneF=null },{passive:true});
-$('#diagram').addEventListener('touchmove',e=>{
-  const sv=e.target.closest&&e.target.closest('svg.ts');
-  if(e.touches.length>=2&&sv){ if(e.cancelable) e.preventDefault(); oneF=null; return }
-  if(oneF&&e.touches.length===1&&Math.hypot(e.touches[0].clientX-oneF.x,e.touches[0].clientY-oneF.y)>14){oneF=null; touchToast()} },{passive:false});
+/* ett finger: sidan scrollas för hand (kartan har touch-action:none, så att två fingrar alltid når kartan oavsett vilket finger som landar först) */
+let sc=null;
+$('#diagram').addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='touch'||!mapOneFingerScroll()||!e.target.closest||!e.target.closest('svg.ts')||e.target.closest('[data-zoom]')) return;
+  sc=touches.size>=1?null:{id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,vy:0,t:performance.now()}});
+window.addEventListener('pointermove',e=>{
+  if(!sc||e.pointerId!==sc.id) return; if(touches.size>=2){sc=null;return}
+  const dy=sc.y-e.clientY; if(!sc.moved&&Math.abs(dy)+Math.abs(sc.x-e.clientX)<8) return;
+  if(!sc.moved){sc.moved=true; touchToast()}
+  const now=performance.now(); window.scrollBy(0,dy); sc.vy=dy/Math.max(1,now-sc.t); sc.t=now; sc.y=e.clientY; sc.x=e.clientX; justDragged=true});
+const scEnd=e=>{ const d=sc; if(!d||e.pointerId!==d.id) return; sc=null; if(!d.moved) return; setTimeout(()=>{justDragged=false},0);
+  if(e.type==='pointerup'&&performance.now()-d.t<80&&Math.abs(d.vy)>0.05){let v=Math.max(-60,Math.min(60,d.vy*10)); const step=()=>{window.scrollBy(0,v); v*=0.92; if(Math.abs(v)>0.5) requestAnimationFrame(step)}; requestAnimationFrame(step)} };
+window.addEventListener('pointerup',scEnd); window.addEventListener('pointercancel',scEnd);
+$('#diagram').addEventListener('touchmove',e=>{ if(e.touches.length>=2&&e.target.closest&&e.target.closest('svg.ts')&&e.cancelable) e.preventDefault() },{passive:false});
+document.addEventListener('gesturestart',e=>{ if(e.target.closest&&e.target.closest('#diagram')) e.preventDefault() },{passive:false});   /* iOS: sidan ska inte zooma när man nyper i kartan */
 const setVB=()=>{const svg=$('#diagram svg'); if(svg)svg.setAttribute('viewBox',`${ZOOM.x.toFixed(1)} ${ZOOM.y.toFixed(1)} ${(MAP.w/ZOOM.k).toFixed(1)} ${(MAP.h/ZOOM.k).toFixed(1)}`)};
 $('#diagram').addEventListener('pointerdown',e=>{
   if(e.pointerType==='touch'&&e.target.closest&&e.target.closest('#diagram svg')){ touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
