@@ -9,7 +9,7 @@ Allt körs i webbläsaren (ren HTML/CSS/JavaScript). Ingen server, databas eller
 | Fil | Innehåll |
 |---|---|
 | `index.html` | Gränssnitt, uppdrag och texter |
-| `sim.js` | Simuleringsmotor: DC-lastflöde, N-1, PTDF, ledig kapacitet, förstärkta och nya ledningar. Nätet är en stjärna kring stamnätsstationen och startvärdena finns överst i filen |
+| `sim.js` | Simuleringsmotor: DC-lastflöde, N-1, PTDF, ledig kapacitet, förstärkta och nya ledningar. Startnätet är ett maskat regionnät över Uppsala län (scenario 0) och startvärdena finns överst i filen |
 | `map.js` | Förenklad statisk karta över Uppsala län (genererad) |
 | `tools/make_map.py` | Skapar `map.js` från öppna kommungränser (kräver `shapely`) |
 | `fonts/` | Typsnitt som levereras från egen domän (inga anrop till Google, GDPR) |

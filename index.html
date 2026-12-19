@@ -245,7 +245,7 @@ details.card[open]>summary{margin-bottom:10px}
 .srow{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:8px;width:100%;padding:3px 6px;border:1px solid transparent;border-radius:4px;background:none;text-align:left;font:inherit;cursor:pointer}
 .srow:hover:not(:disabled){border-color:var(--line)}
 .srow.sel{border-color:var(--accent);background:var(--accent-t)}
-.sl{font-size:13px;line-height:1.2}
+.sl{font-size:13px;line-height:1.2;color:var(--ink)}
 .sl small{display:block;font-size:11px;color:var(--ink2)}
 .sbar{position:relative;height:26px}
 .sbar .zero{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line)}
@@ -562,7 +562,7 @@ body.pal #gamecard .gend{margin-top:auto;padding-top:14px}
       <li><b>Röd eller grön siffra</b> bredvid: förändring jämfört med utan era laster och produktioner.</li>
       <li><b>MW-rutor på ledningar</b> (till exempel 86/110): flöde i värsta fall / ledningens kapacitet. Grön är lugnt, orange över 80 %, röd överbelastad.</li>
       <li><b>Blå linjer</b> visar vägarna den senast tillkomna effekten tar (i spelet: den förfrågan ni prövar). Tjockare linje betyder större andel.</li>
-      <li><b>Små symboler vid en station</b> är last (orange) eller produktion (grön), med effekten i MW under. <b>Grå och svaga</b> symboler och ledningar är under byggnad och blir färdiga efter 3 eller 8 år.</li>
+      <li><b>Små symboler vid en station</b> är last (orange) eller produktion (grön), med effekten i MW under. <b>Grå och svaga</b> symboler och ledningar är under byggnad och blir färdiga efter 2, 5 eller 8 år, beroende på åtgärd.</li>
     </ul>
 
     <h3 id="h-placera">Placera last och produktion</h3>
@@ -580,9 +580,9 @@ body.pal #gamecard .gend{margin-top:auto;padding-top:14px}
     </ul>
 
     <h3 id="h-workshop">Spelbrickan: bygg ert eget nät</h3>
-    <p>Kartan är tom från början. För att komma igång snabbt finns ett färdigt, maskat startnät med en regionnätsstation per kommun (och stamnätsstationer samt anslutningar utanför länet) under <i>Börja från</i> i rutan överst på sidan, med ledningar och kommunlaster. Ledningarna är belastade till 50–90 % av sin kapacitet vid start, och ni kan ändra allt efteråt. Att byta nät ersätter det ni har, så spara spelet först om ni vill behålla det. Spelbrickan innehåller alla symboler: klicka på en symbol, ställ in parametrarna och klicka eller dra ut den på kartan.</p>
+    <p>Kartan är tom från början. För att komma igång snabbt finns ett färdigt, maskat startnät med en regionnätsstation per kommun (och stamnätsstationer samt anslutningar utanför länet) under <i>Börja från</i> i rutan överst på sidan, med ledningar och kommunlaster. Ledningarna är belastade till mellan cirka 10 och 80 % av sin kapacitet vid start, och ni kan ändra allt efteråt. Att byta nät ersätter det ni har, så spara spelet först om ni vill behålla det. Spelbrickan innehåller alla symboler: klicka på en symbol, ställ in parametrarna och klicka eller dra ut den på kartan.</p>
     <ol>
-      <li><b>Stationer:</b> <i>Stamnät</i> där stamnätet kommer in (högst 12), <i>Region</i> för regionnätsstationer (en eller flera i varje kommun, högst 40) och <i>Utanför länet</i> för en anslutning till ett starkt nät utanför länsgränsen (högst åtta). Stationer får placeras även utanför länet. En station har ingen last eller produktion förrän ni ansluter en.</li>
+      <li><b>Stationer:</b> <i>Stamnät</i> där stamnätet kommer in (högst fyra), <i>Region</i> för regionnätsstationer (en eller flera i varje kommun, högst 40) och <i>Utanför länet</i> för en anslutning till ett starkt nät utanför länsgränsen (högst åtta). Stationer får placeras även utanför länet. En station har ingen last eller produktion förrän ni ansluter en.</li>
       <li><b>Ledningar:</b> välj <i>Ledning</i>, ställ in kV och MW och dra mellan två stationer. Stamnätet och anslutningarna utanför länet kopplas inte ihop med varandra. Kopplingen mellan en station och dess last eller produktion har ingen resistans, reaktans eller kapacitans.</li>
       <li><b>Flytta och ta bort:</b> dra en station för att flytta den, så följer ledningar och laster med. <i>Flytta/ändra</i> låter er klicka på en station, ledning eller last och ändra den. <i>Ta bort</i> tar bort det ni klickar på. Esc går tillbaka till <i>Flytta/ändra</i>.</li>
       <li><b>Bakgrundslager:</b> under kartan går det befintliga nätet (Lantmäteriet) att tända som ett grått stöd när ni placerar stationer. Det ingår inte i beräkningarna.</li>
@@ -593,17 +593,17 @@ body.pal #gamecard .gend{margin-top:auto;padding-top:14px}
     <ul>
       <li><b>Förfrågan:</b> till exempel ett datacenter på 60 MW i Heby. Prata med grannkommunerna, välj station (i kommunen som fick förfrågan eller, för etableringar som går att flytta som datacenter, batterifabrik och elektrolysör, i en annan; logistikcenter och vindpark kan bara läggas i kommunen som fick förfrågan) och klicka <i>Godkänn här</i>, eller <i>Avslå</i>. Raden under visar hur lediga MW ändras i varje kommun.</li>
       <li><b>Två samtidigt:</b> ibland kommer två förfrågningar samma år. Ni väljer vilken ni behandlar först, och den som godkänns först tar kapacitet från den andra.</li>
-      <li><b>Överbelastning:</b> om nätet inte klarar etableringen kan ni <i>spänningshöja ledningen</i> (bara 70 kV till 130 kV, 80 % mer överföring, 5 år), <i>bygga en ny ledning</i> (8 år) eller gå tillbaka och välja en annan station. Etableringen reserverar sin effekt direkt, men spänningshöjningen eller den nya ledningen räknas med först när den är klar. Under väntetiden har därför alla kommuner mindre ledigt, och först därefter syns eventuell överskottskapacitet.</li>
+      <li><b>Överbelastning:</b> om nätet inte klarar etableringen kan ni <i>spänningshöja ledningen</i> (bara 70 kV till 130 kV, 80 % mer överföring, 5 år), <i>högtemperaturlinor</i> (50 % mer överföring, 2 år, en gång per ledning), <i>bygga en ny ledning</i> (8 år) eller gå tillbaka och välja en annan station. Etableringen reserverar sin effekt direkt, men spänningshöjningen eller den nya ledningen räknas med först när den är klar. Under väntetiden har därför alla kommuner mindre ledigt, och först därefter syns eventuell överskottskapacitet.</li>
       <li><b>Ändrad tidplan:</b> ibland ändras tiden för ett pågående bygge med ett år, till exempel genom ett överklagat tillstånd, svåra markförhållanden, försenade leveranser eller ett nytt arbetssätt. Då visas ett meddelande, och etableringen som väntar på åtgärden blir klar samtidigt.</li>
       <li><b>Ett projekt per år:</b> ni kan starta högst ett projekt per år (ny station, ny ledning, spänningshöjning eller högtemperaturlinor). Högst fem åtgärder kan pågå samtidigt. Flera projekt kan pågå samtidigt, om de startades olika år. Medan en åtgärd pågår på en ledning kan ingen ny åtgärd startas på den ledningen förrän den är klar.</li>
       <li><b>Längre spel:</b> efter 2040 kan ni välja <i>Fortsätt till 2050</i> för att spela vidare.</li>
       <li><b>Spara och öppna:</b> <i>Spara spel</i> laddar ner nätet och spelets gång som en fil. Med <i>Öppna spel</i> kan ni fortsätta vid nästa workshop eller jämföra två omgångar.</li>
-      <li><b>Sammanfattning:</b> efter år 12 visas alla beslut, händelser och väntetid, med frågor att diskutera.</li>
+      <li><b>Sammanfattning:</b> efter sista året (2040, eller 2050 om ni förlänger) visas alla beslut, händelser och väntetid, med frågor att diskutera.</li>
     </ul>
 
     <h3 id="h-avancerat">Avancerat</h3>
     <ul>
-      <li><b>N-0</b> (förvalt) räknar bara normal drift. <b>N-1</b> kräver att nätet klarar att en ledning åt gången är ur drift, och i en stjärna finns ingen reserv. Då blir alla 0 MW tills ni byggt ledningar som ger en andra väg.</li>
+      <li><b>N-0</b> (förvalt) räknar bara normal drift. <b>N-1</b> kräver att nätet klarar att en ledning åt gången är ur drift. Det färdiga startnätet är byggt för normal drift, så med N-1 blir flera ledningar överbelastade och många stationer får 0 MW tills ni byggt fler vägar. N-1 hör till Avancerat och passar bäst om ni själva byggt ett tåligare nät.</li>
       <li><b>Värsta timmen</b> räknar på den timme på dygnet som är mest belastad. <i>Vald timme</i> visar en timme i taget.</li>
       <li><b>Dygnsprofil:</b> belastningen per timme för en vald ledning, jämfört med dess kapacitet.</li>
     </ul>
@@ -1209,7 +1209,7 @@ function renderPal(){
   const num=(id,l,v,mn,mx)=>`<label for="${id}">${l}</label><input type="number" id="${id}" min="${mn}" max="${mx}" step="1" value="${v}">`;
   let h='';
   if(gm&&(T==='g'||T==='r'||T==='x')) h=`<small>Klicka på kartan för att bygga ${T==='g'?'en stamnätsstation':T==='r'?'en regionnätsstation':'en anslutning utanför länet (på havet eller i ett grannlän)'}. Det tar ${GAME_YEARS.line} år och räknas först när den är klar.</small>`;
-  else if(T==='g') h=`<small>Klicka på kartan för att placera en stamnätsstation, även utanför länet (högst 12). En station har ingen last eller produktion förrän du ansluter en.</small>`;
+  else if(T==='g') h=`<small>Klicka på kartan för att placera en stamnätsstation, även utanför länet (högst ${state.stamnat?30:4}). En station har ingen last eller produktion förrän du ansluter en.</small>`;
   else if(T==='r') h=`<small>Klicka på kartan för att placera en regionnätsstation, en eller flera i varje kommun och gärna också utanför länet (högst 40). Stationen har ingen last eller produktion förrän du ansluter en last eller produktion till den.</small>`;
   else if(T==='x') h=`<small>Klicka utanför länsgränsen (på havet eller i grannlänen) för att placera en anslutning utanför länet (högst åtta). Dra sedan en ledning till den.</small>`;
   else if(T==='line') h=`<div class="row2"><span>Spänning</span><span class="seg" role="group" aria-label="Spänning">${[70,130,220,400].map(c=>`<button type="button" data-pset="kv:${c}" aria-pressed="${pal.kv===c}">${c} kV</button>`).join('')}</span>${num('pal-kv','kV',pal.kv,1,420)}</div>
@@ -2750,7 +2750,7 @@ function renderKommun(v){
   const word=MET[state.metric].word, max=Math.max(10,...rows.map(r=>Math.abs(r.d)));
   card.hidden=false;
   const hostNames=[...hostK], none=rows.every(r=>r.d===0||hostK.has(r.k));
-  $('#kommunsub').textContent=(none?'Ingen annan kommun påverkas här: stationerna i '+hostNames.join(' och ')+' har egen väg till stamnätet i det påhittade nätet. Prova att flytta etableringen till en annan station (rad i listan under kartan). ':'')+`Ändring i lediga MW för ${word}, jämfört med utan era etableringar. Siffran är den station i kommunen som påverkas mest. Etableringarna: ${state.placed.map(p=>`${ART[p.kind].toLowerCase()} ${p.mw} MW i ${(byId[p.node]&&byId[p.node].desc)||'okänd kommun'}`).join(', ')}.`;
+  $('#kommunsub').textContent=(none?'Ingen annan kommun får mindre ledigt av det här: etableringen i '+hostNames.join(' och ')+' belastar inte de ledningar som grannkommunerna delar. Prova en annan station (rad i listan under kartan) för att se skillnaden. ':'')+`Ändring i lediga MW för ${word}, jämfört med utan era etableringar. Siffran är den station i kommunen som påverkas mest. Etableringarna: ${state.placed.map(p=>`${ART[p.kind].toLowerCase()} ${p.mw} MW i ${(byId[p.node]&&byId[p.node].desc)||'okänd kommun'}`).join(', ')}.`;
   $('#kommunsum').innerHTML=`<div class="sens">${rows.map(r=>`<div class="srow"><span class="sl">${r.k}<small>${r.st.length} station${r.st.length>1?'er':''}${hostK.has(r.k)?' · etableringen':''}</small></span>${barRow(r.d,max)}</div>`).join('')}</div>`;
 }
 
@@ -2841,7 +2841,7 @@ function renderControls(v){
 
 /* första gången en station får 0 MW på grund av en överbelastad ledning visas en förklaring (en gång per spel) */
 function zeroCheck(v){
-  const g=state.game; if(!g||g.zinfo||!ws()||!v||!v.cur) return;
+  const g=state.game; if(!g||g.zinfo||!ws()||!v||!v.cur||document.querySelector('dialog[open]')) return;   /* inte ovanpå en annan ruta: försöker igen vid nästa visning */
   const cur=v.cur; if(!cur.lines.some(q=>q.flow>q.cap+0.05)) return;
   if(!VL().some(n=>val(cur,n.id)<=0)) return;
   g.zinfo=1; const d=$('#zeroinfo'); if(d&&!d.open) setTimeout(()=>{try{d.showModal()}catch(e){}},0);
