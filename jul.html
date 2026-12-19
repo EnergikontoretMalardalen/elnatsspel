@@ -2325,16 +2325,54 @@ function gameSave(){
   const url=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));
   const a=document.createElement('a'); a.href=url; a.download='regionnatsspel-'+new Date().toISOString().slice(0,10)+'.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+/* en sparfil är data utifrån: den kontrolleras fält för fält och rensas från HTML-tecken innan något ändras i spelet */
+function saveClean(v){
+  if(typeof v==='string') return v.replace(/[<>]/g,'');
+  if(Array.isArray(v)) return v.map(saveClean);
+  if(v&&typeof v==='object'){const o={}; for(const k of Object.keys(v)){ if(k==='__proto__'||k==='constructor'||k==='prototype') continue; o[k]=saveClean(v[k]) } return o}
+  return v;
+}
+function saveCheck(o){
+  const isArr=Array.isArray, num=v=>typeof v==='number'&&isFinite(v), obj=v=>v&&typeof v==='object'&&!isArr(v), idOK=v=>typeof v==='string'&&/^[A-Za-z0-9_.\-]{1,24}$/.test(v), kinds=Object.keys(KINDS);
+  if(!o||o.app!=='regionnatsspelet') return 'Filen är inte ett sparat spel från den här sidan.';
+  if(![o.gst,o.rst,o.ext,o.add,o.placed].every(isArr)) return 'Filen saknar nät eller laster.';
+  const ids=new Set();
+  for(const arr of [o.gst,o.rst,o.ext]) for(const n of arr){ if(!obj(n)||!idOK(n.id)||!num(n.x)||!num(n.y)||(n.nm!==undefined&&typeof n.nm!=='string')) return 'En station i filen har ogiltiga uppgifter.'; ids.add(n.id) }
+  for(const l of o.add){ if(!obj(l)||!idOK(l.id)||!idOK(l.a)||!idOK(l.b)||!ids.has(l.a)||!ids.has(l.b)||!num(l.cap)||l.cap<=0||l.cap>5000||!num(l.kv)||l.kv<=0||l.kv>1500) return 'En ledning i filen har ogiltiga uppgifter.' }
+  for(const p of o.placed){ if(!obj(p)||!kinds.includes(p.kind)||!num(p.mw)||p.mw<0||p.mw>5000||!idOK(p.node)||!ids.has(p.node)) return 'En last eller produktion i filen har ogiltiga uppgifter.' }
+  for(const k of ['nid','uid','hour']) if(o[k]!==undefined&&!num(o[k])) return 'Filen har ogiltiga inställningar.';
+  if(o.mode!==undefined&&typeof o.mode!=='string') return 'Filen har ogiltiga inställningar.';
+  if(o.crit!==undefined&&!['n0','n1'].includes(o.crit)) return 'Filen har ogiltiga inställningar.';
+  const g=o.game;
+  if(g!==null&&g!==undefined){
+    if(!obj(g)||!num(g.round)||!isArr(g.log)||!isArr(g.reqs)||(g.events!==undefined&&!isArr(g.events))) return 'Spelets gång i filen är skadad.';
+    const reqOK=q=>obj(q)&&kinds.includes(q.kind)&&num(q.mw);
+    if(!g.reqs.every(reqOK)||(g.req!==null&&g.req!==undefined&&!reqOK(g.req))) return 'En förfrågan i filen har ogiltiga uppgifter.';
+    if(!g.log.every(x=>obj(x)&&kinds.includes(x.kind)&&num(x.mw))) return 'Spelets logg i filen är skadad.';
+    if(typeof g.snap0!=='string') return 'Spelets startläge saknas i filen.';
+  }
+  return '';
+}
 function gameLoad(text){
   let o; try{o=JSON.parse(text)}catch(e){o=null}
-  const isArr=Array.isArray;
-  if(!o||o.app!=='regionnatsspelet'||![o.gst,o.rst,o.ext,o.add,o.placed].every(isArr)){alert_('Filen går inte att öppna: den är inte ett sparat spel från den här sidan.'); return}
-  SAVE_KEYS.forEach(k=>{if(o[k]!==undefined) state[k]=o[k]});
-  state.game=(o.game&&typeof o.game==='object')?o.game:null;
-  /* efter JSON är g.req och g.reqs[i] två olika objekt: koppla ihop dem igen, annars försvinner inte förfrågan ur kön när den beslutats */
-  {const g=state.game; if(g&&g.req&&Array.isArray(g.reqs)){const i=g.reqIdx>=0?g.reqIdx:g.reqs.findIndex(q=>JSON.stringify(q)===JSON.stringify(g.req)); if(i>=0) g.req=g.reqs[i]}}
-  state.sel=null; state.nr=null; state.bline=null; state.bnodes=[]; state.chartLine=null; state.mineSet=false; pal.sel=null; pal.tool='move';
-  render();
+  let err=saveCheck(o);
+  if(!err){
+    o=saveClean(o);
+    if(o.game){ try{ const s0=JSON.parse(o.game.snap0); if(!s0||typeof s0!=='object') throw 0; o.game.snap0=JSON.stringify(saveClean(s0)) }catch(e){ err='Spelets startläge i filen är skadat.' } }
+  }
+  if(err){alert_('Filen går inte att öppna: '+err); return}
+  const bak={}; SAVE_KEYS.concat(['game','sel','nr','bline','bnodes','chartLine','mineSet']).forEach(k=>{bak[k]=state[k]});
+  try{
+    SAVE_KEYS.forEach(k=>{if(o[k]!==undefined) state[k]=o[k]});
+    state.game=(o.game&&typeof o.game==='object')?o.game:null;
+    /* efter JSON är g.req och g.reqs[i] två olika objekt: koppla ihop dem igen, annars försvinner inte förfrågan ur kön när den beslutats */
+    {const g=state.game; if(g&&g.req&&Array.isArray(g.reqs)){const i=g.reqIdx>=0?g.reqIdx:g.reqs.findIndex(q=>JSON.stringify(q)===JSON.stringify(g.req)); if(i>=0) g.req=g.reqs[i]}}
+    state.sel=null; state.nr=null; state.bline=null; state.bnodes=[]; state.chartLine=null; state.mineSet=false; pal.sel=null; pal.tool='move';
+    render();
+  }catch(e){
+    Object.keys(bak).forEach(k=>{state[k]=bak[k]}); try{render()}catch(e2){}
+    alert_('Filen går inte att öppna: den innehåller uppgifter som spelet inte kan hantera. Spelet är oförändrat.');
+  }
 }
 function alert_(m){const b=$('#gamebody'); if(b) b.insertAdjacentHTML('afterbegin',`<p class="alert" role="alert">${m}</p>`)}
 $('#gamefile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>gameLoad(String(r.result)); r.readAsText(f); e.target.value=''});
