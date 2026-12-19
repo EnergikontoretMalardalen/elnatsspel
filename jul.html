@@ -902,7 +902,7 @@ function gamePendUntil(){
 /* klarar nätet etableringen redan idag (bara det som är klart räknas, oanslutna etableringar utelämnas)? */
 function gameFitsNow(node,kind,mw){
   NOWNET=true;
-  try{const pl=[...state.placed.filter(p=>!gPend(p.until)),{kind,mw,flex:false,node,id:0}], x=compute(pl,state.mode,state.hour,state.crit,gameNet()); return !x.lines.some(l=>l.flow>l.cap+0.05)}
+  try{const b=state.placed.filter(p=>!gPend(p.until)); return gFitOK(gOverArr(b),gOverArr([...b,{kind,mw,flex:false,node,id:0}]))}
   finally{NOWNET=false}
 }
 function wsCfg(){return {up:{},add:gAdd(),base:'none',ks:state.rst.filter(isLoadR).map(g=>g.id),pos:posOf(),nodes:wsNodes()}}
@@ -1555,10 +1555,10 @@ function gameForecast(g){
 const warnCol=k=>k<=3?'#b3261e':k<=6?'#d9822b':'#c9a21b';
 /* proaktivt projekt: reservera kapacitet för tio års lastökning vid stationen */
 /* provkörning av spänningshöjning: vilka ledningar måste höjas, i tur och ordning, för att klara effekten (ändrar ingenting) */
-function gameUpgradePlan(node,target,extra,mode='up'){
+function gameUpgradePlan(node,target,extra,mode='up',req){
   const g=state.game, snap=JSON.stringify(state.add), fut0=state.fut; let res;
   state.fut=true;
-  try{res=gameReinforce(node,target,g.round+GAME_YEARS[mode],-1,extra,mode)} finally{state.add=JSON.parse(snap); state.fut=fut0}
+  try{const b0=req?gOverArr(state.placed):null; res=gameReinforce(node,target,g.round+GAME_YEARS[mode],-1,extra,mode); if(req) res.ok=res.ok&&gameFitReal(node,req.kind,req.mw,b0)} finally{state.add=JSON.parse(snap); state.fut=fut0}
   return res;
 }
 function gameProjTarget(node){
@@ -1737,8 +1737,7 @@ function gameSwapPlaced(r){
   out.push({id:0,kind:'dc',mw:r.mw,flex:false,node:r.swap.node}); return out;
 }
 function gameSwapFits(r){
-  const net=gameNet(), over=pl=>{const x=compute(pl,state.mode,state.hour,state.crit,net); return new Set(x.lines.map((l,i)=>l.flow>l.cap+0.05?i:-1).filter(i=>i>=0))};
-  const b=over(state.placed); for(const i of over(gameSwapPlaced(r))) if(!b.has(i)) return false; return true;
+  return gFitOK(gOverArr(state.placed),gOverArr(gameSwapPlaced(r)));
 }
 /* en bunden etablering (logistikcenter, vindpark) kan bara läggas i kommunen som fick förfrågan; andra (t.ex. datacenter) kan flyttas till en annan kommun */
 const gameFixed=r=>!!(r&&!r.swap&&KINDS[r.kind].fixed);
@@ -1837,6 +1836,10 @@ function gameWithdraw(){
     rec.ok=false; rec.fit=true; rec.hit=[];
     g.wdl.push(txt); g.events=g.events||[]; g.events.push({round:g.round,text:txt}); fcMemo=null;
   }
+  if(g.wdl.length){   /* när en etablering försvinner men en ny ledning byggs ändå kan genomflödet överbelasta nätet: säg det i stället för att låta det ske tyst */
+    const net=gameNet(), ex=gOverArr(state.placed), k=ex.reduce((m,e,i)=>e>ex[m]?i:m,0);
+    if(ex[k]>0.5){const l=net.lines[k], nm=x=>{try{return gname(x)||x}catch(e){return x}}, txt=`Obs: efter återkallelsen är ledningen ${nm(l.a)}–${nm(l.b)} överbelastad (${Math.round((ex[k]+l.cap)*10)/10} av ${Math.round(l.cap*10)/10} MW). Nätet har ändrats av den åtgärd som genomförs ändå. Nya förfrågningar prövas mot det nät som finns.`; g.wdl.push(txt); g.events.push({round:g.round,text:txt})}
+  }
 }
 /* kö: varje år provas de etableringar som väntar på anslutning i den ordning de godkänts (först godkänd först). Den som ryms i nätet som det faktiskt är då, med redan anslutna etableringar och färdiga åtgärder, ansluts direkt, även före sitt planerade år. */
 function gameConnectQueue(){
@@ -1878,10 +1881,13 @@ const GAME_YEARS={up:5,line:8,ht:2}, UPV={from:70,to:130,k:1.8}, HT_K=1.5;   /* 
 const gameNet=()=>makeNet(cfgOf(false));
 const gameRef=()=>compute(state.placed,state.mode,state.hour,state.crit,gameNet());
 /* får etableringen plats? Prövas mot nätet i topplasttimmen med etableringens egen dygnsprofil (inte märkeffekten mot jämn ledig last) */
-function gameFitReal(node,kind,mw){
+/* överlast per ledning (MW över gränsen, negativt = marginal) */
+const gOverArr=pl=>compute(pl,state.mode,state.hour,state.crit,gameNet()).lines.map(l=>l.flow-l.cap);
+/* en etablering får plats om den inte själv orsakar överlast: ingen ny ledning över gränsen, och en redan överbelastad ledning (t.ex. av lastökningen) får inte öka med mer än 0,5 MW */
+const gFitOK=(base,after)=>after.every((e,i)=>e<=0.05||(base[i]>0.05&&e-base[i]<=0.5));
+function gameFitReal(node,kind,mw,base0){   /* base0: överlast i nätet före en åtgärd (så att en åtgärd som själv skapar överlast inte räknas som befintlig) */
   if(NET.iso0.includes(node)) return false;
-  const x=compute([...state.placed,{kind,mw,flex:false,node,id:0}],state.mode,state.hour,state.crit,gameNet());
-  return !x.lines.some(l=>l.flow>l.cap+0.05);
+  return gFitOK(base0||gOverArr(state.placed),gOverArr([...state.placed,{kind,mw,flex:false,node,id:0}]));
 }
 /* hur många MW ledig kapacitet etableringen tar i anknytningsnoden (märkeffekt x dygnsprofil mot nätets topplast); används som mål när nätet förstärks */
 function gameEff(r,node){
@@ -1952,18 +1958,18 @@ function gameAfter(){
 }
 /* besluten räknas alltid på förfrågans eget mått (last eller produktion), oavsett vad spelarna valt att titta på */
 /* löser en ny ledning problemet (utan att ändra spelets tillstånd)? */
-function gameLineSolves(node,mw){
-  const save=JSON.stringify(state.add), nid=state.nid;
-  try{ const nl=gameNewLine(node,mw,state.game.round+GAME_YEARS.line,-1); return !!nl&&val(gameRef(),node)>=mw }
-  finally{ state.add=JSON.parse(save); state.nid=nid; fcMemo=null }
+function gameLineSolves(node,mw,req){
+  const save=JSON.stringify(state.add), nid=state.nid, fut0=state.fut; state.fut=true;
+  try{ const b0=req?gOverArr(state.placed):null; const nl=gameNewLine(node,mw,state.game.round+GAME_YEARS.line,-1); return !!nl&&val(gameRef(),node)>=mw&&(!req||gameFitReal(node,req.kind,req.mw,b0)) }
+  finally{ state.add=JSON.parse(save); state.nid=nid; state.fut=fut0; fcMemo=null }
 }
 /* vilka åtgärder avhjälper problemet i noden? */
-function gameSolvers(node,mw){
+function gameSolvers(node,mw,req){
   const o={ht:false,up:false,line:false};
-  if(NET.iso0.includes(node)){ o.line=!!gameStrongNode(node)&&gameLineSolves(node,mw); return o }
-  if(gameCanHt(node)){const p=gameUpgradePlan(node,mw,GAME_EXTRA,'ht'); o.ht=p.changes.length>0&&p.ok}
-  if(gameCanUpgrade(node)){const p=gameUpgradePlan(node,mw,GAME_EXTRA); o.up=p.changes.length>0&&p.ok}
-  if(gameStrongNode(node)) o.line=gameLineSolves(node,mw);
+  if(NET.iso0.includes(node)){ o.line=!!gameStrongNode(node)&&gameLineSolves(node,mw,req); return o }
+  if(gameCanHt(node)){const p=gameUpgradePlan(node,mw,GAME_EXTRA,'ht',req); o.ht=p.changes.length>0&&p.ok}
+  if(gameCanUpgrade(node)){const p=gameUpgradePlan(node,mw,GAME_EXTRA,'up',req); o.up=p.changes.length>0&&p.ok}
+  if(gameStrongNode(node)) o.line=gameLineSolves(node,mw,req);
   return o;
 }
 function gameDecide(ok,measure){
@@ -1986,7 +1992,7 @@ function gameDecide0(ok,measure){
     if(gameFixed(r)&&!gameHostSts(r).includes(state.sel)) return;
     const node=state.sel, ref0=gameRef(), fit=gameFitReal(node,r.kind,r.mw), eff=gameEff(r,node);
     if(!fit&&!measure){g.pend={node}; render(); return}
-    if(!fit&&measure&&!gameSolvers(node,eff)[measure]) return;   /* nätet får aldrig bli överbelastat: bara åtgärder som avhjälper problemet kan väljas */
+    if(!fit&&measure&&!gameSolvers(node,eff,r)[measure]) return;   /* nätet får aldrig bli överbelastat: bara åtgärder som avhjälper problemet kan väljas */
     if(!fit&&measure&&gameProjFull(g)) return;   /* högst ett projekt per år */
     rec.fit=fit; rec.node=node; rec.kommun=(byId[node]&&byId[node].desc)||'Utanför länet';
     state.fut=true;
@@ -2301,7 +2307,7 @@ function renderGame0(v){
   if(g.pend){
     state.metric=rm;   /* överbelastningen gäller förfrågans eget mått */
     const pb=gameBind(g.pend.node), iso=NET.iso0.includes(g.pend.node);
-    const eff=gameEff(r,g.pend.node), sv=gameSolvers(g.pend.node,eff), planU=gameUpgradePlan(g.pend.node,eff,GAME_EXTRA), planHT=gameUpgradePlan(g.pend.node,eff,GAME_EXTRA,'ht'), lineMw=Math.max(100,Math.ceil(eff*GAME_EXTRA/10)*10), noFix=!(sv.ht||sv.up||sv.line);   /* effektiv last räknas en gång och används i text, knappar och beslut */
+    const eff=gameEff(r,g.pend.node), sv=gameSolvers(g.pend.node,eff,r), planU=gameUpgradePlan(g.pend.node,eff,GAME_EXTRA,'up',r), planHT=gameUpgradePlan(g.pend.node,eff,GAME_EXTRA,'ht',r), lineMw=Math.max(100,Math.ceil(eff*GAME_EXTRA/10)*10), noFix=!(sv.ht||sv.up||sv.line);   /* effektiv last räknas en gång och används i text, knappar och beslut */
     h+=`<dialog id="penddlg" aria-label="Kräver nätåtgärd"><div class="pbox"><div class="alert" role="status"><b>Kräver nätåtgärd.</b> Nätet blir överbelastat om etableringen ansluts nu, och det får inte ske. ${iso?`${sname(g.pend.node)} har ingen förbindelse med stamnätet.`:`Om ${r.mw} MW ansluts i ${sname(g.pend.node)} räcker inte ${pb?'ledningen '+sname(pb.a)+' – '+sname(pb.b):'nätet'} (ledigt ${val(ref,g.pend.node)} MW). `}${gameCanUpgrade(g.pend.node)?`Spänningshöj ledningen från ${UPV.from} till ${UPV.to} kV (ökar överföringen med 80 %, ${GAME_YEARS.up} år att bygga), ${gameCanHt(g.pend.node)?`byt till högtemperaturlinor (+50 %, ${GAME_YEARS.ht} år, en gång per ledning), `:''}bygg`:`${iso?'':pb&&pb.kv>=130?'Den begränsande ledningen är redan '+pb.kv+' kV och kan inte spänningshöjas. ':''}${!iso&&gameCanHt(g.pend.node)?`Byt till högtemperaturlinor (+50 %, ${GAME_YEARS.ht} år, en gång per ledning), bygg`:'Bygg'}`} en ny ledning (${GAME_YEARS.line} år) eller välj en annan station. Utbyggnaden dimensioneras med extra kapacitet, ${String(GAME_EXTRA).replace(".",",")} gånger förfrågans effekt i topplasttimmen: ${r.mw} MW${eff!==r.mw?` (${String(eff).replace('.',',')} MW i topplasttimmen)`:''} ger en ledning på ${lineMw} MW.</div>
       ${(()=>{const t=gameStrongNode(g.pend.node), plan=planU, planH=planHT; return `<div class="gtarget">${t?`<div><b>Ny ledning:</b> ${sname(g.pend.node)} → ${strongTxt(t)}.</div>`:''}${!iso&&pb?`<div><b>Spänningshöjning:</b> ${plan.changes.length>1?`<b>${plan.changes.length} ledningar</b> måste höjas i tur och ordning för att klara ${r.mw} MW: ${upTxt(plan.changes)}. Alla byggs samtidigt (${GAME_YEARS.up} år). ${plan.ok?'Det räcker för förfrågan.':'Det räcker ändå inte helt, nätet är fortfarande begränsat.'}`:plan.changes.length===1?`ledningen ${upTxt(plan.changes)} höjs från ${UPV.from} till ${UPV.to} kV. ${plan.ok?'Det räcker för förfrågan.':'Det räcker inte helt, nätet är fortfarande begränsat.'}`:`den begränsande ledningen ${sname(pb.a)} – ${sname(pb.b)} kan inte spänningshöjas.`}</div>`:''}${!iso&&pb?`<div><b>Högtemperaturlinor:</b> ${planH.changes.length?`${planH.changes.length>1?`<b>${planH.changes.length} ledningar</b> byts`:'ledningen byts'}: ${upTxt(planH.changes)}. Kapaciteten ökar med 50 %, ${GAME_YEARS.ht} år, och kan bara göras en gång per ledning. ${planH.ok?'Det räcker för förfrågan.':'Det räcker inte helt, nätet är fortfarande begränsat.'}`:'den begränsande ledningen har redan fått högtemperaturlinor.'}</div>`:''}<small class="help">Den föreslagna nya ledningen syns streckad på kartan, liksom åtgärder som är under byggnad.</small></div>`})()}
       ${gameProjFull(g)||!noFix?'':`<div class="alert" role="alert"><b>Ingen nätåtgärd räcker.</b> ${r.mw} MW kan inte anslutas i ${sname(g.pend.node)} ens med förstärkning. Avslå förfrågan, förskjut den till nästa år eller välj en annan station.</div>`}${gameProjFull(g)?'':`<div class="gopts">${iso||!sv.ht?'':`<div class="gopt"><button class="primary" type="button" data-gact="ht">Godkänn under förutsättning: ${(n=>n>1?'Högtemperaturlinor på '+n+' ledningar':'Högtemperaturlinor')(planHT.changes.length)} (${GAME_YEARS.ht} år)</button>${nyttaBars(NYTTA_ATG.ht)}</div>`}${iso||!sv.up?'':`<div class="gopt"><button class="primary" type="button" data-gact="up">Godkänn under förutsättning: ${(n=>n>1?'Spänningshöj '+n+' ledningar':'Spänningshöj ledning')(planU.changes.length)} (${GAME_YEARS.up} år)</button>${nyttaBars(NYTTA_ATG.up)}</div>`}${sv.line?`<div class="gopt"><button class="primary" type="button" data-gact="line">Godkänn under förutsättning: Bygg ny ledning på ${lineMw} MW (${GAME_YEARS.line} år)</button>${nyttaBars(NYTTA_ATG.line)}</div>`:(gameStrongNode(g.pend.node)?'':'<div class="gopt"><small>Ny ledning går inte att bygga här: ingen station i samma eller angränsande kommun kan nås utan att ledningen korsar en annan kommun.</small></div>')}</div>`}${gameProjFull(g)?`<div class="alert" role="alert"><b>Etableringen kan inte godkännas här nu.</b> ${gameFullWhy(g)} Utan en åtgärd ryms inte ${r.mw} MW i ${sname(g.pend.node)}. Förslag: <b>avslå</b> förfrågan, <b>förskjut</b> den till nästa år, eller välj en annan station.</div><div class="bact"><button type="button" class="primary" data-gact="defer">Förskjut till nästa år</button><button type="button" class="danger" data-gact="no">Avslå förfrågan</button><button type="button" data-gact="back" autofocus>Tillbaka</button></div>`:`<div class="bact">${noFix?'<button type="button" class="primary" data-gact="defer">Förskjut till nästa år</button>':''}<button type="button" class="danger" data-gact="no">Avslå förfrågan</button><button type="button" data-gact="back" autofocus>Tillbaka</button></div>`}</div></dialog>`;
