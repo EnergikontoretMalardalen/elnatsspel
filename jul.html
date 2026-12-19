@@ -1860,7 +1860,7 @@ function gameDelays(){
     g.touched.push(+mid);
     state.add.forEach(a=>{ if(a.mid==mid&&a.until) a.until+=d; if(a.rf&&a.rf.mid==mid) a.rf.until+=d });
     (g.gbuild||[]).forEach(b=>{ if(b.mid==mid) b.until+=d });
-    state.placed.forEach(q=>{ if(q.mid==mid&&q.until) q.until+=d });
+    state.placed.forEach(q=>{ if(q.mid==mid&&q.until) q.until+=d; else if(!q.mid&&q.until&&q.until===m.until){ q.until+=d; const rc=g.log.find(x=>x.pid===q.id&&!x.mid); if(rc){rc.until+=d; rc.years+=d} } });   /* köade etableringar väntar på åtgärden och följer med när den försenas */
     g.log.forEach(x=>{ if(x.mid==mid){x.until+=d; x.years+=d} });
     const txt=rnd(GAME_DLY[early?'early':'late'][m.kind]);
     g.dly.push(txt); g.events=g.events||[]; g.events.push({round:g.round,text:txt});
@@ -2313,7 +2313,7 @@ function renderGame0(v){
 /* spara och öppna: nätet (stationer, ledningar, laster) och spelets gång som en JSON-fil */
 const SAVE_KEYS=['lo','base0','gst','rst','ext','add','placed','nid','uid','mode','hour','crit','kn','ke'];
 function gameSave(){
-  const o={app:'regionnatsspelet',version:1,saved:new Date().toISOString(),game:state.game?{...state.game,undo:[]}:null};
+  const o={app:'regionnatsspelet',version:1,saved:new Date().toISOString(),game:state.game?{...state.game,undo:[],reqIdx:(state.game.reqs||[]).indexOf(state.game.req)}:null};
   SAVE_KEYS.forEach(k=>{o[k]=state[k]});
   const url=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));
   const a=document.createElement('a'); a.href=url; a.download='regionnatsspel-'+new Date().toISOString().slice(0,10)+'.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -2324,6 +2324,8 @@ function gameLoad(text){
   if(!o||o.app!=='regionnatsspelet'||![o.gst,o.rst,o.ext,o.add,o.placed].every(isArr)){alert_('Filen går inte att öppna: den är inte ett sparat spel från den här sidan.'); return}
   SAVE_KEYS.forEach(k=>{if(o[k]!==undefined) state[k]=o[k]});
   state.game=(o.game&&typeof o.game==='object')?o.game:null;
+  /* efter JSON är g.req och g.reqs[i] två olika objekt: koppla ihop dem igen, annars försvinner inte förfrågan ur kön när den beslutats */
+  {const g=state.game; if(g&&g.req&&Array.isArray(g.reqs)){const i=g.reqIdx>=0?g.reqIdx:g.reqs.findIndex(q=>JSON.stringify(q)===JSON.stringify(g.req)); if(i>=0) g.req=g.reqs[i]}}
   state.sel=null; state.nr=null; state.bline=null; state.bnodes=[]; state.chartLine=null; state.mineSet=false; pal.sel=null; pal.tool='move';
   render();
 }
@@ -2354,7 +2356,7 @@ $('#gamecard').addEventListener('click',e=>{
   const pj=e.target.closest('[data-gproj]'); if(pj){const [k,n]=pj.dataset.gproj.split(':'); gameProject(k,n); render(); return}
   const a=e.target.closest('[data-gact]'); if(!a) return;
   const act=a.dataset.gact;
-  if(act==='quick'){$('#quickhelp').showModal(); return} if(act==='undo') gameUndo(); else if(act==='save') gameSave(); else if(act==='load') $('#gamefile').click(); else if(act==='start') gameStart(); else if(act==='end'){const g=state.game; if(g&&g.round<=gTot()){g.summ=true; render()} else gameEnd()} else if(act==='stop') gameEnd(); else if(act==='resume'){state.game.summ=false; render()} else if(act==='defer') gameDefer(); else if(act==='ok') gameDecide(true); else if(act==='no') gameDecide(false); else if(act==='up') gameDecide(true,'up'); else if(act==='ht') gameDecide(true,'ht'); else if(act==='line') gameDecide(true,'line'); else if(act==='more'){const g=state.game; g.total=GAME_MAX; g.last=null; gameWithdraw(); gameConnectQueue(); gameDelays(); gameNext(); render()} else if(act==='next'){const g=state.game; g.quiet+=g.cur==='none'?1:0; if(g.cur!=='after') g.last=null; g.round++; g.dly=[]; g.undo=[]; gameActivate(g); gameGrow(g); if(g.round<=gTot()){gameWithdraw(); gameDelays(); gameNext()} else state.sel=null; render()} else if(act==='back'){state.game.pend=null;render()}
+  if(act==='quick'){$('#quickhelp').showModal(); return} if(act==='undo') gameUndo(); else if(act==='save') gameSave(); else if(act==='load') $('#gamefile').click(); else if(act==='start'){ if(state.game) gameEnd(); gameStart() } else if(act==='end'){const g=state.game; if(g&&g.round<=gTot()){g.summ=true; render()} else gameEnd()} else if(act==='stop') gameEnd(); else if(act==='resume'){state.game.summ=false; render()} else if(act==='defer') gameDefer(); else if(act==='ok') gameDecide(true); else if(act==='no') gameDecide(false); else if(act==='up') gameDecide(true,'up'); else if(act==='ht') gameDecide(true,'ht'); else if(act==='line') gameDecide(true,'line'); else if(act==='more'){const g=state.game; g.total=GAME_MAX; g.last=null; gameWithdraw(); gameConnectQueue(); gameDelays(); gameNext(); render()} else if(act==='next'){const g=state.game; g.quiet+=g.cur==='none'?1:0; if(g.cur!=='after') g.last=null; g.round++; g.dly=[]; g.undo=[]; gameActivate(g); gameGrow(g); if(g.round<=gTot()){gameWithdraw(); gameConnectQueue(); gameDelays(); gameNext()} else state.sel=null; render()} else if(act==='back'){state.game.pend=null;render()}
 });
 
 /* ---------- action bar ---------- */
