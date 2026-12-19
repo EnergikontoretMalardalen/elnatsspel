@@ -433,8 +433,8 @@ body.jul .decor path[fill="#2f9e5a"]{fill:#2f7a52}
         <summary>Avancerat</summary>
         <div class="sub" style="margin-top:0">Driftkriterium</div>
         <div class="seg" id="critseg">
-          <button type="button" data-crit="n1" aria-pressed="true">N-1</button>
-          <button type="button" data-crit="n0" aria-pressed="false">N-0</button>
+          <button type="button" data-crit="n0" aria-pressed="true">N-0 (normaldrift)</button>
+          <button type="button" data-crit="n1" aria-pressed="false">N-1 (strängt)</button>
         </div>
         <p class="help" id="crithelp"></p>
         <div class="sub">Tid</div>
@@ -2878,7 +2878,7 @@ function renderControls(v){
   const isHour=state.mode==='hour';
   document.querySelectorAll('#critseg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.crit===state.crit)));
   document.querySelectorAll('#modeseg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===state.mode)));
-  $('#crithelp').textContent=state.crit==='n1'?'N-1: nätet ska klara att en ledning åt gången är ur drift. Utan en andra väg (ring eller dubbla ledningar) finns ingen reserv och kommunen får 0 MW.':'N-0: bara normal drift med alla ledningar i drift. Ger mer ledig kapacitet än N-1.';
+  $('#crithelp').textContent=state.crit==='n1'?'N-1: nätet ska klara att en ledning åt gången är ur drift. Spelets startnät är byggt för normal drift, så med N-1 blir flera ledningar överbelastade och många stationer får 0 MW tills ni byggt fler vägar. Använd det för att prova ett tåligare nät, inte för att spela själva spelet.':'N-0: bara normal drift med alla ledningar i drift. Ger mer ledig kapacitet än N-1.';
   $('#hour').disabled=!isHour; $('#hour').value=state.hour;
   $('#hourval').textContent=hh(state.hour);
   $('#showloads').checked=state.showLoads;
