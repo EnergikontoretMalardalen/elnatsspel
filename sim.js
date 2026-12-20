@@ -97,6 +97,7 @@ function makeNet(cfg){
   cfg=cfg||{up:{},add:[]};
   const key=JSON.stringify(cfg);
   if(NETCACHE[key]) return NETCACHE[key];
+  if(Object.keys(NETCACHE).length>=40) delete NETCACHE[Object.keys(NETCACHE)[0]];   /* högst 40 nät i minnet: äldsta först */
   const pos=cfg.pos||POS, base=cfg.base==='none'?[]:BASE_LINES;
   const present=new Set(cfg.ks||KOM.map(n=>n.id));
   const lines=base.map(l=>{const e=(cfg.up||{})[l.id]; if(!e) return {...l}; const ex=e===true?l.cap*(UPG-1):e; const f=(l.cap+ex)/l.cap; return {...l,cap:l.cap+ex,x:l.x/f,up:true,extra:ex}})
