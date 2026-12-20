@@ -1322,6 +1322,8 @@ function palLine(a,b){
   const gm=state.game; let snap=null, pkg=null;
   /* en station som påbörjats i år och dess första ledning är ett gemensamt projekt: ledningen kräver inget eget årsprojekt */
   if(gm) pkg=[a,b].map(i=>(gm.gbuild||[]).find(x=>x.id===i)).find(x=>x&&!x.linked&&(gm.proj||[]).some(p=>p.kind==='stn'&&p.node===x.id&&p.round===gm.round));
+  if(gm&&!gameLineOk(a,b)){pal.msg='I spelet går en ny ledning bara till en station i samma eller en angränsande kommun, och den får inte korsa en tredje kommun.';return false}
+  if(gm&&(Math.round(+pal.cap)||100)>GAME_LINE_MAXMW){pal.msg='I spelet får en ny ledning högst vara på '+GAME_LINE_MAXMW+' MW.';return false}
   if(gm){ if(pkg?gameActiveN()>=GAME_MAXACT:gameBuildLock()){pal.msg=pkg?gameFullWhy(gm):BUILD_LOCK; return false} snap=gameSnap(gm) }
   const nl={id:'N'+state.nid++,a,b,cap:Math.max(1,Math.round(+pal.cap)||100),kv:Math.max(1,Math.round(+pal.kv)||70)};
   if(gm){gm.mid=(gm.mid||0)+1; if(pkg) pkg.linked=true; else gameProjStart(gm); nl.until=gm.round+GAME_YEARS.line; for(const i of [a,b]){const pb=(gm.gbuild||[]).find(x=>x.id===i); if(pb&&pb.until>nl.until) nl.until=pb.until} nl.mid=gm.mid; (gm.proj=gm.proj||[]).push({round:gm.round,node:a,kind:'line',years:nl.until-gm.round,mid:gm.mid,ok:true,own:true}); gamePushUndo(gm,snap,`startade ny ledning ${sname(a)}–${sname(b)}`)}
@@ -1907,6 +1909,7 @@ function gameCanHt(node){const l=gameBind(node), a=l&&state.add.find(x=>x.id===l
 function gameCanUpgrade(node){const l=gameBind(node), a=l&&state.add.find(x=>x.id===l.id); return !!(a&&a.kv===UPV.from&&!(a.rf&&gPend(a.rf.until)))}
 /* När nätet byggs ut för en förfrågan byggs extra kapacitet: 2,5 gånger förfrågans effekt (ett datacenter på 40 MW ger en ledning på 100 MW), så att nätet inte är fullt direkt igen */
 const GAME_EXTRA=2.5;
+const GAME_LINE_MAXMW=300;   /* högsta kapacitet för en egen ny ledning i spelet, MW */
 function gameReinforce(node,mw,until,mid,extra=GAME_EXTRA,mode='up'){
   const ht=mode==='ht';
   const ch={}; let ok=false;
