@@ -2901,7 +2901,7 @@ function keepTextSize(){ /* stationsboxar, MW-rutor och namn behåller sin storl
   svg.querySelectorAll('[data-port]').forEach(c=>{const id=c.dataset.port; if(id&&L[id]){const q=ctr(id); sc(c,q.x,q.y)}});
 }
 const ZOOM={k:1,x:0,y:0,max:3};
-if(matchMedia('(max-width:700px)').matches&&MAP&&MAP.w){ZOOM.k=2; ZOOM.x=MAP.w/4; ZOOM.y=MAP.h/4}   /* mobil: börja inzoomad så att kartan går att panorera med ett finger (nyp för att zooma) */
+/* mobil: kartan visas hel från start, även i stående läge. Med två fingrar zoomar och panorerar ni, ett finger rullar sidan */
 function zoomClamp(){ZOOM.k=Math.min(ZOOM.max,Math.max(1,ZOOM.k));ZOOM.x=Math.min(MAP.w-MAP.w/ZOOM.k,Math.max(0,ZOOM.x));ZOOM.y=Math.min(MAP.h-MAP.h/ZOOM.k,Math.max(0,ZOOM.y))}
 function zoomTo(k,fx,fy){ /* fx,fy: kartkoordinat som ska stå still (annars mitten) */
   const o=ZOOM.k; k=Math.min(ZOOM.max,Math.max(1,k)); if(fx==null){fx=ZOOM.x+MAP.w/o/2;fy=ZOOM.y+MAP.h/o/2}
