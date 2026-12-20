@@ -490,7 +490,7 @@ body.jul .decor path[fill="#2f9e5a"]{fill:#2f7a52}
         </div>
         <div class="maplegend" id="maplegend"></div>
         <div class="coordro" id="coordro">Håll muspekaren över kartan för att se koordinater.</div>
-        <div class="touchhint" id="touchhint"><b>Två fingrar</b> flyttar och zoomar kartan. <b>Ett finger</b> scrollar sidan.</div>
+        <div class="touchhint" id="touchhint"><b>Två fingrar</b> flyttar och zoomar kartan. <b>Ett finger</b> scrollar sidan, och i en inzoomad karta flyttar det kartan i sidled.</div>
       </section>
 
       <section class="card" id="nrcard" aria-label="Newton-Raphson" hidden>
@@ -2974,7 +2974,7 @@ let panInfo=null; const touches=new Map(); let pinch=null;
 function mapOneFingerScroll(){return state.game?!(PALON()&&pal.tool==='line'):(!PALON()&&state.tab!=='build'&&state.tab!=='stations')}
 let toastT=0, toastShown=false;
 function touchToast(){ if(toastShown) return; toastShown=true;
-  let t=$('#touchtoast'); if(!t){t=document.createElement('div'); t.id='touchtoast'; t.className='touchtoast'; t.setAttribute('role','status'); t.textContent='Använd två fingrar för att flytta och zooma kartan. Ett finger scrollar sidan.'; document.body.appendChild(t)}
+  let t=$('#touchtoast'); if(!t){t=document.createElement('div'); t.id='touchtoast'; t.className='touchtoast'; t.setAttribute('role','status'); t.textContent='Två fingrar zoomar och flyttar kartan. Inzoomad kan ni också dra med ett finger i sidled. Ett finger uppåt eller nedåt scrollar sidan.'; document.body.appendChild(t)}
   t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),3200)}
 /* ett finger: sidan scrollas för hand (kartan har touch-action:none, så att två fingrar alltid når kartan oavsett vilket finger som landar först) */
 let sc=null;
@@ -2984,10 +2984,11 @@ $('#diagram').addEventListener('pointerdown',e=>{
 window.addEventListener('pointermove',e=>{
   if(!sc||e.pointerId!==sc.id) return; if(touches.size>=2){sc=null;return}
   const dy=sc.y-e.clientY; if(!sc.moved&&Math.abs(dy)+Math.abs(sc.x-e.clientX)<8) return;
-  if(!sc.moved){sc.moved=true; touchToast()}
+  if(!sc.moved){sc.moved=true; sc.pan=ZOOM.k>1&&Math.abs(sc.x-e.clientX)>1.2*Math.abs(dy); if(!sc.pan) touchToast()}   /* inzoomad: ett finger i sidled panorerar kartan, uppåt/nedåt scrollar sidan */
+  if(sc.pan){const svg=$('#diagram svg'), m=svg&&svg.getScreenCTM(); if(m){const u=1/m.a; ZOOM.x-=(e.clientX-sc.x)*u; ZOOM.y-=(e.clientY-sc.y)*u; zoomClamp(); setVB()} sc.x=e.clientX; sc.y=e.clientY; justDragged=true; return}
   const now=performance.now(); window.scrollBy(0,dy); sc.vy=dy/Math.max(1,now-sc.t); sc.t=now; sc.y=e.clientY; sc.x=e.clientX; justDragged=true});
 const scEnd=e=>{ const d=sc; if(!d||e.pointerId!==d.id) return; sc=null; if(!d.moved) return; setTimeout(()=>{justDragged=false},0);
-  if(e.type==='pointerup'&&performance.now()-d.t<80&&Math.abs(d.vy)>0.05){let v=Math.max(-60,Math.min(60,d.vy*10)); const step=()=>{window.scrollBy(0,v); v*=0.92; if(Math.abs(v)>0.5) requestAnimationFrame(step)}; requestAnimationFrame(step)} };
+  if(!d.pan&&e.type==='pointerup'&&performance.now()-d.t<80&&Math.abs(d.vy)>0.05){let v=Math.max(-60,Math.min(60,d.vy*10)); const step=()=>{window.scrollBy(0,v); v*=0.92; if(Math.abs(v)>0.5) requestAnimationFrame(step)}; requestAnimationFrame(step)} };
 window.addEventListener('pointerup',scEnd); window.addEventListener('pointercancel',scEnd);
 $('#diagram').addEventListener('touchmove',e=>{ if(e.touches.length>=2&&e.target.closest&&e.target.closest('svg.ts')&&e.cancelable) e.preventDefault() },{passive:false});
 document.addEventListener('gesturestart',e=>{ if(e.target.closest&&e.target.closest('#diagram')) e.preventDefault() },{passive:false});   /* iOS: sidan ska inte zooma när man nyper i kartan */
