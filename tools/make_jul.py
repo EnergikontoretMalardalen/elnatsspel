@@ -19,7 +19,7 @@ def rx(pat, b, flags=re.S):
     if n[1] == 0: print('VARNING: hittade inte', pat[:60], file=sys.stderr)
     s = n[0]
 
-rep(' <a class="helpbtn julbtn" href="jul.html">❄ Testa vår vintriga julutgåva</a>', ' <a class="helpbtn julbtn" href="index.html">Till vanliga spelet</a>')
+rep(' <a class="helpbtn julbtn" href="jul.html">❄ Saknar du julen? Testa vår vintriga julutgåva</a>', ' <a class="helpbtn julbtn" href="index.html">Till vanliga spelet</a>')
 rep('content="https://elnatsspel.energikontor.se/og.png"', 'content="https://elnatsspel.energikontor.se/og_jul.png"')
 rep('content="https://elnatsspel.energikontor.se/"', 'content="https://elnatsspel.energikontor.se/jul.html"')
 rep('<meta property="og:title" content="Regionnätsspelet">', '<meta property="og:title" content="Regionnätsspelet – julutgåvan ❄">')
